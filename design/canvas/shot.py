@@ -1,14 +1,4 @@
-"""Shoots one board of the canvas to a PNG, as a plain page without the editor runtime.
-
-    python design/canvas/shot.py W3-Mar.dc.html                 # the whole board, 12 s into its motion
-    python design/canvas/shot.py W3-Mar.dc.html --at 33         # night, on the landing's 60 s day
-    python design/canvas/shot.py G3-Vitrina.dc.html --width 390 --height 5200 --out phone.png
-
-The canvas only draws a board through its runtime (support.js), which is not in the repo, so a board
-opened as a file shows nothing. This strips the runtime, leaves every {{ hole }} empty (the carousels
-then fall back to their still layout) and stops every animation --at seconds into its own clock.
-Needs Chrome or Edge (set CHROME to override). Writes design/canvas/shots/, which git ignores.
-"""
+"""Shoots one board to a PNG with Chrome or Edge, without the canvas runtime (not in the repo)."""
 import argparse
 import json
 import os
@@ -27,7 +17,7 @@ CHROMES = [os.environ.get("CHROME", ""),
            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
            "/usr/bin/google-chrome", "/usr/bin/chromium"]
 
-# Sections fade in as they scroll into view. A full-page shot never scrolls, so they are shown.
+# A full-page shot never scrolls, so the scroll fade-ins would stay hidden.
 SHOWN = "<style>.rv{animation:none!important}html,body{margin:0}</style>"
 
 # Headless Chrome does not move CSS animations forward by itself, so the page seeks them.
@@ -40,7 +30,6 @@ def chrome():
 
 
 def plain(html, at):
-    """The board as a page any browser draws: no runtime, no holes, uploads read from _blob/."""
     html = html.replace('<script src="./support.js"></script>', "")
     html = re.sub(r'<script type="text/x-dc"[\s\S]*?</script>', "", html)
     html = re.sub(r"\{\{[^}]*\}\}", "", html)

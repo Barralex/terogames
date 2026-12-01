@@ -1,14 +1,4 @@
-"""The games of the site, read from data/games/<slug>.json. One file is one game.
-
-load() returns the games in the order the landing shows them, every field checked and filled in.
-It is defensive on purpose: an unknown key is ignored, a missing or wrong-typed field falls back to
-its default with a warning, and a file that cannot be read is skipped with a warning. It never
-raises on bad data, so one broken file cannot take the other games down with it.
-
-The text fields come back HTML-escaped and ready to be placed in a page. `title` and `desc` are the
-raw ones, for site_page.emit(), which escapes them itself. See data/README.md for the fields and
-docs/decisions/0008-one-json-file-per-game.md for the why.
-"""
+"""Reads data/games/<slug>.json. Never raises on bad data, so one broken file cannot take the others down."""
 import datetime
 import html
 import json
@@ -27,7 +17,7 @@ YT_URL = re.compile(r'^https?://(?:www\.|m\.)?(?:youtu\.be/|youtube(?:-nocookie)
                     r'([A-Za-z0-9_-]{11})(?:[?&#/].*)?$')
 MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
-# The limits of board G0-Campos. A suggestion so nothing overflows: going over only warns.
+# From board G0-Campos. Going over only warns.
 LIMITS = {'name': 24, 'tagline': 80, 'description': 300, 'scene title': 32, 'scene text': 140, 'closing': 48}
 MAX_SCENES = 6
 DEFAULT_ORDER = 1000
@@ -35,7 +25,7 @@ DEFAULT_STATUS = 'Próximamente'
 DEFAULT_FOCUS = '50% 30%'
 FICHA = [('genero', 'Género'), ('plataforma', 'Plataforma'), ('idioma', 'Idioma'), ('precio', 'Precio'), ('edad', 'Edad')]
 ICONS = ('phone', 'stats', 'ads', 'adult')
-SCENES = ('dia', 'tarde', 'noche')   # the stand-in worlds a bottle can hold, as on board W3-Mar
+SCENES = ('dia', 'tarde', 'noche')
 
 
 def _say(msg):
@@ -43,7 +33,6 @@ def _say(msg):
 
 
 def _clean(s, where, warn):
-    """A string of copy: trimmed, and with no em dash (the site never carries one)."""
     s = s.strip()
     if '\u2014' in s:
         warn(f'{where}: em dash replaced by a comma')
@@ -52,7 +41,6 @@ def _clean(s, where, warn):
 
 
 def _text(raw, key, where, warn, default='', limit=None):
-    """The raw, cleaned text of a field. Not a string, or absent: the default."""
     v = raw.get(key) if isinstance(raw, dict) else None
     if v is None:
         return default
@@ -68,7 +56,7 @@ def _text(raw, key, where, warn, default='', limit=None):
 
 
 def _image(v, slug, assets, where, warn):
-    """The address of a capture under assets/games/<slug>/, or '' for the stand-in art."""
+    """'' means the stand-in art."""
     if v is None or v == '':
         return ''
     if not isinstance(v, str) or not IMAGE.match(v):
@@ -81,7 +69,6 @@ def _image(v, slug, assets, where, warn):
 
 
 def youtube_id(v):
-    """The 11-character id of a YouTube link or id. Anything else: ''."""
     if not isinstance(v, str):
         return ''
     v = v.strip()
@@ -92,7 +79,6 @@ def youtube_id(v):
 
 
 def spanish_date(v):
-    """'2026-11-27' to '27 de noviembre de 2026'. Anything else: ''."""
     if not isinstance(v, str):
         return ''
     try:
@@ -103,9 +89,7 @@ def spanish_date(v):
 
 
 def policy_sections(items, where, warn):
-    """The sections of a policy, from "privacy.sections": [{"title": ..., "html": ...}, ...].
-    Numbered by position. The title is text and is escaped; the html is the game's own markup and
-    goes in as it is, either one string or a list of them (a paragraph or a list each)."""
+    """The html is the game's own markup and goes in unescaped."""
     if items is None:
         return []
     if not isinstance(items, list):
@@ -134,7 +118,6 @@ def policy_sections(items, where, warn):
 
 
 def _privacy(raw, name, where, warn):
-    """The policy of a game, or None. It exists only when "privacy" brings at least one section."""
     p = raw.get('privacy')
     if p is None:
         return None
@@ -180,7 +163,7 @@ def _privacy(raw, name, where, warn):
 
 
 def normalize(slug, raw, assets=ASSETS, warn=_say):
-    """One game, checked. raw is what the JSON file holds: everything about the game is in it."""
+    """Text comes back escaped, except 'title' and 'desc', which site_page.emit() escapes."""
     where = slug
     if not isinstance(raw, dict):
         warn(f'{where}: the file does not hold an object, defaults are used')
@@ -310,7 +293,6 @@ def normalize(slug, raw, assets=ASSETS, warn=_say):
 
 
 def load(data=DATA, assets=ASSETS, warn=_say):
-    """Every game under data, sorted by "order" and then by slug."""
     data = pathlib.Path(data)
     games = []
     if not data.is_dir():

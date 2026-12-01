@@ -1,20 +1,4 @@
-"""The second emitter: writes the real site pages from the same CSS and body the boards are made of.
-
-pg.page() wraps a board for the canvas runtime; emit() wraps the very same css and body as a plain
-page for GitHub Pages. Nothing is redrawn and nothing is added: the holes the canvas runtime fills
-are resolved here, and that is the whole difference. See
-docs/decisions/0002-build-the-site-from-the-design-generators.md.
-
-  {{ rootCls }}              dropped. Reduced motion pauses the motion through a media query instead
-  {{ live }}, {{ cK }}, ...  the carousel: data attributes that assets/js/carousel.js reads
-  onClick="{{ x }}" ...      the same, the script adds the listeners
-  W3-Mar.dc.html             "/" (HOME). The other addresses are passed to the generators as they are
-  /_blob/<id>                files under assets/ (BLOBS)
-  Google Fonts               assets/fonts/fonts.css (docs/decisions/0004-serve-the-fonts-from-the-site.md)
-
-sitegen.py calls emit() once per page: the landing, and a page and a policy for every game under
-data/games/. `python design/gen/build.py` rebuilds the canvas mirror and the site together.
-"""
+"""Wraps the boards' css and body as plain site pages (MADR 0002): only the canvas holes change."""
 import datetime
 import os
 import pathlib
@@ -25,9 +9,9 @@ import pg
 
 ROOT = pg.HERE.parent.parent
 BASE = 'https://terogames.dev'
-HOME = {'W3-Mar.dc.html': '/'}   # the addresses of the games come from data/games/ (games.route)
+HOME = {'W3-Mar.dc.html': '/'}   # game addresses come from games.route()
 BLOBS = {'9d471dd2493bf8aef5cc5e16e3563016': '/assets/img/grain.png'}
-OG_IMAGE = '/assets/img/og.png'      # docs/decisions/0006-link-preview-and-favicon.md
+OG_IMAGE = '/assets/img/og.png'
 FAVICON = '/assets/img/favicon.svg'
 FONTS = '/assets/fonts/fonts.css'
 CAROUSEL = '/assets/js/carousel.js'
@@ -38,21 +22,16 @@ CHROMES = [os.environ.get('CHROME', ''),
            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
            '/usr/bin/google-chrome', '/usr/bin/chromium']
 
-# What .paused does on the canvas (pg.MOTION_CSS), driven by the system setting instead of a class.
+# The canvas .paused class, driven by the system setting.
 STILL = ('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-play-state:paused !important}'
          '.rv{animation:none !important}}')
-# A link never jumps: one to a section glides there, one to another page cross-fades where the
-# browser can. Neither under reduced motion. CSS only, so the policy pages get it with no script.
+# CSS only, so the policy pages get it with no script.
 GLIDE = '@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}@view-transition{navigation:auto}}'
-# The years SITE_YEAR may ask for. The line never says a year before the boards' one.
 YEARS = range(pg.YEAR, 2101)
 
 
 def site_year(env=None, now=None, warn=lambda m: print('warning:', m)):
-    """The year of the footer line: the build machine's clock in UTC, never the visitor's, so the
-    site carries the year it was built in (the deploy also rebuilds it every January 1). SITE_YEAR
-    fixes it, for tests and reproducible builds: four ASCII digits in YEARS, otherwise ignored with
-    a warning. A clock behind the boards' year gives the boards' year."""
+    """The build clock in UTC, never the visitor's; SITE_YEAR overrides it for reproducible builds."""
     env = os.environ if env is None else env
     clock = max((now or datetime.datetime.now(datetime.timezone.utc)).year, pg.YEAR)
     raw = env.get('SITE_YEAR')
@@ -66,7 +45,6 @@ def site_year(env=None, now=None, warn=lambda m: print('warning:', m)):
 
 
 def stamp_year(body, year):
-    """The board's footer line with the year of the build. A body without that line is left as it is."""
     return body.replace(pg.COPYRIGHT, pg.copyright(year))
 
 
@@ -84,7 +62,6 @@ def links(html):
 
 
 def unhole(body, carousel):
-    """Resolves every {{ hole }} of the board. Fails on a hole it does not know."""
     body = re.sub(r'\s*class="\{\{ rootCls \}\}"', '', body)
     if carousel:
         body = re.sub(r'class="(\w+) \{\{ live \}\}"', rf'class="\1" data-car="{carousel}"', body)
@@ -104,11 +81,7 @@ def esc(s):
 
 
 def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, year=None):
-    """Writes the page that lives at route ("/", "/juegos/<slug>/", ...) under root.
-
-    carousel: the milliseconds between steps, if the page has one. script: load assets/js/carousel.js
-    even without a carousel (a trailer needs it). year: the one the footer line says (site_year() if
-    not given). Returns True when the file on disk changed."""
+    """Returns True when the file on disk changed. script loads carousel.js without a carousel, for a trailer."""
     url = BASE + route
     body = stamp_year(body, site_year() if year is None else year)
     t, d = esc(title), esc(desc)
@@ -162,7 +135,7 @@ def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, 
 
 
 def png_without_provenance(src, dst):
-    """Copies a PNG dropping the caBX chunk the file transfer added (design/README.md). Pixels untouched."""
+    """Drops the caBX chunk the canvas upload adds."""
     data = src.read_bytes()
     out, i = bytearray(data[:8]), 8
     while i < len(data):
@@ -174,7 +147,6 @@ def png_without_provenance(src, dst):
 
 
 def render_og(dst):
-    """Draws the 1200 x 630 link preview from C0-Logo's vertical splash lockup."""
     import logo as L
     browser = next((c for c in CHROMES if c and os.path.exists(c)), None)
     if not browser:
@@ -208,7 +180,6 @@ html,body{{margin:0;width:1200px;height:630px;overflow:hidden}}
 
 
 def assets():
-    """Writes the files under assets/img/ derived from the canvas: grain, favicon and link preview."""
     import logo as L
     img = ROOT / 'assets' / 'img'
     img.mkdir(parents=True, exist_ok=True)

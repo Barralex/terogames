@@ -1,6 +1,4 @@
-"""Humpback whale, drawn as an animal and not as a blob: rostrum with tubercles, mouth line, throat pleats,
-long knobby flippers, small hooked dorsal fin, peduncle and notched flukes. Countershaded and lit from above.
-Local canvas about 780 x 340, head to the left."""
+"""Humpback whale, about 780 x 340, head to the left."""
 import numpy as np
 import world as W
 from world import f, circ, ell

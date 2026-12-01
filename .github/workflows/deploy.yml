@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # The footer line carries the year of the build (UTC, design/gen/site_page.py site_year), and the
-  # site only rebuilds on a push: rebuild and redeploy main every January 1 so the year turns by itself.
+  # The footer carries the build year, so the year turns with no commit.
   schedule:
     - cron: '15 3 1 1 *'
 
@@ -14,7 +13,6 @@ permissions:
   pages: write
   id-token: write
 
-# Serialize deploys and never cancel one mid-flight.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -25,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # The pages are not in the repo: they are built here from data/games/ (docs/decisions/0010).
+      # The pages are not in the repo (MADR 0010).
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
@@ -45,7 +43,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      # The pages are not in the repo: they are built here from data/games/ (docs/decisions/0010).
       - uses: actions/setup-python@v6
         with:
           python-version: '3.14'
@@ -54,7 +51,6 @@ jobs:
         run: python design/gen/sitegen.py
       - name: Stamp asset URLs with the commit
         run: bash .github/scripts/stamp.sh
-      # Only the site goes out: not the generators, the data, the design or the guides.
       - name: Gather the site
         run: |
           mkdir _site
@@ -66,7 +62,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
         continue-on-error: true
-      # The Pages API flakes now and then (e.g. ID token timeout): retry once.
+      # The Pages API flakes now and then.
       - if: steps.deployment.outcome == 'failure'
         run: sleep 30
       - id: retry

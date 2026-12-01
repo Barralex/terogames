@@ -1,7 +1,4 @@
-/* Carousel runtime + click-to-play YouTube trailer for the site.
- * Without JavaScript, .ps:not(.live) and .cf:not(.live) keep item 0 in front,
- * and the trailer cover stays a plain link to the video on YouTube.
- */
+/* Progressive: without it the carousels keep their still layout and the trailer stays a link. */
 (function () {
   var mq = null;
   var paused = false;

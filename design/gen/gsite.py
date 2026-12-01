@@ -33,8 +33,7 @@ def slot_tag(x, y, text, w=None):
 
 
 def phone(pid, pal, label, width='250px', cls='ph', seed=51, extra='', img=None):
-    """Phone with a portrait capture slot (1080 x 2340 in the real thing)."""
-    glass = lin(pid + "gl", [(0, "#FFFFFF", .34), (.5, "#FFFFFF", 0)], 0, 0, 1, 1)   # before the art: gradient order is part of the board's bytes
+    glass = lin(pid + "gl", [(0, "#FFFFFF", .34), (.5, "#FFFFFF", 0)], 0, 0, 1, 1)   # before the art: gradient order is part of the bytes
     if img:
         screen = f'<image href="{img}" x="11" y="11" width="242" height="538" preserveAspectRatio="xMidYMid slice"></image>'
         aria = label
@@ -60,8 +59,7 @@ def photo(pid, pal, label, width='220px', rot=-2, seed=51):
 
 
 def wide(pid, pal, label, seed=51, img=None, yt_id=None):
-    """16:9 slot for the trailer. With yt_id it is a link to the video on YouTube that assets/js/carousel.js
-    turns into the player on the click, so nothing reaches YouTube before it and it still works without scripts."""
+    """With yt_id, a plain link that carousel.js swaps for the player on click, so nothing reaches YouTube first."""
     bg = f'<image href="{img}" width="640" height="360" preserveAspectRatio="xMidYMid slice"></image>' if img else art(pid, pal, (640, 360), seed)
     tag = '' if (img or yt_id) else slot_tag(320, 312, label)
     aria = f'Reproducir {label.lower()}' if yt_id else f'{label}: lugar para el tráiler, 16:9'
@@ -118,8 +116,7 @@ def bubbles(n, w, y0, y1, rng):
 
 
 def more_games(names=(('G3-Vitrina.dc.html', 'day'), ('G3-Vitrina.dc.html', 'dusk')), skip=None, dark=False, pid='mg'):
-    """One small bottle per other game. An entry is (href, palette) for a stand-in, as on board C4, or a
-    dict with href, name and, when the game has a capture, img and focus."""
+    """An entry is (href, palette) for a stand-in, or a dict with href, name, img and focus."""
     o = ''
     for i, it in enumerate(names):
         if not isinstance(it, dict):
@@ -190,8 +187,7 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 
 
 def all_css(css):
-    """The whole stylesheet of a page: the kit, the page's own rules and the gradients drawn so far.
-    Call it right after the body is built, before anything resets world.CSS."""
+    """Call it right after the body is built, before anything resets world.CSS."""
     return CSS + '\n' + css + '\n' + ''.join(W.CSS)
 
 

@@ -1,6 +1,4 @@
-"""Hero of Mar adentro, v3: a coast drawn with more craft and a full day > dusk > night > dawn loop.
-Sky = three stacked CSS layers (day, dusk, night). Scene = one SVG anchored to the bottom, every object
-drawn three times (one palette per phase) and cross-faded. Lights (lamp, beam, windows, stars) only at night."""
+"""Hero of Mar adentro: every object is drawn once per palette (day, dusk, night) and cross-faded."""
 import math
 import numpy as np
 import world as W
@@ -54,7 +52,7 @@ def tri(fn):
 
 
 def trix(fn):
-    """Translucent object: the three versions cross-fade so density stays constant."""
+    """Translucent: stacking would add density, so the three versions cross-fade."""
     return f'<g class="xd">{fn("d")}</g><g class="xk">{fn("k")}</g><g class="pn">{fn("n")}</g>'
 
 
@@ -80,7 +78,7 @@ def swell(key, x0=-480, x1=2400, step=16):
 
 
 def ride(name, key, x, n=24, tilt=1.25):
-    """Keyframes for something floating at x on band `key`: it follows the height and the slope of the water."""
+    """Keyframes that follow the height and slope of band `key` at x."""
     w = SW[key]
     kf = ''
     for i in range(n + 1):

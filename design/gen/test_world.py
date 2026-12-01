@@ -1,4 +1,4 @@
-"""Tests of the fish schools in world.py: python -m unittest discover design/gen"""
+"""Tests of the fish schools in world.py."""
 import unittest
 
 import numpy as np
@@ -8,7 +8,7 @@ import world as W
 
 class FishTest(unittest.TestCase):
     def test_same_draws_as_the_merged_school(self):
-        """fish_swim() must leave rng where fish_school() did, or every later random draw of the board shifts."""
+        """Otherwise every later random draw of the board shifts."""
         a, b = np.random.default_rng(29), np.random.default_rng(29)
         W.fish_school(20, a, spread=(300, 86), size=20)
         W.fish_swim(20, b, spread=(300, 86), size=20)
@@ -23,7 +23,7 @@ class FishTest(unittest.TestCase):
             self.assertIn(f'.fy{k}' if k else '.fy{', W.FISH_CSS)
 
     def test_still_pose_is_the_drawing(self):
-        """No transform on the animated groups themselves: the canvas and reduced motion see the fish straight."""
+        """The canvas and reduced motion see the base transform, so it must be straight."""
         out = W.fish_swim(5, np.random.default_rng(2))
         self.assertNotIn('class="fy fy0" transform', out)
         self.assertNotIn('class="fyt" transform', out)

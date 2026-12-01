@@ -1,5 +1,4 @@
-"""Value badges for the carousel: glossy glass spheres with a small illustrated scene inside, all vector.
-Each badge is a 200 x 200 SVG. `badge(key, pid)` returns the svg; KEYS lists them."""
+"""The value badges of the carousel, 200 x 200 each."""
 import math
 import world as W
 from world import lin, rad, f

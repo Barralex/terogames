@@ -1,13 +1,4 @@
-"""Copies the fonts the boards load from Google Fonts into assets/fonts/, so the site serves them itself.
-
-    python design/gen/fonts.py
-
-The boards ask Google for Caveat, Fredoka and Outfit (gsite.FONTS). This asks for the same families
-and weights, keeps the latin and latin-ext files (the copy is Spanish), saves them under stable names
-and writes assets/fonts/fonts.css with the same @font-face rules pointing at them. It also saves each
-family's licence (SIL Open Font License 1.1). Run it again only to refresh the files. See
-docs/decisions/0004-serve-the-fonts-from-the-site.md.
-"""
+"""Vendors the boards' Google Fonts into assets/fonts/ (MADR 0004). Run it only to refresh them."""
 import pathlib
 import re
 import urllib.request
@@ -33,7 +24,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     css = get(CSS_URL).decode('utf-8')
     blocks = re.findall(r'/\* ([\w-]+) \*/\s*(@font-face\s*\{.*?\})', css, re.S)
-    names = {}       # remote url -> local file name; the variable fonts share one file across weights
+    names = {}       # variable fonts share one file across weights
     out = []
     for subset, block in blocks:
         if subset not in SUBSETS:

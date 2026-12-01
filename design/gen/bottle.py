@@ -1,5 +1,4 @@
-"""The game bottle: one recipe shared by the landing and the Components page.
-Canvas 260 x 384. Content (a capture or a sample world) is clipped to the INNER silhouette; glass goes on top."""
+"""The game bottle, 260 x 384, shared by the landing and Componentes."""
 from world import lin
 
 BOT = 'M104 30H156V84C156 110 230 116 230 168V318A36 36 0 0 1 194 354H66A36 36 0 0 1 30 318V168C30 116 104 110 104 84Z'

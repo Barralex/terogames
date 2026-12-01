@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-deploy checks, per page and across the languages.
-
-A failure blocks the deploy, so the live site is never replaced by a broken build.
-"""
+"""Pre-deploy checks. A failure blocks the deploy, so a broken build never replaces the live site."""
 
 import glob
 import json
@@ -12,23 +9,17 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
-# The languages of a page: <html lang> and the hreflang the other pages use for it.
-# The first one is the default (x-default).
+# The first one is x-default.
 LANGS = {"": {"lang": "es-UY", "hreflang": "es"}}
-# The games come from data/games/<slug>.json (design/gen/sitegen.py builds their pages), so the
-# list of pages is read from the tree, not written here. See discover_pages().
 GAMES_DATA = "data/games"
 GAMES_DIR = "juegos"
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# Utility pages, kept out of search (a 404, for one): noindex, no canonical, no sitemap
-# entry, root-relative asset paths. None yet.
+# Pages kept out of search, such as a 404.
 UTILITY_PAGES = []
-# The scenes are inline SVG, so the pages are heavy as text and light on the wire: the
-# landing board is 540 KB, 102 KB gzipped (2026-11-30). Tighten this once the port settles.
+# Inline SVG is heavy as text but gzips well (landing 540 KB, 102 KB gzipped).
 MAX_PAGE_BYTES = 600 * 1024
 
-# Custom domain is set in the Pages settings (artifact deploy, Pages does not read CNAME).
-# The CNAME file in the repo still wins here.
+# Pages ignores CNAME on an artifact deploy, but it still wins here.
 SITE_BASE = "https://terogames.dev/"
 
 VOID = {
@@ -86,7 +77,6 @@ class Doc(HTMLParser):
 
     def collect(self, tag, attrs):
         a = dict(attrs)
-        # Parity key: tag, class, id, in order. Text and other attributes may differ.
         self.skeleton.append((tag, a.get("class", ""), a.get("id", ""), self.getpos()[0]))
         if tag == "html":
             self.lang = a.get("lang", "")
@@ -104,7 +94,6 @@ class Doc(HTMLParser):
 
 
 def expected_base():
-    """Where the page will live. A CNAME wins, then SITE_BASE."""
     if os.path.exists("CNAME"):
         host = open("CNAME", encoding="utf-8").read().strip()
         if host:
@@ -119,7 +108,6 @@ def expected_base():
 
 
 def local_path(url, base):
-    """Map a URL that should live in this repo to a path on disk."""
     if url.startswith(base) and base:
         return url[len(base):].split("?")[0].split("#")[0]
     path = urlparse(url).path.lstrip("/")
@@ -132,9 +120,7 @@ def local_path(url, base):
 
 
 def discover_pages():
-    """One dict per logical page; inside each dict, one entry per language (first is x-default).
-
-    The landing, then every game page and its policy, as they are in the tree."""
+    """Pages are read from the tree because sitegen.py builds them from data/games/."""
     found = ["index.html"]
     for slug in sorted(os.listdir(GAMES_DIR)) if os.path.isdir(GAMES_DIR) else []:
         for page in ("%s/%s/index.html" % (GAMES_DIR, slug), "%s/%s/privacidad/index.html" % (GAMES_DIR, slug)):
@@ -144,7 +130,6 @@ def discover_pages():
 
 
 def check_games():
-    """The pages and the data agree: a game with a page was built, and no page is an orphan."""
     with_page = set()
     for path in sorted(glob.glob(GAMES_DATA + "/*.json")):
         slug = os.path.splitext(os.path.basename(path))[0]
@@ -186,7 +171,6 @@ def main():
 
 
 def check_utility(page, doc):
-    """Utility pages: noindex, no canonical/hreflang/sitemap, root-relative paths."""
     if "noindex" not in doc.meta.get("robots", ""):
         fail("%s: needs <meta name=\"robots\" content=\"noindex\">" % page)
     if doc.canonical or doc.alternates:
@@ -202,17 +186,12 @@ def check_utility(page, doc):
 
 
 def page_url(page, base):
-    """Published URL of a page: its folder, never index.html."""
     folder = os.path.dirname(page).replace("\\", "/")
     return base + (folder + "/" if folder else "")
 
 
 def check_languages(docs, group):
-    """lang, canonical, og:url, hreflang and sitemap agree across languages.
-
-    Google ignores hreflang unless every page lists the full set (itself included)
-    plus x-default, and every alternate links back.
-    """
+    """Google ignores hreflang unless every page lists the full set plus x-default."""
     base = expected_base()
     default = next(iter(group))
     expected = {group[page]["hreflang"]: page_url(page, base) for page in group}
@@ -236,11 +215,7 @@ def check_languages(docs, group):
 
 
 def check_parity(docs, group):
-    """Both languages share the same markup: tag, class and id, in order.
-
-    The pages are hand-written with no build step; this catches an edit made to
-    one language only.
-    """
+    """Catches an edit made to one language only."""
     default = next(iter(group))
     if default not in docs:
         return
@@ -290,7 +265,6 @@ def check_page(page, social=True):
     base = expected_base()
     folder = os.path.dirname(page)
 
-    # Local refs must exist. Paths resolve from the page; a folder means its index.html.
     checked = 0
     for tag, attr, url, line in doc.refs:
         low = url.lower()
@@ -318,7 +292,7 @@ def check_page(page, social=True):
     if not social:
         return doc
 
-    # OG/Twitter tags break silently, so check them too.
+    # These break silently.
     for key in ("og:url", "og:image", "og:title", "og:description", "twitter:image"):
         if not doc.meta.get(key):
             fail("%s: meta tag %s is missing or empty" % (page, key))

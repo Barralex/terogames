@@ -1,6 +1,4 @@
-"""Tero Games logo, rebuilt 1:1 from the studio splash (Splash T4 of El Kiosco de Don Néstor):
-hatched tero chick wearing the top of its shell, in the nest, broken shell behind, wordmark in Fredoka 700.
-Coordinates are the splash's own pixels (390 wide screen); the mark is cropped with the viewBox."""
+"""Tero Games logo, 1:1 from Don Néstor's splash; coordinates are the splash's own pixels."""
 
 OUT = '#2A1E22'
 CREAM = '#FFF4E0'; AMBER = '#F2B84B'

@@ -7,7 +7,7 @@ OUT = HERE.parent / 'canvas' / 'project'      # the mirror of the design canvas
 
 
 def save(name, html):
-    """Writes a board. UTF-8 and LF on every system, so a rebuild on Windows changes nothing."""
+    """LF on every system, so a rebuild on Windows changes nothing."""
     (OUT / name).write_text(html, encoding='utf-8', newline='\n')
 
 LOGIC0 = """class Component extends DCLogic {
@@ -16,7 +16,6 @@ return {};
 }
 }"""
 
-# Motion toggle shared by the animated pages: starts paused for people who ask their system for less motion.
 LOGIC_MOTION = """class Component extends DCLogic {
 componentDidMount() {
 var rm = false;
@@ -38,7 +37,6 @@ toggleMotion: function () { self.setState({ paused: !paused }); }
 
 
 def logic_carousel(n, ms=3800):
-    """Motion state plus one carousel of n items: it moves by itself, and with the arrows, the dots, a tap on an item or a swipe."""
     return """class Component extends DCLogic {
 componentDidMount() {
 var self = this; var rm = false;
@@ -86,8 +84,6 @@ CAR_CSS = '''.carb{position:absolute;z-index:6;width:56px;height:56px;border-rad
 
 
 def _helm():
-    """The ship's wheel that closes "Quién está al timón": eight spokes, loose handles, an amber hub.
-    Drawn in currentColor, which HELM_CSS sets to wood brown; 24 units wide, to read at 20 px."""
     turn = [k * math.pi / 4 - math.pi / 2 for k in range(8)]
     spokes = ''.join(f'M0 0L{6.0 * math.cos(a):.2f} {6.0 * math.sin(a):.2f}' for a in turn)
     grips = ''.join(f'M{7.9 * math.cos(a):.2f} {7.9 * math.sin(a):.2f}L{10.6 * math.cos(a):.2f} {10.6 * math.sin(a):.2f}' for a in turn)
@@ -99,8 +95,6 @@ def _helm():
 
 
 HELM = _helm()
-# It rocks a little, as if someone were steering, and gives a quarter turn under the pointer. Its still pose is upright.
-# Wood brown, lighter on the water than on the chart paper of the privacy page so it reads on both.
 HELM_CSS = '''.tim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .helm{color:#B5763A;width:1.5em;height:1.5em;flex:none;transition:rotate .8s cubic-bezier(.3,.85,.3,1);animation:helm 7s ease-in-out infinite}
 .footd .helm,.pfoot .helm{color:#8A5A2B}.tim:hover .helm{rotate:90deg}
@@ -108,10 +102,7 @@ HELM_CSS = '''.tim{display:inline-flex;align-items:center;gap:8px;white-space:no
 
 
 def _flag_uy():
-    """The flag of Uruguay that closes "Hecho en Uruguay", the counterpart of HELM in the same line.
-    2:3, nine stripes white and blue, the white canton with the Sol de Mayo: the colors of the
-    "Hecho en Uruguay" badge (icons.uruguay). All four corners are white, so a rounded white field
-    gives the rounded corners with no clip path (and no id to clash). The hairline is currentColor."""
+    # All four corners are white, so a rounded white field rounds the flag with no clip path and no id.
     blue = ''.join(f'<rect x="{x}" y="{y}" width="{27 - x}" height="2" style="fill: #0038A8"></rect>'
                    for x, y in ((10, 2), (10, 6), (0, 10), (0, 14)))
     rays = ''
@@ -130,16 +121,13 @@ def _flag_uy():
 
 
 FLAG_UY = _flag_uy()
-# Static. As tall as a capital of the footer line and centred on it; the hairline is foam on the
-# water and ink on the chart paper of the privacy page, so the white stripes keep an edge on both.
 FLAG_CSS = '''.uy{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
 .uyf{width:1.35em;height:.9em;flex:none;color:rgba(243,255,251,.45);filter:drop-shadow(0 1px 1.5px rgba(2,16,34,.35))}
 .footd .uyf,.pfoot .uyf{color:rgba(42,30,34,.38);filter:drop-shadow(0 1px 1px rgba(60,40,20,.22))}'''
-# Every page that draws the footer line already loads HELM_CSS, so the flag rides with it.
+# Every page with the footer line already loads HELM_CSS.
 HELM_CSS += '\n' + FLAG_CSS
 
-# The year of the footer line. The boards keep it fixed; the site writes the year it is built in
-# (site_page.site_year), so the line never needs a manual update.
+# The boards' year; the site uses site_page.site_year().
 YEAR = 2026
 
 

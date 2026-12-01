@@ -1,10 +1,4 @@
-"""Tests for the games data: games.py (reading and checking), and what g3, w3, priv and sitegen make of it.
-
-    python -m unittest discover design/gen
-
-Every defensive case has one: bad data must never stop the build nor reach a page as it came.
-Nothing here writes inside the repository; the builds go to a temporary folder.
-"""
+"""Tests of games.py and of the pages built from it. Builds go to a temporary folder, never the repo."""
 import datetime
 import json
 import pathlib
@@ -24,7 +18,6 @@ POLICY = [{'title': 'Quiénes somos', 'html': '<p>Tero Games.</p>'}, {'title': '
 
 
 class Tree:
-    """A temporary site: data/games, assets/games and the folder the pages are written to."""
 
     def __init__(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -36,7 +29,6 @@ class Tree:
         self.warnings = []
 
     def game(self, slug, obj=None, policy=None, text=None):
-        """Writes data/games/<slug>.json. policy: the "sections" to put in its "privacy"."""
         obj = dict(obj or {})
         if policy is not None:
             obj['privacy'] = dict(obj.get('privacy') or {}, sections=policy)
@@ -208,8 +200,6 @@ class Loading(Case):
         self.assertTrue(self.warned('no "title"'))
 
     def test_policy_sections_are_read_from_the_json(self):
-        """One file is one game: the policy text is in the JSON, numbered by position. A title is
-        text and is escaped; the html is markup, one string or a list of them; a bad one is left empty."""
         g = self.one({}, [{'title': 'A & B <b>', 'html': ['<p>Uno.</p>', 5, '<ul><li>Dos</li></ul>']},
                           'nope',
                           {'title': 'Sin texto', 'html': 9},
@@ -222,7 +212,7 @@ class Loading(Case):
         self.assertTrue(self.warned('em dash'))
 
     def test_a_policy_file_beside_the_json_is_not_read(self):
-        """The policy used to live in <slug>.privacy.html. A leftover one is ignored, not an error."""
+        """Old saves had the policy in <slug>.privacy.html."""
         (self.t.data / 'uno.privacy.html').write_text('<h2>1. Vieja</h2><p>x</p>', encoding='utf-8')
         self.assertIsNone(self.one({})['privacy'])
         self.assertEqual([g['slug'] for g in self.t.load()], ['uno'])
@@ -261,7 +251,6 @@ class Loading(Case):
 
 
 def html_of(game, privacy=None, more=()):
-    """The body of a game page as the site gets it, holes resolved (unhole fails on any left)."""
     css, body = g3.page(game, privacy=privacy, more=more)
     return site_page.unhole(site_page.links(body), g3.carousel(game)), css
 
@@ -403,7 +392,6 @@ class Landing(Case):
             self.assertNotIn('[Nombre del juego]', body, n)
 
     def test_every_bottle_with_a_page_links_to_it(self):
-        """The whole card is the link: bottle, label, name and line inside one <a>."""
         body, _ = self.cards(3)
         cards = re.findall(r'<a class="gm rv g\d" href="([^"]+)">(.*?)</a>', body, re.S)
         self.assertEqual([h for h, _ in cards], ['/juegos/juego-1/', '/juegos/juego-2/', '/juegos/juego-3/'])
@@ -476,7 +464,6 @@ class Landing(Case):
         self.assertIn('<img src="/assets/games/juego-1/b.png" alt="" style="object-position: 30% 40%', body)
 
     def test_estudio_has_no_call_to_action(self):
-        """#estudio is the title, the paragraph and the carousel: no button, no mailto."""
         body, _ = self.cards(1)
         for page in (body, w3.BODY):
             self.assertNotIn('Press kit', page)
@@ -515,7 +502,7 @@ class Build(Case):
         self.assertIn('carousel.js', self.t.read('juegos/escenas/index.html'))
 
     def test_the_scroll_is_the_browsers(self):
-        """Screen-by-screen scroll was tried and dropped (MADR 0009): no page snaps."""
+        """Screen-by-screen scroll was rejected by the owner (MADR 0009)."""
         self.t.game('uno', {'scenes': [{'title': 'a'}, {'title': 'b'}]}, POLICY)
         self.t.build()
         for rel in ('index.html', 'juegos/uno/index.html', 'juegos/uno/privacidad/index.html'):
@@ -609,7 +596,6 @@ class Build(Case):
 
 
 class Footer(Case):
-    """The footer line: the year of the build (never the visitor's clock) and the flag after "Hecho en Uruguay"."""
     PAGES = ('index.html', 'juegos/uno/index.html', 'juegos/uno/privacidad/index.html')
 
     def year(self, env, now=datetime.datetime(2031, 6, 1, tzinfo=datetime.timezone.utc)):
@@ -618,7 +604,7 @@ class Footer(Case):
     def test_clock_in_utc_without_override(self):
         self.assertEqual(self.year({}), 2031)
         self.assertEqual(self.year({'SITE_YEAR': '  '}), 2031)
-        # 23:30 on December 31 in Montevideo is already January 1 in UTC: the build takes UTC.
+        # Already January 1 in UTC.
         late = datetime.datetime(2031, 12, 31, 23, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-3)))
         self.assertEqual(self.year({}, late.astimezone(datetime.timezone.utc)), 2032)
         self.assertEqual(site_page.site_year({}), datetime.datetime.now(datetime.timezone.utc).year)

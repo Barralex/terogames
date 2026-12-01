@@ -1,5 +1,4 @@
-"""Procedural vector scenery: ridgelines, trees, clouds, props. Everything returns SVG strings.
-All compound paths are wound clockwise so nonzero fill unions them."""
+"""Procedural SVG scenery. Compound paths wind clockwise so nonzero fill unions them."""
 import math
 import numpy as np
 
@@ -352,8 +351,7 @@ def wave(y, amp, period, x0=-480, x1=1920):
 
 
 def school(n, rng, spread=(180, 70), size=14):
-    """The fish of one school as (x, y, s): the snout at (x, y), facing left, s long.
-    Three draws of rng per fish, always in this order: the rest of a board draws after them."""
+    """(x, y, s) per fish. Keep the rng draws as they are: the rest of a board draws after them."""
     try:
         n = max(0, int(n))
     except (TypeError, ValueError):
@@ -367,15 +365,15 @@ def school(n, rng, spread=(180, 70), size=14):
 
 
 def fish_school(n, rng, spread=(180, 70), size=14):
-    """A whole school merged into one path: for a far, blurred school where nothing moves per fish."""
+    """One path, for a far school where nothing moves per fish."""
     return ''.join(f'M{f(x)} {f(y)}q{f(s*0.5)} {f(-s*0.34)} {f(s)} 0q{f(-s*0.5)} {f(s*0.34)} {f(-s)} 0ZM{f(x+s*0.86)} {f(y)}l{f(s*0.36)} {f(-s*0.26)}v{f(s*0.52)}Z'
                    for x, y, s in school(n, rng, spread, size) if s > 0)
 
 
-# One fish of length 1, the snout at 0 0: the body and, apart, the tail so it can beat from its root.
+# The tail is apart so it can beat from its root.
 FISH_BODY = 'M0 0q.5-.34 1 0q-.5.34-1 0Z'
 FISH_TAIL = 'M.86 0l.36-.26v.52Z'
-FISH_KINDS = 6     # gaits: fy0 to fy5 in FISH_CSS, handed out in turn so neighbours do not beat in step
+FISH_KINDS = 6     # so neighbours do not beat in step
 FISH_CSS = ('.fy{transform-box:fill-box;transform-origin:50% 50%;animation:fy 3.4s ease-in-out infinite alternate}'
             '.fyt{transform-box:fill-box;transform-origin:0 50%;animation:fyt .9s ease-in-out infinite alternate}'
             '@keyframes fy{from{transform:translate(.07px,-.09px) rotate(-2deg)}to{transform:translate(-.09px,.09px) rotate(2deg)}}'
@@ -388,8 +386,7 @@ FISH_CSS = ('.fy{transform-box:fill-box;transform-origin:50% 50%;animation:fy 3.
 
 
 def fish_swim(n, rng, spread=(180, 70), size=14):
-    """A school where every fish is its own group: it bobs and yaws a little and its tail beats.
-    Same draws of rng as fish_school(). At rest (no animation) every fish lies straight, as drawn."""
+    """Same rng draws as fish_school(), so swapping one for the other keeps the board's bytes."""
     o = []
     for i, (x, y, s) in enumerate(school(n, rng, spread, size)):
         if not s > 0:

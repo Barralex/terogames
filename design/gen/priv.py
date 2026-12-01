@@ -1,8 +1,4 @@
-"""Privacidad · Carta náutica: the legal page that hangs from a game page, on light chart paper.
-
-p1(policy, back) draws the policy of one game. The board is p1() with SAMPLE, the real policy of
-El Kiosco de Don Néstor (priv_text.html); the site calls it for every game that brings a policy
-("privacy.sections" in data/games/<slug>.json, read by games.py)."""
+"""Privacidad · Carta náutica: a game's policy page. The board is p1() with Don Néstor's real policy."""
 import sys, re, math
 import numpy as np
 import world as W
@@ -22,7 +18,6 @@ RESUMEN = ['El juego no te pide cuenta, nombre, correo ni teléfono. Tu progreso
            'Si lo dejás encendido, el juego manda estadísticas anónimas de cómo se juega a nuestro propio servidor en Alemania. No llevan ningún identificador tuyo. Las podés apagar en Ajustes, en "Ayudar a mejorar el juego".',
            'El juego muestra anuncios de Google. Google recibe el ID de publicidad de tu teléfono y tu dirección IP, y los trata en Estados Unidos. Le pedimos anuncios no personalizados.',
            'El juego es para personas adultas.']
-# one small drawing per summary line: phone, bars, megaphone, 18+
 IC = ['M9 3H19A2 2 0 0 1 21 5V23A2 2 0 0 1 19 25H9A2 2 0 0 1 7 23V5A2 2 0 0 1 9 3ZM12 21H16',
       'M5 23V15M11.5 23V8M18 23V12M24.5 23V5M3 25H26',
       'M5 11V17H9L18 22V6L9 11ZM21.500 10.500Q24.500 14 21.500 17.500M9 17L10.500 24',
@@ -45,12 +40,10 @@ def foot(col, cls='', back=GAME):
 
 ICONS = dict(zip(('phone', 'stats', 'ads'), IC))
 CHECK = 'M7 14.500L12.500 20L23 8.500'
-# The policy the board shows, in the shape games.py gives one.
 SAMPLE = {'subtitle': SUB, 'updated': DATE, 'english_url': '#', 'summary': list(zip(('phone', 'stats', 'ads', 'adult'), RESUMEN)), 'sections': SECS}
 
 
 def ic(k, col, size=30):
-    """The drawing of a summary line, by its key. An unknown key gets a plain check mark."""
     if k == 'adult':
         return f'<svg viewBox="0 0 30 28" width="{size}" height="{size}" aria-hidden="true"><text x="15" y="19.500" text-anchor="middle" style="fill: {col}; font-family: \'Outfit\', sans-serif; font-weight: 800; font-size: 13.5px">+18</text></svg>'
     return f'<svg viewBox="0 0 30 28" width="{size}" height="{size}" aria-hidden="true"><path d="{ICONS.get(k, CHECK)}" style="fill: none; stroke: {col}; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
@@ -135,8 +128,7 @@ def rose(size=250):
 
 
 def p1(policy=None, back=GAME):
-    """The stylesheet and the body of a policy page. back: the address of its game page.
-    Drawn from a clean world, so the same policy gives the same bytes."""
+    """Starts from a clean world so the same policy gives the same bytes."""
     policy = policy or SAMPLE
     W.reset()
     INK = '#123A56'

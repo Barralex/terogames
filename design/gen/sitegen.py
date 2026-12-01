@@ -1,11 +1,4 @@
-"""Builds the site from data/games/: the landing, a page per game, its policy, and sitemap.xml.
-
-    python design/gen/sitegen.py
-
-One JSON file is one game (data/README.md). Nothing here names a game: add a file and its bottle,
-its pages and its sitemap entries appear; remove it and they go. build.py runs this after the boards.
-See docs/decisions/0008-one-json-file-per-game.md.
-"""
+"""Builds the site pages and sitemap.xml from data/games/ (MADR 0008)."""
 import datetime
 import pathlib
 import re
@@ -21,7 +14,6 @@ PRIORITY = {'landing': '1.0', 'game': '0.8', 'privacy': '0.4'}
 
 
 def lastmods(root):
-    """The lastmod of every address the sitemap on disk lists. No sitemap, or a broken one: none."""
     try:
         text = (pathlib.Path(root) / 'sitemap.xml').read_text(encoding='utf-8')
     except (OSError, ValueError):
@@ -30,7 +22,7 @@ def lastmods(root):
 
 
 def write_sitemap(root, entries, today):
-    """entries: (route, priority, changed). A page that did not change keeps the date it had."""
+    """A page that did not change keeps its old lastmod."""
     old = lastmods(root)
     o = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for route, priority, changed in entries:
@@ -42,8 +34,7 @@ def write_sitemap(root, entries, today):
 
 
 def prune(root, keep):
-    """Removes the pages of games that are gone. keep: the files, relative to root, this build wrote.
-    Only index.html files under juegos/ are touched, and a folder only once it is empty."""
+    """Removes the pages of games that are gone; touches nothing but index.html files under juegos/."""
     base = pathlib.Path(root) / 'juegos'
     gone = []
     if not base.is_dir():
@@ -61,8 +52,6 @@ def prune(root, keep):
 
 
 def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=GM._say, year=None):
-    """Writes every page. Returns the routes it wrote, in sitemap order.
-    year: the one of the footer line; by default the build clock in UTC or SITE_YEAR (site_page.site_year)."""
     today = today or datetime.date.today().isoformat()
     year = site_page.site_year(warn=warn) if year is None else year
     games = GM.load(data, assets, warn)

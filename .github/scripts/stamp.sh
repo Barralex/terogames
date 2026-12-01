@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Deploy-time cache busting. Pages serves max-age=600 and asset names are stable, so
-# browsers keep stale CSS after a deploy. Appends ?v=<commit> to local asset URLs in
-# the published copy only; the repo keeps clean URLs.
+# Pages caches for ten minutes and asset names never change, so stamp ?v=<commit> on the published copy.
 set -euo pipefail
 
 v="${GITHUB_SHA::7}"
-# The landing and every page under juegos/, which design/gen/sitegen.py builds from data/games/.
 pages="index.html"
 if [ -d juegos ]; then
   pages="$pages $(find juegos -name index.html | sort | tr '\n' ' ')"

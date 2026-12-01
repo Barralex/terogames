@@ -1,11 +1,4 @@
-"""Rebuilds every board of the canvas into design/canvas/project/, and then the site: its assets
-(site_page.py) and every page, from the games under data/games/ (sitegen.py).
-
-    python design/gen/build.py
-
-Needs Python 3.10 or later and numpy. Each generator also runs on its own and takes the board height
-as its only argument (python design/gen/w3.py 4370).
-"""
+"""Rebuilds every board, then the site. Needs Python 3.10+ and numpy."""
 import pathlib
 import subprocess
 import sys

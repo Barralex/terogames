@@ -75,6 +75,10 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .mtg:hover{background:rgba(255,255,255,.26)}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused !important}
 .paused .rv{animation:none !important}
+.tim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.helm{color:#B5763A;width:1.5em;height:1.5em;flex:none;transition:rotate .8s cubic-bezier(.3,.85,.3,1);animation:helm 7s ease-in-out infinite}
+.footd .helm,.pfoot .helm{color:#8A5A2B}.tim:hover .helm{rotate:90deg}
+@keyframes helm{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}
 .carb{position:absolute;z-index:6;width:56px;height:56px;border-radius:50%;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#F3FFFB;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(233,255,251,.5),0 10px 22px rgba(2,16,34,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s ease,transform .2s ease,box-shadow .2s ease}
 .carb:hover{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1.5px #F3FFFB,0 10px 22px rgba(2,16,34,.3)}.carb:active{transform:scale(.92)}
 .carb-r svg{animation:nudge 3.2s ease-in-out infinite}@keyframes nudge{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(5px)}90%{transform:translateX(0)}}
@@ -477,7 +481,7 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 </div>
 <div style="position: relative; z-index: 3; width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
 <span style="color: #BFE6EA">© 2026 Tero Games · Hecho en Uruguay</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:hello@terogames.dev">hello@terogames.dev</a><a href="#" aria-label="Quién está detrás de Tero Games, en LinkedIn">Quién está detrás (LinkedIn)</a><a href="#">Privacidad</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:hello@terogames.dev">hello@terogames.dev</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón<svg class="helm" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 0L0.00 -6.00M0 0L4.24 -4.24M0 0L6.00 0.00M0 0L4.24 4.24M0 0L0.00 6.00M0 0L-4.24 4.24M0 0L-6.00 0.00M0 0L-4.24 -4.24" style="fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round"></path><path d="M0.00 -7.90L0.00 -10.60M5.59 -5.59L7.50 -7.50M7.90 0.00L10.60 0.00M5.59 5.59L7.50 7.50M0.00 7.90L0.00 10.60M-5.59 5.59L-7.50 7.50M-7.90 0.00L-10.60 0.00M-5.59 -5.59L-7.50 -7.50" style="fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round"></path><circle r="6" style="fill: none; stroke: currentColor; stroke-width: 1.8"></circle><circle r="2.1" style="fill: #F2B84B; stroke: currentColor; stroke-width: 1.2"></circle></svg></a></span>
 </div>
 </footer>
 </div>

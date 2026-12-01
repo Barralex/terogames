@@ -17,11 +17,20 @@ concurrency:
 
 jobs:
   check:
-    name: Check the page
+    name: Build and check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: python3 .github/scripts/check.py
+      # The pages are not in the repo: they are built here from data/games/ (docs/decisions/0010).
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: pip install -r design/gen/requirements.txt
+      - name: Build the site from data/games
+        run: python design/gen/sitegen.py
+      - name: Test the data loader
+        run: python -m unittest discover design/gen
+      - run: python .github/scripts/check.py
 
   deploy:
     name: Publish
@@ -32,12 +41,24 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # The pages are not in the repo: they are built here from data/games/ (docs/decisions/0010).
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: pip install -r design/gen/requirements.txt
+      - name: Build the site from data/games
+        run: python design/gen/sitegen.py
       - name: Stamp asset URLs with the commit
         run: bash .github/scripts/stamp.sh
+      # Only the site goes out: not the generators, the data, the design or the guides.
+      - name: Gather the site
+        run: |
+          mkdir _site
+          cp -r index.html juegos assets robots.txt sitemap.xml CNAME _site/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5
         continue-on-error: true

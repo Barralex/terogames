@@ -9,11 +9,15 @@ see "From boards to pages" in [`../CLAUDE.md`](../CLAUDE.md).
 
 | Path | What it is |
 |---|---|
-| [`canvas/project/`](canvas/project/) | Mirror of the canvas: `canvas.json` (pages, boards, sizes) plus one `.dc.html` per board. In step with canvas version `1796069760-b2eb` (2026-11-30) |
+| [`canvas/project/`](canvas/project/) | Mirror of the canvas: `canvas.json` (pages, boards, sizes) plus one `.dc.html` per board. In step with canvas version `1796087142-9447` (2026-11-30) |
 | [`canvas/_blob/`](canvas/_blob/) | The uploaded images the boards use, saved under the id their `/_blob/<id>` refers to |
 | [`canvas/shot.py`](canvas/shot.py) | Shoots a board to PNG without the canvas runtime, at any second of its motion |
-| [`gen/`](gen/) | The generators. Every board is written by one of them: edit the generator, never the board |
-| [`gen/build.py`](gen/build.py) | Rebuilds every board |
+| [`gen/`](gen/) | The generators. Every board is written by one of them, and so is every site page, from the games in [`../data/games/`](../data/README.md): edit the generator or the data, never the board or the HTML page |
+| [`gen/build.py`](gen/build.py) | Rebuilds every board and every site page |
+| [`gen/games.py`](gen/games.py) | Reads and checks `data/games/<slug>.json`, defensively |
+| [`gen/sitegen.py`](gen/sitegen.py) | Writes the site: the landing, a page and a policy per game, `sitemap.xml`; removes the pages of a game that is gone |
+| [`gen/test_games.py`](gen/test_games.py) | Tests of the data and of what the pages make of it: `python -m unittest discover design/gen` |
+| [`gen/fonts.py`](gen/fonts.py) | Vendors Caveat, Fredoka and Outfit WOFF2 subsets into `../assets/fonts/` |
 
 ## Boards
 
@@ -30,13 +34,16 @@ see "From boards to pages" in [`../CLAUDE.md`](../CLAUDE.md).
 Shared modules: `pg.py` (page shell, carousel logic, output path), `world.py` (SVG helpers,
 gradients, ridges), `hero2.py` (the sky, the coast and the day of the landing), `whale2.py`,
 `icons.py` (the six value badges), `logo.py` (the mark and the wordmark), `bottle.py`, `gsite.py`
-(header, footer, phones and store button of the game pages). `priv_text.html` is the policy text
+(header, footer, phones and store button of the game pages). `site_page.py` is the shell of a site page. `g3.py`, `w3.py` and `priv.py` draw
+from data: with none they draw the board, and `sitegen.py` hands them each game. `priv_text.html` is the policy text
 the privacy page is set from.
 
 ## Build
 
 ```bash
-python design/gen/build.py                        # every board
+python design/gen/build.py                        # every board and the site
+python design/gen/sitegen.py                      # only the site, from data/games/
+python -m unittest discover design/gen            # the tests of the data
 python design/gen/w3.py 4370                      # one board; the argument is its height
 python design/canvas/shot.py W3-Mar.dc.html       # design/canvas/shots/W3-Mar.png, day
 python design/canvas/shot.py W3-Mar.dc.html --at 33 --out night.png

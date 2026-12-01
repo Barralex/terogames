@@ -18,7 +18,7 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .btn0{align-self:flex-start;margin-top:22px;display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:999px;background:#F2B84B;color:#2A1E22;font-weight:700;font-size:1.05rem;text-decoration:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 #BD8320}.btn0:hover{background:#FFC95E;color:#2A1E22}'''
 ROWS = [('Hero', 'Nombre del juego, una línea, género, estado y tres capturas: la principal y dos más. Botón a Google Play.', 'nombre ≤ 24 · línea ≤ 80 · capturas 1080 × 2340'),
         ('Descripción', 'Dos párrafos: qué se hace en el juego y para quién es.', '≤ 300 caracteres cada uno'),
-        ('Ficha', 'Género, plataforma, idioma, precio y edad.', 'una línea por dato'),
+        ('Ficha', 'Género, plataforma, idioma, precio, edad y link a la privacidad.', 'una línea por dato'),
         ('Escena 1, 2 y 3', 'Cada una lleva una captura vertical, un título y un texto corto.', 'título ≤ 32 · texto ≤ 140'),
         ('Tráiler', 'Opcional. El video se sube a YouTube y acá va el link. Si no hay video, la sección no aparece.', 'link de YouTube · 16:9'),
         ('Final', 'Una frase de cierre y otra vez el botón a Google Play.', 'frase ≤ 48'),

@@ -5,14 +5,19 @@
 set -euo pipefail
 
 v="${GITHUB_SHA::7}"
+# The landing and every page under juegos/, which design/gen/sitegen.py builds from data/games/.
 pages="index.html"
-css="assets/css/site.css"
+if [ -d juegos ]; then
+  pages="$pages $(find juegos -name index.html | sort | tr '\n' ' ')"
+fi
+fonts="assets/fonts/fonts.css"
 
 sed -E -i "s#((href|src)=\"(\.\./|/)?assets/[^\"?]+)\"#\1?v=$v\"#g" $pages
+sed -E -i "s#(url\(/assets/[^)?]+)\)#\1?v=$v)#g" $pages
 files="$pages"
-if [ -f "$css" ]; then
-  sed -E -i "s#url\(\"([a-z-]+\.css)\"\)#url(\"\1?v=$v\")#g" "$css"
-  files="$files $css"
+if [ -f "$fonts" ]; then
+  sed -E -i "s#url\(([a-z0-9-]+\.woff2)\)#url(\1?v=$v)#g" "$fonts"
+  files="$files $fonts"
 fi
 
 n=$( (grep -Hc "?v=$v" $files || true) | awk -F: '{s+=$NF} END {print s+0}')

@@ -15,6 +15,8 @@ import icons as IC
 W.reset()
 GRAINL = '/_blob/9d471dd2493bf8aef5cc5e16e3563016'
 EMAIL = 'hello@terogames.dev'
+LEAD = 'Hacemos juegos mobile cozy para relajarte y mantener la cabeza despierta.'
+CAR_MS = 3800
 INK = '#073B4C'; FOAM = '#F3FFFB'; CORAL = '#FF7E67'; SUNY = '#FFD66B'
 DEPTH = [(0, '#22A3B4'), (.07, '#1795AB'), (.28, '#0F6F96'), (.52, '#0A4874'), (.76, '#072B50'), (1, '#041A36')]
 U0 = DEPTH[0][1]
@@ -186,14 +188,34 @@ S2 = W.mini_scene('q2', [(0, '#5B4BB0'), (.55, '#E07AA0'), (1, '#FFD0A0')], '#FF
 S3 = W.mini_scene('q3', [(0, '#0B1548'), (.6, '#274A9C'), (1, '#74AEE0')], '#F4F8FF', ['#3066B2', '#234E96', '#183876', '#0F2556'], '#3F66B8', 53, sunpos=(170, 170), moon=True, nstars=40, rim='#A4C8F6', vb=(260, 384), inner=True)
 
 
-def game(svg, tag, cls, href):
-    return f'''<a class="gm rv {cls}" href="{href}">
-{svg}
+NAME0 = '[Nombre del juego]'
+LINE0 = '[Género] · [una línea que cuenta de qué va]'
+TAGS0 = ['Próximamente', 'En desarrollo', 'En el taller']   # the three placeholder bottles of the canvas
+BOARD = {}
+
+
+def game(svg, tag, cls, href, name=NAME0, line=LINE0):
+    """One bottle of "Nuestros juegos". href None: a bottle with no page behind it, so not a link."""
+    line = f'\n<span style="color: #CFF1F2; max-width: 26ch">{line}</span>' if line else ''
+    inner = f'''{svg}
 <span class="gtag">{tag}</span>
-<span class="disp" style="font-size: 1.8rem; line-height: 1.1; color: {FOAM}">[Nombre del juego]</span>
-<span style="color: #CFF1F2; max-width: 26ch">[Género] · [una línea que cuenta de qué va]</span>
+<span class="disp" style="font-size: 1.8rem; line-height: 1.1; color: {FOAM}">{name}</span>{line}'''
+    if href is None:
+        return f'''<div class="gm rv {cls}">
+{inner}
+</div>'''
+    return f'''<a class="gm rv {cls}" href="{href}">
+{inner}
 <span class="ggo">Ver juego <span aria-hidden="true">→</span></span>
 </a>'''
+
+
+def board_cards():
+    """The three placeholder bottles of the board, drawn in place so the board keeps its bytes.
+    landing() swaps this very string for the real games."""
+    BOARD['cards'] = '\n'.join(game(B.bottle(f'bt{k + 1}', scene=s, shadow=False), TAGS0[k], f'g{k + 1}', 'G3-Vitrina.dc.html')
+                             for k, s in enumerate((S1, S2, S3)))
+    return BOARD['cards']
 
 
 def deep():
@@ -374,7 +396,7 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <div class="htext">
 <div style="max-width: 720px">
 <h1 class="disp" style="margin: 0; font-size: clamp(3.4rem, 7.4vw, 7rem); line-height: 0.92; color: #FFFFFF; text-shadow: 0 8px 30px rgba(4, 30, 70, 0.3)">Sumergite <span style="display: block; color: {SUNY}">un rato.</span></h1>
-<p style="margin: 24px 0 0; font-size: 1.32rem; font-weight: 500; max-width: 33ch; color: #F1FBFB; text-shadow: 0 2px 14px rgba(4, 30, 70, 0.35)">Hacemos juegos mobile cozy para relajarte y mantener la cabeza despierta.</p>
+<p style="margin: 24px 0 0; font-size: 1.32rem; font-weight: 500; max-width: 33ch; color: #F1FBFB; text-shadow: 0 2px 14px rgba(4, 30, 70, 0.35)">{LEAD}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 30px"><a class="btn" href="#juegos">Ver juegos</a></div>
 </div>
 </div>
@@ -395,9 +417,7 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <p style="margin: 12px 0 0; font-size: 1.22rem; color: #DDF6F6">Historias grandes que entran en la palma de la mano.</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 64px 32px">
-{game(B.bottle('bt1', scene=S1, shadow=False), 'Próximamente', 'g1', 'G3-Vitrina.dc.html')}
-{game(B.bottle('bt2', scene=S2, shadow=False), 'En desarrollo', 'g2', 'G3-Vitrina.dc.html')}
-{game(B.bottle('bt3', scene=S3, shadow=False), 'En el taller', 'g3', 'G3-Vitrina.dc.html')}
+{board_cards()}
 </div>
 </div>
 </section>
@@ -434,15 +454,55 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 </div>
 <div style="position: relative; z-index: 3; width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
 <span style="color: #BFE6EA">© 2026 Tero Games · Hecho en Uruguay</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="#" aria-label="Quién está detrás de Tero Games, en LinkedIn">Quién está detrás (LinkedIn)</a><a href="#">Privacidad</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:{EMAIL}">{EMAIL}</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
 </div>
 </footer>
 </div>
 <div class="grainl" aria-hidden="true"></div>
 </div>'''
 
+# The world as the board leaves it. landing() starts from here every time, so the cards of the real
+# games are numbered the same whatever was drawn in between.
+SNAP = (list(W.CSS), W._n[0])
+
+
+def css():
+    return CSSX + '\n' + pg.MOTION_CSS + '\n' + pg.HELM_CSS + '\n' + pg.CAR_CSS + '\n' + H2.css() + WH.CSS + '\n' + IC.CSS + '\n' + L.CSS + '\n' + B.CSS + '\n' + ''.join(W.CSS)
+
+
+def cards(games):
+    """The bottles of the landing: one per game, in order, and placeholders up to three.
+    A game is a dict as games.load() gives it, plus 'href' (its page, or None)."""
+    import gsite as G
+    pals = list(G.PALS)
+    o = []
+    for k in range(max(3, len(games))):
+        g = games[k] if k < len(games) else None
+        cls = f'g{k % 3 + 1}'
+        bid = f'bt{k + 1}'
+        if g and g['bottle']['img']:
+            bot = B.bottle(bid, img=g['bottle']['img'], focus=g['bottle']['focus'], shadow=False)
+        else:
+            scene = (S1, S2, S3)[k] if k < 3 else G.art(f'q{k + 1}', pals[k % len(pals)], (260, 384), 51 + k)
+            bot = B.bottle(bid, scene=scene, shadow=False)
+        if g:
+            o.append(game(bot, g['status'], cls, g.get('href'), g['name'], g['bottle_line']))
+        else:
+            o.append(game(bot, TAGS0[k], cls, None))
+    return '\n'.join(o)
+
+
+def landing(games=()):
+    """The stylesheet and the body of the landing with these games in its bottles."""
+    W.CSS[:] = SNAP[0]
+    W._n[0] = SNAP[1]
+    assert BODY.count(BOARD['cards']) == 1, 'the bottles of the board are not where landing() expects them'
+    body = BODY.replace(BOARD['cards'], cards(list(games)))
+    return css(), body
+
+
 if __name__ == '__main__':
     h = sys.argv[1] if len(sys.argv) > 1 else '4370'
-    html = page('Tero Games · Mar adentro', 'family=Fredoka:wght@600;700&amp;family=Outfit:wght@400;500;600;700;800', CSSX + '\n' + pg.MOTION_CSS + '\n' + pg.CAR_CSS + '\n' + H2.css() + WH.CSS + '\n' + IC.CSS + '\n' + L.CSS + '\n' + B.CSS + '\n' + ''.join(W.CSS), BODY, h, pg.logic_carousel(6))
+    html = page('Tero Games · Mar adentro', 'family=Fredoka:wght@600;700&amp;family=Outfit:wght@400;500;600;700;800', css(), BODY, h, pg.logic_carousel(6, CAR_MS))
     pg.save('W3-Mar.dc.html', html)
     print('ok', len(html))

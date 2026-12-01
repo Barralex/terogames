@@ -6,3 +6,9 @@ Thumbs.db
 node_modules/
 __pycache__/
 design/canvas/shots/
+
+# The site itself is built from data/games/ by design/gen/sitegen.py, here and at deploy time.
+/index.html
+/juegos/
+/sitemap.xml
+/_site/

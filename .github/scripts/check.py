@@ -4,16 +4,22 @@
 A failure blocks the deploy, so the live site is never replaced by a broken build.
 """
 
+import glob
+import json
 import os
+import re
 import sys
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
-# One entry per language: <html lang> and the hreflang the other pages use for it.
+# The languages of a page: <html lang> and the hreflang the other pages use for it.
 # The first one is the default (x-default).
-PAGES = {
-    "index.html": {"lang": "es-UY", "hreflang": "es"},
-}
+LANGS = {"": {"lang": "es-UY", "hreflang": "es"}}
+# The games come from data/games/<slug>.json (design/gen/sitegen.py builds their pages), so the
+# list of pages is read from the tree, not written here. See discover_pages().
+GAMES_DATA = "data/games"
+GAMES_DIR = "juegos"
+SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Utility pages, kept out of search (a 404, for one): noindex, no canonical, no sitemap
 # entry, root-relative asset paths. None yet.
 UTILITY_PAGES = []
@@ -125,14 +131,53 @@ def local_path(url, base):
     return "/".join(parts)
 
 
+def discover_pages():
+    """One dict per logical page; inside each dict, one entry per language (first is x-default).
+
+    The landing, then every game page and its policy, as they are in the tree."""
+    found = ["index.html"]
+    for slug in sorted(os.listdir(GAMES_DIR)) if os.path.isdir(GAMES_DIR) else []:
+        for page in ("%s/%s/index.html" % (GAMES_DIR, slug), "%s/%s/privacidad/index.html" % (GAMES_DIR, slug)):
+            if os.path.isfile(page):
+                found.append(page)
+    return [{page: lang for lang in LANGS.values()} for page in found]
+
+
+def check_games():
+    """The pages and the data agree: a game with a page was built, and no page is an orphan."""
+    with_page = set()
+    for path in sorted(glob.glob(GAMES_DATA + "/*.json")):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        if not SLUG.match(slug):
+            note("%s: not a slug, the build skips it" % path.replace("\\", "/"))
+            continue
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as e:
+            fail("%s: cannot be read as JSON (%s)" % (path.replace("\\", "/"), e))
+            continue
+        if isinstance(data, dict) and data.get("page") is False:
+            continue
+        with_page.add(slug)
+        if not os.path.isfile("%s/%s/index.html" % (GAMES_DIR, slug)):
+            fail("%s/%s.json has no built page: run python design/gen/build.py" % (GAMES_DATA, slug))
+    built = set(os.listdir(GAMES_DIR)) if os.path.isdir(GAMES_DIR) else set()
+    for slug in sorted(built - with_page):
+        fail("%s/%s/ has no %s/%s.json: run python design/gen/build.py" % (GAMES_DIR, slug, GAMES_DATA, slug))
+    note("%d game page(s) match %s" % (len(with_page & built), GAMES_DATA))
+
+
 def main():
-    docs = {}
-    for page in PAGES:
-        doc = check_page(page)
-        if doc:
-            docs[page] = doc
-    check_languages(docs)
-    check_parity(docs)
+    check_games()
+    for group in discover_pages():
+        docs = {}
+        for page in group:
+            doc = check_page(page)
+            if doc:
+                docs[page] = doc
+        check_languages(docs, group)
+        check_parity(docs, group)
     for page in UTILITY_PAGES:
         doc = check_page(page, social=False)
         if doc:
@@ -158,26 +203,26 @@ def check_utility(page, doc):
 
 def page_url(page, base):
     """Published URL of a page: its folder, never index.html."""
-    folder = os.path.dirname(page)
+    folder = os.path.dirname(page).replace("\\", "/")
     return base + (folder + "/" if folder else "")
 
 
-def check_languages(docs):
+def check_languages(docs, group):
     """lang, canonical, og:url, hreflang and sitemap agree across languages.
 
     Google ignores hreflang unless every page lists the full set (itself included)
     plus x-default, and every alternate links back.
     """
     base = expected_base()
-    default = next(iter(PAGES))
-    expected = {PAGES[page]["hreflang"]: page_url(page, base) for page in PAGES}
+    default = next(iter(group))
+    expected = {group[page]["hreflang"]: page_url(page, base) for page in group}
     expected["x-default"] = page_url(default, base)
 
     sitemap = open("sitemap.xml", encoding="utf-8").read() if os.path.exists("sitemap.xml") else ""
     for page, doc in docs.items():
         url = page_url(page, base)
-        if doc.lang != PAGES[page]["lang"]:
-            fail("%s: <html lang> is \"%s\", expected \"%s\"" % (page, doc.lang, PAGES[page]["lang"]))
+        if doc.lang != group[page]["lang"]:
+            fail("%s: <html lang> is \"%s\", expected \"%s\"" % (page, doc.lang, group[page]["lang"]))
         if doc.canonical != url:
             fail("%s: canonical is \"%s\", expected %s" % (page, doc.canonical, url))
         if doc.meta.get("og:url") != url:
@@ -187,16 +232,16 @@ def check_languages(docs):
                  % (page, sorted(doc.alternates.items()), sorted(expected.items())))
         if "<loc>%s</loc>" % url not in sitemap:
             fail("sitemap.xml does not list %s" % url)
-    note("%d languages name each other: %s" % (len(docs), ", ".join(sorted(expected))))
+    note("%s: %d language(s) verified (%s)" % (default, len(docs), ", ".join(sorted(expected))))
 
 
-def check_parity(docs):
+def check_parity(docs, group):
     """Both languages share the same markup: tag, class and id, in order.
 
     The pages are hand-written with no build step; this catches an edit made to
     one language only.
     """
-    default = next(iter(PAGES))
+    default = next(iter(group))
     if default not in docs:
         return
     reference = docs[default].skeleton

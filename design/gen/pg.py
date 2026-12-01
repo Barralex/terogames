@@ -1,4 +1,5 @@
 """The page shell every board shares, the carousel logic and where the boards are written."""
+import math
 import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -82,6 +83,28 @@ CAR_CSS = '''.carb{position:absolute;z-index:6;width:56px;height:56px;border-rad
 .cdot{width:30px;height:44px;border:none;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .cdot::before{content:"";width:9px;height:9px;border-radius:999px;background:rgba(233,255,251,.4);transition:width .3s ease,background .3s ease}
 .cdot:hover::before{background:rgba(233,255,251,.8)}.cdot.on::before{width:24px;background:#F2B84B}'''
+
+
+def _helm():
+    """The ship's wheel that closes "Quién está al timón": eight spokes, loose handles, an amber hub.
+    Drawn in currentColor, which HELM_CSS sets to wood brown; 24 units wide, to read at 20 px."""
+    turn = [k * math.pi / 4 - math.pi / 2 for k in range(8)]
+    spokes = ''.join(f'M0 0L{6.0 * math.cos(a):.2f} {6.0 * math.sin(a):.2f}' for a in turn)
+    grips = ''.join(f'M{7.9 * math.cos(a):.2f} {7.9 * math.sin(a):.2f}L{10.6 * math.cos(a):.2f} {10.6 * math.sin(a):.2f}' for a in turn)
+    return ('<svg class="helm" viewBox="-12 -12 24 24" aria-hidden="true">'
+            f'<path d="{spokes}" style="fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round"></path>'
+            f'<path d="{grips}" style="fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round"></path>'
+            '<circle r="6" style="fill: none; stroke: currentColor; stroke-width: 1.8"></circle>'
+            '<circle r="2.1" style="fill: #F2B84B; stroke: currentColor; stroke-width: 1.2"></circle></svg>')
+
+
+HELM = _helm()
+# It rocks a little, as if someone were steering, and gives a quarter turn under the pointer. Its still pose is upright.
+# Wood brown, lighter on the water than on the chart paper of the privacy page so it reads on both.
+HELM_CSS = '''.tim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.helm{color:#B5763A;width:1.5em;height:1.5em;flex:none;transition:rotate .8s cubic-bezier(.3,.85,.3,1);animation:helm 7s ease-in-out infinite}
+.footd .helm,.pfoot .helm{color:#8A5A2B}.tim:hover .helm{rotate:90deg}
+@keyframes helm{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}'''
 
 
 def page(title, fonts, css, body, h, logic=None):

@@ -64,6 +64,10 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .mtg:hover{background:rgba(255,255,255,.26)}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused !important}
 .paused .rv{animation:none !important}
+.tim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.helm{color:#B5763A;width:1.5em;height:1.5em;flex:none;transition:rotate .8s cubic-bezier(.3,.85,.3,1);animation:helm 7s ease-in-out infinite}
+.footd .helm,.pfoot .helm{color:#8A5A2B}.tim:hover .helm{rotate:90deg}
+@keyframes helm{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}
 .lgw{font-family:'Fredoka','Outfit',sans-serif;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:0}
 .lgeye{transform-box:fill-box;transform-origin:50% 50%;animation:lgblink 5.2s ease-in-out infinite}
 @keyframes lgblink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
@@ -153,7 +157,7 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; height: 100px; margin-top: 70px"><path d="M-20 30q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0" style="fill: none; stroke: #123A56; stroke-width: 2; stroke-linecap: round; opacity: 0.7"></path><path d="M-20 56q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0" style="fill: none; stroke: #123A56; stroke-width: 2; stroke-linecap: round; opacity: 0.45"></path><path d="M-20 82q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0q30 -16 60 0t60 0" style="fill: none; stroke: #123A56; stroke-width: 2; stroke-linecap: round; opacity: 0.25"></path></svg>
 <div style="padding-top: 6px"><div class="pfoot " style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
 <span style="color: #4A5A66">© 2026 Tero Games · Hecho en Uruguay</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="W3-Mar.dc.html">Todos los juegos</a><a href="G3-Vitrina.dc.html">Volver al juego</a><a href="#" aria-label="Quién está detrás de Tero Games, en LinkedIn">Quién está detrás (LinkedIn)</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="W3-Mar.dc.html">Todos los juegos</a><a href="G3-Vitrina.dc.html">Volver al juego</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón<svg class="helm" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 0L0.00 -6.00M0 0L4.24 -4.24M0 0L6.00 0.00M0 0L4.24 4.24M0 0L0.00 6.00M0 0L-4.24 4.24M0 0L-6.00 0.00M0 0L-4.24 -4.24" style="fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round"></path><path d="M0.00 -7.90L0.00 -10.60M5.59 -5.59L7.50 -7.50M7.90 0.00L10.60 0.00M5.59 5.59L7.50 7.50M0.00 7.90L0.00 10.60M-5.59 5.59L-7.50 7.50M-7.90 0.00L-10.60 0.00M-5.59 -5.59L-7.50 -7.50" style="fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round"></path><circle r="6" style="fill: none; stroke: currentColor; stroke-width: 1.8"></circle><circle r="2.1" style="fill: #F2B84B; stroke: currentColor; stroke-width: 1.2"></circle></svg></a></span>
 </div></div>
 </div>
 </div>

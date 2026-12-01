@@ -64,6 +64,10 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .mtg:hover{background:rgba(255,255,255,.26)}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused !important}
 .paused .rv{animation:none !important}
+.tim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.helm{color:#B5763A;width:1.5em;height:1.5em;flex:none;transition:rotate .8s cubic-bezier(.3,.85,.3,1);animation:helm 7s ease-in-out infinite}
+.footd .helm,.pfoot .helm{color:#8A5A2B}.tim:hover .helm{rotate:90deg}
+@keyframes helm{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}
 .lgw{font-family:'Fredoka','Outfit',sans-serif;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:0}
 .lgeye{transform-box:fill-box;transform-origin:50% 50%;animation:lgblink 5.2s ease-in-out infinite}
 @keyframes lgblink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
@@ -82,8 +86,10 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .fan .p0{position:absolute;left:50%;top:0;width:270px;margin-left:-135px;z-index:2}
 .fan .p1{position:absolute;left:50%;top:70px;width:230px;margin-left:calc(-115px - min(200px, 26vw));rotate:-9deg;opacity:.92}
 .fan .p2{position:absolute;left:50%;top:70px;width:230px;margin-left:calc(-115px + min(200px, 26vw));rotate:9deg;opacity:.92}
-.ficrow{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:1.5px dashed rgba(233,255,251,.3);border-bottom:1.5px dashed rgba(233,255,251,.3)}
+.ficrow{margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-top:1.5px dashed rgba(233,255,251,.3);border-bottom:1.5px dashed rgba(233,255,251,.3)}
 .ficrow div{padding:18px 14px;text-align:center}.ficrow dt{font-weight:600;color:#A9C6E8;font-size:.95rem}.ficrow dd{margin:4px 0 0;font-weight:700;color:#F3FFFB}
+.ficrow a{color:#FFD66B;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}.ficrow a:hover{color:#FFE7A0}
+@media (max-width:900px){.ficrow{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:520px){.ficrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cf{--v:clamp(120px,24vw,330px);position:relative;height:850px;max-width:1100px;margin:0 auto}
 .sl{position:absolute;left:50%;top:0;width:250px;margin-left:-125px;transform-origin:50% 40%;transition:transform .85s cubic-bezier(.3,.85,.3,1),opacity .6s ease}
 .cf:not(.live) .s1,.cf.live .p0{transform:translateX(0px) translateY(0px) scale(1);opacity:1;z-index:3}.cf:not(.live) .s2,.cf.live .p1{transform:translateX(var(--v)) translateY(30px) scale(0.7);opacity:0.6;z-index:1}.cf:not(.live) .s3,.cf.live .p2{transform:translateX(calc(var(--v) * -1)) translateY(30px) scale(0.7);opacity:0.6;z-index:1}
@@ -131,7 +137,7 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 <p style="margin: 18px 0 0; font-size: 1.2rem; color: #DDEBFA">[Primer párrafo: qué hacés en el juego, contado simple. Dos o tres oraciones.]</p>
 <p style="margin: 14px 0 0; font-size: 1.2rem; color: #DDEBFA">[Segundo párrafo: para quién es y qué lo hace distinto.]</p>
 </div>
-<div class="rv" style="max-width: 980px; margin: 50px auto 0"><dl class="ficrow"><div><dt>Género</dt><dd>[Género]</dd></div><div><dt>Plataforma</dt><dd>[Android]</dd></div><div><dt>Idioma</dt><dd>[Español]</dd></div><div><dt>Precio</dt><dd>[Gratis]</dd></div><div><dt>Edad</dt><dd>[Todas]</dd></div></dl></div>
+<div class="rv" style="max-width: 980px; margin: 50px auto 0"><dl class="ficrow"><div><dt>Género</dt><dd>[Género]</dd></div><div><dt>Plataforma</dt><dd>[Android]</dd></div><div><dt>Idioma</dt><dd>[Español]</dd></div><div><dt>Precio</dt><dd>[Gratis]</dd></div><div><dt>Edad</dt><dd>[Todas]</dd></div><div><dt>Privacidad</dt><dd><a href="P1-Carta.dc.html">Ver política</a></dd></div></dl></div>
 </section>
 
 <section style="position: relative; padding: 30px clamp(20px, 4vw, 40px) 40px">
@@ -183,7 +189,7 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 </div>
 <div class="foot" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
 <span style="color: #BFE6EA">© 2026 Tero Games · Hecho en Uruguay</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="W3-Mar.dc.html">Todos los juegos</a><a href="#" aria-label="Quién está detrás de Tero Games, en LinkedIn">Quién está detrás (LinkedIn)</a><a href="P1-Carta.dc.html">Privacidad</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="W3-Mar.dc.html">Todos los juegos</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón<svg class="helm" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 0L0.00 -6.00M0 0L4.24 -4.24M0 0L6.00 0.00M0 0L4.24 4.24M0 0L0.00 6.00M0 0L-4.24 4.24M0 0L-6.00 0.00M0 0L-4.24 -4.24" style="fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round"></path><path d="M0.00 -7.90L0.00 -10.60M5.59 -5.59L7.50 -7.50M7.90 0.00L10.60 0.00M5.59 5.59L7.50 7.50M0.00 7.90L0.00 10.60M-5.59 5.59L-7.50 7.50M-7.90 0.00L-10.60 0.00M-5.59 -5.59L-7.50 -7.50" style="fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round"></path><circle r="6" style="fill: none; stroke: currentColor; stroke-width: 1.8"></circle><circle r="2.1" style="fill: #F2B84B; stroke: currentColor; stroke-width: 1.2"></circle></svg></a></span>
 </div>
 </footer>
 </div>

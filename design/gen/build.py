@@ -1,4 +1,5 @@
-"""Rebuilds every board of the canvas into design/canvas/project/.
+"""Rebuilds every board of the canvas into design/canvas/project/, and then the site: its assets
+(site_page.py) and every page, from the games under data/games/ (sitegen.py).
 
     python design/gen/build.py
 
@@ -10,7 +11,7 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-BOARDS = ["complogo", "comp", "compmas", "w3", "g0", "g3", "priv"]
+BOARDS = ["site_page", "complogo", "comp", "compmas", "w3", "g0", "g3", "priv", "sitegen"]
 
 for name in BOARDS:
     subprocess.run([sys.executable, str(HERE / (name + ".py"))], check=True)

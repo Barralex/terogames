@@ -8,27 +8,27 @@ Working guide for this repository. Read it before making any change.
 
 The site of Tero Games, the owner's game studio, at **https://terogames.dev**: a landing for the
 studio, one page per game and the privacy policy each game needs for the stores. Plain static
-HTML, CSS and a little JavaScript, no build step, on GitHub Pages, the same way as
-`../terotalk` (terotalk.com).
+HTML, CSS and a little JavaScript on GitHub Pages, with the pipeline of `../terotalk`
+(terotalk.com) plus one build step: the pages are written from `data/games/` at deploy time and
+are not in the repository (MADR `0010`).
 
-## Status on 2026-11-30
+## Status on 2026-12-01
 
 | Part | State |
 |---|---|
-| Design | Settled on the canvas: landing, game page template, privacy page, components. Mirrored in `design/` |
-| Site | **Not built.** The three pages exist only as canvas boards. Porting them is the next job |
-| Pipeline | In place, copied from `../terotalk`: check, stamp, deploy to Pages |
-| Repository | Local, one commit on `main`, `origin` set to `git@github.com:Barralex/terogames.git`. See "Publishing" for what is left |
+| Design | Settled on the canvas (4 parts: Landing, Página de juego, Privacidad, Componentes). Mirrored in `design/` |
+| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`). The built pages are not committed. One game today, `don-nestor`, still holding the canvas placeholders until its copy and captures are loaded |
+| Decisions | Recorded in MADR format under [`docs/decisions/`](docs/decisions/README.md) |
+| Pipeline | Passing locally (`sitegen.py`, the tests, `check.py`). The deploy workflow now builds the site first; it has not run yet |
+| Repository | `Barralex/terogames` on GitHub, private, `main` pushed on 2026-12-01. Pages is not turned on yet: see "Publishing" |
 | Domain | Bought, DNS still on Namecheap's parking page. Nothing is published |
 
 ## Next steps, in order
 
-1. Port the landing (`W3-Mar`) to `index.html`. See "From boards to pages".
-2. Port the game page (`G3-Vitrina`) and fill it for El Kiosco de Don Néstor, the only game to
-   show today. The fields are listed in "The game page".
-3. Port the privacy page (`P1-Carta`) with Don Néstor's policy.
-4. Close the open items that need the owner (table at the end).
-5. Publish: push, Pages settings, DNS.
+1. Confirm the proposed game slug (`/juegos/don-nestor/`, MADR `0003`) and fill
+   `data/games/don-nestor.json` with El Kiosco de Don Néstor's copy and captures.
+2. Close the remaining open items that need the owner (table at the end).
+3. Publish: push, Pages settings, DNS.
 
 ## Decisions the owner already made
 
@@ -55,14 +55,17 @@ Settled. Do not reopen them unless he does.
 - **Values:** a carousel with depth, like a console menu (the side items smaller), with arrows,
   dots and swipe. Six glossy badges; "Hecho en Uruguay" is the flag in a round frame.
 - **Closing block:** contact, not a newsletter: "¿Nos mandás un mensaje en una botella?".
-- **Footer:** the email, "Quién está detrás (LinkedIn)" and "Privacidad". No TikTok, YouTube or
-  Instagram.
+- **Footer:** the email and "Quién está al timón", which opens `https://barral.dev/` and ends in a
+  small brown ship's wheel (`pg.HELM`) that rocks and gives a quarter turn on hover. No TikTok,
+  YouTube or Instagram, and no "Privacidad" (2026-11-30): a policy belongs to a game, so it is
+  reached from that game's ficha.
 - **Game page: "Vitrina"** (2026-11-29), version 3 of four. Night water, everything centred, three
   phones fanned out in the hero.
 - **"Más juegos"** closes a game page only once there is a second game. Until then the block
   lives in Componentes (board `C4`).
-- **Privacy: "Carta náutica"** (2026-11-30), a page of its own reached from the game page, on light
-  chart paper: it contrasts with so much sea and is easy to read.
+- **Privacy: "Carta náutica"** (2026-11-30), a page of its own reached from the ficha of the game
+  page ("Privacidad: Ver política"), on light chart paper: it contrasts with so much sea and is
+  easy to read.
 - **Download button:** the official "Disponible en Google Play" badge, as Google ships it. Never
   redraw it, trace it or use a screenshot. See "Google Play badge".
 - **Hosting:** GitHub Pages, and trailers on YouTube (2026-11-30). "Ya tenemos el know how":
@@ -120,13 +123,14 @@ What a game brings, in order (board `G0-Campos`):
 |---|---|---|
 | Hero | Name, one line, genre, state, three captures (the main one and two more), Google Play button | name 24, line 80, captures 1080 x 2340 |
 | Descripción | Two paragraphs: what you do in the game, and who it is for | 300 characters each |
-| Ficha | Genre, platform, language, price, age | one line each |
+| Ficha | Genre, platform, language, price, age, and the link to the game's privacy page ("Ver política") | one line each |
 | Escena 1, 2, 3 | A portrait capture, a title and a short text each, in a carousel | title 32, text 140 |
 | Tráiler | Optional. A YouTube link, 16:9. No video, no section | |
 | Final | A closing line and the Google Play button again | 48 |
 | Más juegos | Optional, from the second game on (board `C4`) | |
 
-Its footer links to "Todos los juegos", LinkedIn and the game's privacy page.
+Its footer links to "Todos los juegos" and "Quién está al timón" (`https://barral.dev/`). The
+privacy page is reached from the ficha.
 
 ### The privacy page, `P1-Carta`
 
@@ -147,56 +151,113 @@ A board is not a page: it is drawn by the canvas runtime and carries its markup 
 What is true of every board:
 
 - **Port from the generators, not from the boards.** The landing board is 540 KB of generated
-  SVG. `design/gen/pg.py` has `page()`, the shell every board shares; a second emitter next to it
-  that writes a real page (doctype, the meta tags `check.py` asks for, the same styles, the same
-  body) keeps one source for the canvas and the site. Hand-editing the output is a dead end.
+  SVG. `design/gen/pg.py` has `page()`, the shell every board shares; `design/gen/site_page.py` is
+  the second emitter next to it that writes each real page (doctype, the meta tags `check.py` asks
+  for, the same styles, the same body) from `w3.py`, `g3.py` and `priv.py`. Running
+  `python design/gen/build.py` rebuilds both the canvas mirror and the site. Hand-editing the output
+  is a dead end. See MADR `0002`.
+- **A board is the template, a page is a game.** `g3.page(game)`, `w3.landing(games)` and
+  `priv.p1(policy)` draw from data. Called with nothing they draw the board, placeholders and all,
+  byte for byte; `design/gen/sitegen.py` calls them with the games of `data/games/` and writes the
+  site. Each starts from a fixed state of `world` (its gradient counter), and inside them the order
+  things are drawn in is part of the bytes: keep it when editing. See "Adding a game" and MADR `0008`.
 - **Holes.** `{{ name }}` is filled by the board's logic class (the `<script type="text/x-dc">`
-  at the end). On the site they become a small vanilla script. The only real logic is the
-  carousel, `logic_carousel()` in `pg.py`: positions are the classes `p0` to `p(n-1)` on the
-  items, the container gets `live` when the script runs, and without it `.ps:not(.live)`
-  (landing) and `.cf:not(.live)` (game page) already lay the items out, so the page reads with
-  JavaScript off. It advances by itself (3.8 s on the landing, 4.6 s on the game page), stops
-  while the pointer is over it, waits 9 s after an arrow, a dot or a swipe, and starts paused
-  under reduced motion.
-- **Events** are written `onClick="{{ next }}"`, `onMouseEnter`, `onTouchStart`: runtime
-  syntax, to be replaced by listeners.
-- **Links** between boards (`W3-Mar.dc.html`, `G3-Vitrina.dc.html`, `P1-Carta.dc.html`) become
-  the real addresses. The landing's footer "Privacidad" and every LinkedIn link are still `#`.
-- **Images** are `/_blob/<id>` on the canvas: on the site they are files under `assets/`
-  (`design/README.md` has the table).
+  at the end). On the site `site_page.unhole()` turns them into `data-*` hooks read by
+  `assets/js/carousel.js` (MADR `0005`). The only real logic is the carousel, `logic_carousel()` in
+  `pg.py`: positions are the classes `p0` to `p(n-1)` on the items, the container gets `live` when
+  the script runs, and without it `.ps:not(.live)` (landing) and `.cf:not(.live)` (game page)
+  already lay the items out, so the page reads with JavaScript off. It advances by itself (3.8 s on
+  the landing, 4.6 s on the game page), stops while the pointer is over it, waits 9 s after an
+  arrow, a dot or a swipe, and starts paused under reduced motion.
+- **Events** are written `onClick="{{ next }}"`, `onMouseEnter`, `onTouchStart` on the boards and
+  mapped to listeners in `assets/js/carousel.js` on the site.
+- **Links.** `W3-Mar.dc.html` becomes `/` (`site_page.HOME`). The links to a game and to its
+  policy are not mapped: the generators receive the real address (`games.route()`,
+  `games.privacy_route()`; MADR `0003`, `proposed`). "Quién está al timón" points to
+  `https://barral.dev/` across all three footers (MADR `0007`).
+- **Images** are `/_blob/<id>` on the canvas and copied without provenance chunks into `assets/img/`
+  by `site_page.assets()`, alongside `favicon.svg` and `og.png` (1200 x 630) generated from
+  `C0-Logo` (MADR `0006`).
 - **Every animated element has a correct still pose** in its base `transform`, because the
-  canvas does not run animations outside its player. Keep that: it is also what a visitor with
-  reduced motion sees.
+  canvas does not run animations outside its player. Keep that: `site_page.STILL` pauses animations
+  under `prefers-reduced-motion: reduce`, so that still pose is what a visitor with reduced motion
+  sees.
 - **Sections fade in on scroll** with `animation-timeline: view()` behind `@supports`; a browser
   without it shows them at once.
-- **Weight.** Landing 540 KB (102 KB gzipped), game page 271 KB (67), privacy 211 KB (80). It is
+- **Weight.** Landing 528 KB (100 KB gzipped), game page 233 KB (57), privacy 207 KB (79). It is
   inline SVG, and Pages serves it compressed. `check.py` allows 600 KB a page for now.
-- **Privacy page.** Section 14 of the policy says the page uses no cookies and no scripts. The
-  board loads its fonts from Google Fonts: on the site, serve that page's fonts from the repo
-  and keep it script-free, or that sentence stops being true.
-- **Trailer.** The board shows a 16:9 cover with a play button. Suggested, not decided: load the
-  YouTube player only on that click, so nothing reaches YouTube before it.
+- **Privacy page and fonts.** Section 14 of the policy says the page uses no cookies and no scripts.
+  `design/gen/fonts.py` vendors Caveat, Fredoka and Outfit into `assets/fonts/`, so every page loads
+  its fonts from `terogames.dev` and a policy page ships zero scripts and zero third-party requests
+  (MADR `0004`).
+- **Trailer.** The board shows a 16:9 cover with a play button. On the site a game without a video
+  has no trailer block. With one, the cover is a link to the video that `assets/js/carousel.js`
+  swaps for the `youtube-nocookie.com` player on the click, so nothing reaches YouTube before it.
+  Built without a board: the owner has not seen it yet (MADR `0008`).
+- **"Más juegos"** is added by itself to every game page once a second game has a page, in the
+  footer after the closing block. Its place was not drawn on a board either (MADR `0008`).
+- **A link never jumps** (`site_page.GLIDE`, every page, MADR `0009`): a link to a section glides
+  there, a link to another page cross-fades where the browser can. Off under reduced motion.
+- **The scroll is the browser's.** A screen-by-screen scroll (one section per wheel gesture) was
+  built and removed on 2026-12-01: the owner tried it and preferred the plain scroll. Do not bring
+  it back unless he asks.
 - **Check at 1440, 900 and 375 px.** The boards carry their breakpoints (landing 1000, 900, 760,
   720; game page 720, 520; privacy 980, 900, 720).
 
-Addresses, proposed and **not decided**: `/` for the landing, `/juegos/<game>/` for a game and
-`/juegos/<game>/privacidad/` for its policy.
+Addresses, implemented as `proposed` in MADR `0003`: `/` for the landing, `/juegos/<game>/`
+(`/juegos/don-nestor/` today) for a game and `/juegos/<game>/privacidad/` for its policy.
+
+## Adding a game
+
+One file is one game, all of it, the policy text too (MADR `0010`). Nothing else in the
+repository is named after a game except its captures. No Python, `check.py`, `stamp.sh` or
+`sitemap.xml` is edited by hand.
+[`data/README.md`](data/README.md) has every field.
+
+1. `data/games/<slug>.json`: the copy, the Play link, the names of its captures. The file name is
+   the address. Every field is optional and what is missing is left out of the page.
+2. `assets/games/<slug>/`: its captures (1080 x 2340). Until they are there, the stand-in drawings
+   of the canvas show.
+3. `privacy.sections` in that same file: its policy, if it has one. Without a section there is no
+   policy page and no "Privacidad" in the ficha.
+4. `python design/gen/build.py`, `python -m unittest discover design/gen`,
+   `python .github/scripts/check.py`.
+
+What follows by itself: the bottle on the landing (in `order`; placeholders fill up to three),
+`/juegos/<slug>/`, `/juegos/<slug>/privacidad/`, "Más juegos" on the other game pages, the sitemap
+entries. Deleting the JSON and building again removes all of it. `"page": false` keeps only the
+bottle, as a teaser.
+
+`design/gen/games.py` reads the files and is defensive by rule: an unknown field is ignored, a
+missing or wrong one falls back with a warning, a broken file is skipped and the rest are built,
+text is escaped. A new field or a new case gets its test in `design/gen/test_games.py`.
 
 ## What is here
 
 ```
-index.html, assets/, projects/     The base from 2026-10-21, before the design. See "The old base"
-robots.txt, sitemap.xml            For terogames.dev; bump lastmod when the copy changes
+data/games/<slug>.json             One game: copy, links, capture names, policy text. data/README.md has the fields
+index.html, juegos/, sitemap.xml   NOT in the repo (.gitignore): built by design/gen/sitegen.py, here and at deploy
+README.md, docs/readme/            The repository's front page and its four screenshots (shot from the boards)
+assets/games/<slug>/               The captures of a game. None yet
+assets/fonts/                      Self-hosted Caveat, Fredoka and Outfit WOFF2 + OFL licenses
+assets/img/                        grain.png, favicon.svg and og.png (1200 x 630), from design/
+assets/js/carousel.js              Vanilla progressive carousel runtime (landing + game page) and the trailer click
+docs/decisions/                    Architecture Decision Records in MADR format (0001 to 0010)
+robots.txt                         For terogames.dev
 CNAME                              terogames.dev. Pages ignores it on a workflow deploy; check.py reads it
-LICENSE                            All rights reserved. Out of date, see the open items
-.github/workflows/deploy.yml       Check, stamp, publish to GitHub Pages. The same file as ../terotalk
+LICENSE                            All rights reserved; notes SIL OFL 1.1 for assets/fonts/
+.github/workflows/deploy.yml       Build, test, check, stamp, publish only the site (_site/) to GitHub Pages
 .github/scripts/check.py           The gate before a deploy
 .github/scripts/stamp.sh           Cache busting at deploy time
 design/README.md                   How the design source is kept
 design/canvas/project/             Mirror of the canvas: canvas.json and one .dc.html per board
 design/canvas/_blob/               The uploaded images the boards use
 design/canvas/shot.py              Shoots a board to PNG
-design/gen/                        The Python that writes every board; build.py runs them all
+design/gen/                        The Python that writes every board and page; build.py runs them all
+design/gen/games.py                Reads and checks data/games/
+design/gen/sitegen.py              Writes the site from it: pages, sitemap, pruning
+design/gen/test_games.py           The tests of both
+design/gen/requirements.txt        numpy, pinned: what the build needs, here and at deploy
 ```
 
 Folders beside this one that matter here: `../terotalk` (the pipeline and the conventions come
@@ -206,54 +267,60 @@ donnestor.barral.dev; not read yet), `../nanas-workshop` (its policy text is in
 `docs/privacy-policy.md`), `../cruzadas` (the next game, an idea; one of its captures is on
 board `C3`).
 
-### The old base
-
-`index.html`, `assets/` and `projects/nanas-workshop/privacy-policy/` are a base started from
-Nana's Workshop on 2026-10-21: English, another palette, and the TeroTalk tero as the mark, which
-the owner later ruled out for Tero Games. The port replaces it. **It must not be published**, and
-it cannot be: `check.py` fails on it (no canonical, no link preview tags, wrong language), and a
-failed check stops the deploy.
-
 ## Quality gate and deploy
 
-Every push to `main` runs `.github/scripts/check.py`; only if it passes does the site ship. Run
-it before committing:
+Every push to `main` builds the site (`design/gen/sitegen.py`), runs the tests and
+`.github/scripts/check.py`; only if all pass does the site ship. Only the site is published
+(`index.html`, `juegos/`, `assets/`, `robots.txt`, `sitemap.xml`, `CNAME`), never the generators,
+the data or this guide. Build and check before committing:
 
 ```bash
+python design/gen/build.py
 python .github/scripts/check.py
 ```
 
 It fails on malformed HTML, a page over the budget, a local `src` or `href` that is not in the
 repo, an inline base64 image, a missing, relative or wrong-domain `og:`/`twitter:` tag, and a
-page whose `lang`, canonical, `og:url`, `hreflang` or sitemap entry is not what `PAGES` says.
-With more than one language it also compares them element for element.
+page whose `lang`, canonical, `og:url`, `hreflang` or sitemap entry is not what it should be.
+It also fails when `data/games/` and `juegos/` disagree (a game with no built page, a page with
+no JSON): that is a `build.py` that was not run. With more than one language it also compares
+them element for element.
 
-- A new page goes in `PAGES` in `check.py`, in `pages` in `stamp.sh` and in `sitemap.xml`. A page
-  that should stay out of search (a 404) goes in `UTILITY_PAGES` instead.
+The data has its own tests, run them after touching `design/gen/`:
+
+```bash
+python -m unittest discover design/gen
+```
+
+- Pages are not listed anywhere: `check.py` (`discover_pages()`) and `stamp.sh` take `index.html`
+  and every `index.html` under `juegos/`. A page that should stay out of search (a 404) goes in
+  `UTILITY_PAGES`.
 - `stamp.sh` appends `?v=<commit>` to every local `assets/` URL in the published copy, because
   Pages caches for ten minutes and the file names never change. Link assets with a plain path
   under `assets/`. It also stamps the `@import url("x.css")` lines of `assets/css/site.css` when
   that file exists.
-- The only differences from terotalk's scripts are the constants at the top (`PAGES`,
-  `UTILITY_PAGES`, the budget, `SITE_BASE`, the page list) and a guard for the stylesheet.
+- The differences from terotalk's scripts: the constants at the top (`LANGS`, `UTILITY_PAGES`, the
+  budget, `SITE_BASE`), the pages found in the tree instead of listed, `check_games()`, and a guard
+  for the stylesheet.
 
 ## Publishing
 
-Nothing is live. What is left, in order:
+Nothing is live. Steps 1 and 2 were done on 2026-12-01 (the repository is private; the owner has
+not said whether it turns public for the README). What is left, in order:
 
 1. **The GitHub repository.** `Barralex/terogames`, private (GitHub Pro publishes Pages from a
    private repository). If it does not exist yet:
 
    ```bash
    gh repo create Barralex/terogames --private \
-     --description "Tero Games: the studio site and its game pages. Static, no build step, on GitHub Pages." \
+     --description "Tero Games: the studio site and its game pages. Static, one JSON file per game, on GitHub Pages." \
      --homepage https://terogames.dev
    gh repo edit Barralex/terogames --add-topic github-pages,static-site,landing-page,game-studio,indie-games,mobile-games
    ```
 
    `origin` already points at it, so no `--source` or `--remote`.
-2. **Push** `main`, when the owner says so. Until the port is in, the check fails and nothing is
-   published: that is expected.
+2. **Push** `main`, when the owner says so. Until Pages is turned on (step 3) the deploy job
+   fails and nothing is published: that is expected.
 3. **Settings → Pages:** source "GitHub Actions"; custom domain `terogames.dev`. The domain is
    set here, not by the `CNAME` file.
 4. **Namecheap → Advanced DNS** for terogames.dev. On 2026-11-30 `@` answers `192.64.119.211`
@@ -291,8 +358,8 @@ https://support.google.com/googleplay/android-developer/answer/10144311, read 20
 
 - **El Kiosco de Don Néstor:** published today at https://donnestor.barral.dev/privacidad/. If it
   moves here, the old address must keep answering or the store listing must change first.
-- **Nana's Workshop: Screw Puzzle:** its policy is the old page in `projects/`, never published.
-  The text is kept in `../nanas-workshop/docs/privacy-policy.md`.
+- **Nana's Workshop: Screw Puzzle:** its policy was in the discarded `projects/` base, never
+  published. The text is kept in `../nanas-workshop/docs/privacy-policy.md`.
 
 ## Google Play badge
 
@@ -309,19 +376,15 @@ hero, not over the darkest water.
 
 | Item | Where | Needs |
 |---|---|---|
-| The port | `index.html` and the pages to come | Work, no decision. Steps 1 to 3 above |
-| LinkedIn link | the three footers, `href="#"` | The owner's URL |
+| Addresses of the pages | MADR `0003` (`proposed`) | The owner's yes to `/juegos/don-nestor/` and `/juegos/don-nestor/privacidad/` |
+| Don Néstor's content | `data/games/don-nestor.json` and `assets/games/don-nestor/` | Name line, two paragraphs, ficha, three scenes, captures, closing line, the Play link |
+| Built without a board | MADR `0008` | The owner's look at: where "Más juegos" sits, the trailer with a real video, a carousel with other than three scenes, a ficha with fewer than six cells |
 | Google Play badge | game page, hero and closing | The file, once Google approves |
-| Addresses of the pages | "From boards to pages" | The owner's yes to `/juegos/<game>/` |
-| Landing footer "Privacidad" | `W3-Mar`, `href="#"` | Where it goes while policies are per game |
 | "Press kit" button | landing, `#estudio` | A target, or out. "Prensa" already left the menu |
-| Don Néstor's content | the game page | Name line, two paragraphs, ficha, three scenes, captures, closing line, the Play link |
 | Don Néstor's policy URL | "Privacy policies" | Whether it moves here from donnestor.barral.dev |
-| Nana's Workshop | `projects/` | Whether it gets a page and a policy here |
-| Link preview image, favicon | `assets/` | To draw from the logo (`design/gen/logo.py`), 1200 x 630 and SVG |
-| 404 page | none designed | A design, then `UTILITY_PAGES` |
-| `LICENSE` | root | It still names the TeroTalk tero, Nana's Workshop and Fraunces. Rewrite when the old base goes |
-| English | none designed | The old base was in English; the design is in Spanish only |
+| Nana's Workshop | `../nanas-workshop` | Whether it gets a page and a policy here |
+| 404 page | none designed | A design on the canvas first, then `UTILITY_PAGES` |
+| English | none designed | The design is in Spanish only (`Read in English` on `P1-Carta` is `#` for now) |
 
 ## Working with the owner
 

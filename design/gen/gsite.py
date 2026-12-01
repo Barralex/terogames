@@ -32,12 +32,20 @@ def slot_tag(x, y, text, w=None):
             f'<text x="{x}" y="{y + 20}" text-anchor="middle" style="fill: #F3FFFB; font-family: \'Outfit\', sans-serif; font-size: 14px; font-weight: 600">{text}</text>')
 
 
-def phone(pid, pal, label, width='250px', cls='ph', seed=51, extra=''):
+def phone(pid, pal, label, width='250px', cls='ph', seed=51, extra='', img=None):
     """Phone with a portrait capture slot (1080 x 2340 in the real thing)."""
-    return (f'<span class="{cls}" style="width: {width}"><svg viewBox="0 0 264 560" role="img" aria-label="{label}: lugar para una captura vertical del juego">'
-            f'<defs><clipPath id="{pid}c"><rect x="11" y="11" width="242" height="538" rx="31"></rect></clipPath>{lin(pid + "gl", [(0, "#FFFFFF", .34), (.5, "#FFFFFF", 0)], 0, 0, 1, 1)}</defs>'
+    glass = lin(pid + "gl", [(0, "#FFFFFF", .34), (.5, "#FFFFFF", 0)], 0, 0, 1, 1)   # before the art: gradient order is part of the board's bytes
+    if img:
+        screen = f'<image href="{img}" x="11" y="11" width="242" height="538" preserveAspectRatio="xMidYMid slice"></image>'
+        aria = label
+    else:
+        screen = f'<g transform="translate(11 11)">{art(pid, pal, (242, 538), seed)}</g>'
+        aria = f'{label}: lugar para una captura vertical del juego'
+    tag = '' if img else slot_tag(132, 492, label)
+    return (f'<span class="{cls}" style="width: {width}"><svg viewBox="0 0 264 560" role="img" aria-label="{aria}">'
+            f'<defs><clipPath id="{pid}c"><rect x="11" y="11" width="242" height="538" rx="31"></rect></clipPath>{glass}</defs>'
             '<rect width="264" height="560" rx="42" style="fill: #0A1826"></rect><rect x="1.500" y="1.500" width="261" height="557" rx="40.500" style="fill: none; stroke: #5E7C96; stroke-width: 1.5"></rect>'
-            f'<g clip-path="url(#{pid}c)"><g transform="translate(11 11)">{art(pid, pal, (242, 538), seed)}</g><path d="M11 11H190L60 549H11Z" fill="url(#{pid}gl)" style="opacity: 0.5"></path>{slot_tag(132, 492, label)}</g>'
+            f'<g clip-path="url(#{pid}c)">{screen}<path d="M11 11H190L60 549H11Z" fill="url(#{pid}gl)" style="opacity: 0.5"></path>{tag}</g>'
             f'<rect x="110" y="21" width="44" height="13" rx="6.500" style="fill: #0A1826"></rect>{extra}</svg></span>')
 
 
@@ -51,27 +59,33 @@ def photo(pid, pal, label, width='220px', rot=-2, seed=51):
             '<i class="tape" aria-hidden="true"></i></span>')
 
 
-def wide(pid, pal, label, seed=51):
-    """16:9 slot for the trailer."""
-    return (f'<span class="wide"><svg viewBox="0 0 640 360" role="img" aria-label="{label}: lugar para el tráiler, 16:9"><defs><clipPath id="{pid}c"><rect width="640" height="360" rx="26"></rect></clipPath></defs>'
-            f'<g clip-path="url(#{pid}c)">{art(pid, pal, (640, 360), seed)}<rect width="640" height="360" style="fill: #04203A; opacity: 0.22"></rect></g>'
-            '<circle cx="320" cy="180" r="46" style="fill: #F2B84B"></circle><path d="M306 158L344 180L306 202Z" style="fill: #2A1E22"></path>'
-            f'{slot_tag(320, 312, label)}</svg></span>')
+def wide(pid, pal, label, seed=51, img=None, yt_id=None):
+    """16:9 slot for the trailer. With yt_id it is a link to the video on YouTube that assets/js/carousel.js
+    turns into the player on the click, so nothing reaches YouTube before it and it still works without scripts."""
+    bg = f'<image href="{img}" width="640" height="360" preserveAspectRatio="xMidYMid slice"></image>' if img else art(pid, pal, (640, 360), seed)
+    tag = '' if (img or yt_id) else slot_tag(320, 312, label)
+    aria = f'Reproducir {label.lower()}' if yt_id else f'{label}: lugar para el tráiler, 16:9'
+    svg = (f'<svg viewBox="0 0 640 360" role="img" aria-label="{aria}"><defs><clipPath id="{pid}c"><rect width="640" height="360" rx="26"></rect></clipPath></defs>'
+           f'<g clip-path="url(#{pid}c)">{bg}<rect width="640" height="360" style="fill: #04203A; opacity: 0.22"></rect></g>'
+           '<circle cx="320" cy="180" r="46" style="fill: #F2B84B"></circle><path d="M306 158L344 180L306 202Z" style="fill: #2A1E22"></path>'
+           f'{tag}</svg>')
+    if yt_id:
+        return f'<a class="wide yt-btn" href="https://www.youtube.com/watch?v={yt_id}" data-yt="{yt_id}" aria-label="{aria}">{svg}</a>'
+    return f'<span class="wide">{svg}</span>'
 
 
 ICON_DL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4V15M7 10.500L12 15.500L17 10.500M5 20H19" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
 
 
-def stores(dark=False, center=False):
-    b2 = 'btn2 btn2d' if dark else 'btn2'
+def stores(dark=False, center=False, href='#'):
     return (f'<div style="display: flex; flex-wrap: wrap; gap: 14px; {"justify-content: center; " if center else ""}">'
-            f'<a class="btn" href="#">{ICON_DL}<span>Google Play</span></a></div>')
+            f'<a class="btn" href="{href or "#"}">{ICON_DL}<span>Google Play</span></a></div>')
 
 
-def chips(dark=False, center=False):
+def chips(dark=False, center=False, genre='[Género]', status='[Estado: Próximamente]'):
     c = 'chip chipd' if dark else 'chip'
-    return (f'<div style="display: flex; flex-wrap: wrap; gap: 10px; {"justify-content: center; " if center else ""}"><span class="{c}">[Género]</span>'
-            f'<span class="{c} chipa">[Estado: Próximamente]</span></div>')
+    return (f'<div style="display: flex; flex-wrap: wrap; gap: 10px; {"justify-content: center; " if center else ""}">' + (f'<span class="{c}">{genre}</span>' if genre else '')
+            + f'<span class="{c} chipa">{status}</span></div>')
 
 
 def header(cta='Descargar'):
@@ -85,7 +99,7 @@ def footline(dark=False, col=None):
     col = col or ('#5A4A3E' if dark else '#BFE6EA')
     return f'''<div class="foot{" footd" if dark else ""}" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
 <span style="color: {col}">© 2026 Tero Games · Hecho en Uruguay</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{HOME}">Todos los juegos</a><a href="#" aria-label="Quién está detrás de Tero Games, en LinkedIn">Quién está detrás (LinkedIn)</a><a href="P1-Carta.dc.html">Privacidad</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{HOME}">Todos los juegos</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
 </div>'''
 
 
@@ -104,12 +118,22 @@ def bubbles(n, w, y0, y1, rng):
 
 
 def more_games(names=(('G3-Vitrina.dc.html', 'day'), ('G3-Vitrina.dc.html', 'dusk')), skip=None, dark=False, pid='mg'):
+    """One small bottle per other game. An entry is (href, palette) for a stand-in, as on board C4, or a
+    dict with href, name and, when the game has a capture, img and focus."""
     o = ''
-    for i, (href, pal) in enumerate(names):
+    for i, it in enumerate(names):
+        if not isinstance(it, dict):
+            it = {'href': it[0], 'pal': it[1]}
+        href = it['href']
         if href == skip:
             continue
-        o += (f'<a class="mg" href="{href}">{B.bottle(f"{pid}{i}", scene=art(f"{pid}{i}s", pal, (260, 384), 60 + i), width="120px", cls="bot", shadow=False)}'
-              f'<span class="disp mgn{" dk" if dark else ""}" style="font-size: 1.15rem">[Otro juego]</span></a>')
+        if it.get('img'):
+            bot = B.bottle(f"{pid}{i}", img=it['img'], focus=it.get('focus', '50% 20%'), width="120px", cls="bot", shadow=False)
+        else:
+            pal = it.get('pal') or list(PALS)[i % len(PALS)]
+            bot = B.bottle(f"{pid}{i}", scene=art(f"{pid}{i}s", pal, (260, 384), 60 + i), width="120px", cls="bot", shadow=False)
+        o += (f'<a class="mg" href="{href}">{bot}'
+              f'<span class="disp mgn{" dk" if dark else ""}" style="font-size: 1.15rem">{it.get("name", "[Otro juego]")}</span></a>')
     return f'<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 56px">{o}</div>'
 
 
@@ -162,11 +186,17 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 @keyframes snow{{to{{background-position:40px 230px,50px 390px}}}}
 @supports (animation-timeline:view()){{.rv{{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 80%}}}}
 @keyframes rv{{from{{opacity:0;transform:translateY(54px)}}to{{opacity:1;transform:none}}}}
-''' + pg.MOTION_CSS + '\n' + L.CSS + '\n' + B.CSS
+''' + pg.MOTION_CSS + '\n' + pg.HELM_CSS + '\n' + L.CSS + '\n' + B.CSS
+
+
+def all_css(css):
+    """The whole stylesheet of a page: the kit, the page's own rules and the gradients drawn so far.
+    Call it right after the body is built, before anything resets world.CSS."""
+    return CSS + '\n' + css + '\n' + ''.join(W.CSS)
 
 
 def write(name, title, css, body, h, logic=None):
-    html = pg.page(title, FONTS, CSS + '\n' + css + '\n' + ''.join(W.CSS), body, h, logic or pg.LOGIC_MOTION)
+    html = pg.page(title, FONTS, all_css(css), body, h, logic or pg.LOGIC_MOTION)
     assert '/>' not in html, 'self-closing tag'
     pg.save(name, html)
     print('ok', name, len(html))

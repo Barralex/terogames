@@ -1,5 +1,8 @@
 """Privacidad · Carta náutica: the legal page that hangs from a game page, on light chart paper.
-Test content: the real policy of El Kiosco de Don Néstor (priv_text.html)."""
+
+p1(policy, back) draws the policy of one game. The board is p1() with SAMPLE, the real policy of
+El Kiosco de Don Néstor (priv_text.html); the site calls it for every game that brings a policy
+("privacy.sections" in data/games/<slug>.json, read by games.py)."""
 import sys, re, math
 import numpy as np
 import world as W
@@ -26,32 +29,39 @@ IC = ['M9 3H19A2 2 0 0 1 21 5V23A2 2 0 0 1 19 25H9A2 2 0 0 1 7 23V5A2 2 0 0 1 9 
       'M4 9H6.500V19M4 19H9.500M14.500 13.500A3 2.700 0 1 1 14.510 13.500A3.400 3 0 1 0 14.510 13.500ZM21 14H27M24 11V17']
 
 
-def header():
+def header(back=GAME):
     return f'''<header class="hd">
 <a class="hlogo" href="{G.HOME}" aria-label="Tero Games, volver al inicio">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
-<nav class="nav" aria-label="Principal"><a href="{G.HOME}">Juegos</a><a class="hcta" href="{GAME}">Volver al juego</a></nav>
+<nav class="nav" aria-label="Principal"><a href="{G.HOME}">Juegos</a><a class="hcta" href="{back}">Volver al juego</a></nav>
 </header>'''
 
 
-def foot(col, cls=''):
+def foot(col, cls='', back=GAME):
     return f'''<div class="pfoot {cls}" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
 <span style="color: {col}">© 2026 Tero Games · Hecho en Uruguay</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{G.HOME}">Todos los juegos</a><a href="{GAME}">Volver al juego</a><a href="#" aria-label="Quién está detrás de Tero Games, en LinkedIn">Quién está detrás (LinkedIn)</a></span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{G.HOME}">Todos los juegos</a><a href="{back}">Volver al juego</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
 </div>'''
 
 
+ICONS = dict(zip(('phone', 'stats', 'ads'), IC))
+CHECK = 'M7 14.500L12.500 20L23 8.500'
+# The policy the board shows, in the shape games.py gives one.
+SAMPLE = {'subtitle': SUB, 'updated': DATE, 'english_url': '#', 'summary': list(zip(('phone', 'stats', 'ads', 'adult'), RESUMEN)), 'sections': SECS}
+
+
 def ic(k, col, size=30):
-    if k == 3:
+    """The drawing of a summary line, by its key. An unknown key gets a plain check mark."""
+    if k == 'adult':
         return f'<svg viewBox="0 0 30 28" width="{size}" height="{size}" aria-hidden="true"><text x="15" y="19.500" text-anchor="middle" style="fill: {col}; font-family: \'Outfit\', sans-serif; font-weight: 800; font-size: 13.5px">+18</text></svg>'
-    return f'<svg viewBox="0 0 30 28" width="{size}" height="{size}" aria-hidden="true"><path d="{IC[k]}" style="fill: none; stroke: {col}; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
+    return f'<svg viewBox="0 0 30 28" width="{size}" height="{size}" aria-hidden="true"><path d="{ICONS.get(k, CHECK)}" style="fill: none; stroke: {col}; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
 
 
-def index(cls='idx'):
-    return f'<nav class="{cls}" aria-label="Índice"><ol>' + ''.join(f'<li><a href="#s{n}">{t}</a></li>' for n, t, _ in SECS) + '</ol></nav>'
+def index(secs, cls='idx'):
+    return f'<nav class="{cls}" aria-label="Índice"><ol>' + ''.join(f'<li><a href="#s{n}">{t}</a></li>' for n, t, _ in secs) + '</ol></nav>'
 
 
-def sections(head):
-    return ''.join(f'<section id="s{n}" class="sec">{head(n, t)}{b}</section>' for n, t, b in SECS)
+def sections(secs, head):
+    return ''.join(f'<section id="s{n}" class="sec">{head(n, t)}{b}</section>' for n, t, b in secs)
 
 
 def pv_css(ink, body, link, linkh, rule, mark):
@@ -124,10 +134,22 @@ def rose(size=250):
     return f'<svg class="rose" viewBox="-150 -150 300 300" width="{size}" height="{size}" aria-hidden="true"><g class="rosew">{"".join(o)}</g></svg>'
 
 
-def p1():
+def p1(policy=None, back=GAME):
+    """The stylesheet and the body of a policy page. back: the address of its game page.
+    Drawn from a clean world, so the same policy gives the same bytes."""
+    policy = policy or SAMPLE
+    W.reset()
     INK = '#123A56'
     head = lambda n, t: f'<h2><span class="snd">{n}</span><span>{t}</span></h2>'
-    res = ''.join(f'<li><span class="ric">{ic(k, INK)}</span><span>{t}</span></li>' for k, t in enumerate(RESUMEN))
+    res = ''.join(f'<li><span class="ric">{ic(k, INK)}</span><span>{t}</span></li>' for k, t in policy['summary'])
+    summary = f'''<div class="sheet" style="margin-top: 52px; padding: clamp(22px, 3.4vw, 40px)">
+<h2 class="disp" style="margin: 0 0 22px; font-size: 1.9rem; line-height: 1.1; color: {INK}">En pocas palabras</h2>
+<ul class="resm">{res}</ul>
+</div>''' if policy['summary'] else ''
+    date = (f'<span style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; background: {INK}; color: #FFFBF0; font-weight: 600; font-size: 1rem">{policy["updated"]}</span>'
+            if policy['updated'] else '')
+    english = f'<a class="lnk" href="{policy["english_url"]}" lang="en" hreflang="en">Read in English</a>' if policy['english_url'] else ''
+    meta = f'\n<p style="margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">{date}{english}</p>' if date or english else ''
     waves = ''.join(f'<path d="M-20 {y}' + 'q30 -16 60 0t60 0' * 13 + f'" style="fill: none; stroke: {INK}; stroke-width: 2; stroke-linecap: round; opacity: {op}"></path>' for y, op in [(30, .7), (56, .45), (82, .25)])
     css = pv_css(INK, '#24323D', '#0E5C86', '#B8472F', 'rgba(18,58,86,.2)', '#B8472F') + f'''
 .p1{{position:relative;isolation:isolate;background:#F1EAD8;overflow:clip;display:flow-root}}
@@ -150,32 +172,27 @@ def p1():
     body = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background: #F1EAD8; color: #24323D; font-family: 'Outfit', 'Trebuchet MS', sans-serif; font-size: 18px; line-height: 1.5">
 <div class="p1">
 {chart_bg()}
-{header()}
+{header(back)}
 <div class="wrap" style="padding-top: 64px">
 {rose()}
 <div style="max-width: 760px">
 <p class="kick" style="color: #B8472F">Privacidad</p>
 <h1 class="disp" style="margin: 10px 0 0; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 0.98; color: {INK}">{TITLE}</h1>
-<p style="margin: 20px 0 0; font-size: 1.3rem; font-weight: 500; color: #24323D">{SUB}</p>
-<p style="margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px"><span style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; background: {INK}; color: #FFFBF0; font-weight: 600; font-size: 1rem">{DATE}</span><a class="lnk" href="#" lang="en" hreflang="en">Read in English</a></p>
+<p style="margin: 20px 0 0; font-size: 1.3rem; font-weight: 500; color: #24323D">{policy['subtitle']}</p>{meta}
 </div>
-<div class="sheet" style="margin-top: 52px; padding: clamp(22px, 3.4vw, 40px)">
-<h2 class="disp" style="margin: 0 0 22px; font-size: 1.9rem; line-height: 1.1; color: {INK}">En pocas palabras</h2>
-<ul class="resm">{res}</ul>
-</div>
+{summary}
 <div class="cols" style="margin-top: 40px">
-<aside class="side sheet"><p class="kick" style="padding: 0 10px 10px; color: #B8472F">Índice</p>{index()}</aside>
-<div class="main sheet pv">{sections(head)}</div>
+<aside class="side sheet"><p class="kick" style="padding: 0 10px 10px; color: #B8472F">Índice</p>{index(policy['sections'])}</aside>
+<div class="main sheet pv">{sections(policy['sections'], head)}</div>
 </div>
 </div>
 <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; height: 100px; margin-top: 70px">{waves}</svg>
-<div style="padding-top: 6px">{foot("#4A5A66")}</div>
+<div style="padding-top: 6px">{foot("#4A5A66", back=back)}</div>
 </div>
 </div>'''
     return css, body
 
 
 if __name__ == '__main__':
-    W.reset()
     css, body = p1()
     G.write('P1-Carta.dc.html', 'Privacidad · Carta náutica', css, body, sys.argv[1] if len(sys.argv) > 1 else 7720)

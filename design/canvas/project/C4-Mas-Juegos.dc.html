@@ -64,6 +64,10 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .mtg:hover{background:rgba(255,255,255,.26)}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused !important}
 .paused .rv{animation:none !important}
+.tim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.helm{color:#B5763A;width:1.5em;height:1.5em;flex:none;transition:rotate .8s cubic-bezier(.3,.85,.3,1);animation:helm 7s ease-in-out infinite}
+.footd .helm,.pfoot .helm{color:#8A5A2B}.tim:hover .helm{rotate:90deg}
+@keyframes helm{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}
 .lgw{font-family:'Fredoka','Outfit',sans-serif;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:0}
 .lgeye{transform-box:fill-box;transform-origin:50% 50%;animation:lgblink 5.2s ease-in-out infinite}
 @keyframes lgblink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # The footer line carries the year of the build (UTC, design/gen/site_page.py site_year), and the
+  # site only rebuilds on a push: rebuild and redeploy main every January 1 so the year turns by itself.
+  schedule:
+    - cron: '15 3 1 1 *'
 
 permissions:
   contents: read

@@ -35,6 +35,7 @@ DEFAULT_STATUS = 'Próximamente'
 DEFAULT_FOCUS = '50% 30%'
 FICHA = [('genero', 'Género'), ('plataforma', 'Plataforma'), ('idioma', 'Idioma'), ('precio', 'Precio'), ('edad', 'Edad')]
 ICONS = ('phone', 'stats', 'ads', 'adult')
+SCENES = ('dia', 'tarde', 'noche')   # the stand-in worlds a bottle can hold, as on board W3-Mar
 
 
 def _say(msg):
@@ -225,7 +226,15 @@ def normalize(slug, raw, assets=ASSETS, warn=_say):
     elif not isinstance(focus, str) or not FOCUS.match(focus):
         warn(f'{where}: bottle "focus" is not like "50% 30%", the default is used')
         focus = DEFAULT_FOCUS
-    bottle = {'img': _image(b.get('capture'), slug, assets, f'{where} bottle', warn), 'focus': focus}
+    scene = b.get('scene')
+    if scene in (None, ''):
+        scene = ''
+    elif not isinstance(scene, str) or scene.strip().lower() not in SCENES:
+        warn(f'{where}: bottle "scene" is not one of {", ".join(SCENES)}, the landing picks one')
+        scene = ''
+    else:
+        scene = scene.strip().lower()
+    bottle = {'img': _image(b.get('capture'), slug, assets, f'{where} bottle', warn), 'focus': focus, 'scene': scene}
 
     caps = raw.get('captures')
     if caps is not None and not isinstance(caps, list):

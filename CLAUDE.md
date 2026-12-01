@@ -17,11 +17,11 @@ are not in the repository (MADR `0010`).
 | Part | State |
 |---|---|
 | Design | Settled on the canvas (4 parts: Landing, Página de juego, Privacidad, Componentes). Mirrored in `design/` |
-| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`). The built pages are not committed. One game today, `don-nestor`, still holding the canvas placeholders until its copy and captures are loaded |
+| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`). The built pages are not committed. One game today, `don-nestor`, still holding the canvas placeholders until its copy and captures are loaded, plus two mock games, `ejemplo-dos` and `ejemplo-tres`, so the landing shows three bottles: delete their JSON files once real games are in |
 | Decisions | Recorded in MADR format under [`docs/decisions/`](docs/decisions/README.md) |
 | Pipeline | Passing locally (`sitegen.py`, the tests, `check.py`). The deploy workflow now builds the site first; it has not run yet |
-| Repository | `Barralex/terogames` on GitHub, private, `main` pushed on 2026-12-01. Pages is not turned on yet: see "Publishing" |
-| Domain | Bought, DNS still on Namecheap's parking page. Nothing is published |
+| Repository | `Barralex/terogames` on GitHub, private, `main` pushed on 2026-12-01. Pages is on (source "GitHub Actions", custom domain `terogames.dev`) and the first deploy passed that day |
+| Domain | **Live on 2026-12-01** at https://terogames.dev: DNS pointed at GitHub, certificate issued (terogames.dev and www), "Enforce HTTPS" on. Mail forwarding untouched. Still with the canvas placeholders |
 
 ## Next steps, in order
 
@@ -51,14 +51,24 @@ Settled. Do not reopen them unless he does.
   "Estudio indie · Uruguay" label over the headline.
 - **Stores:** Google Play only. The App Store is out for the medium term.
 - **Games on the landing:** each game is a bottle with a capture of the game inside, behind the
-  glass. They rise, grow and tilt a little on hover. Three placeholders today.
+  glass. They rise, grow and tilt a little on hover. The bottles come from `data/games/` only, one
+  per game, centred whatever their number: no placeholders fill the row. The whole card (bottle,
+  label, name, line) is the link to the game page, with no "Ver juego" link under it (2026-12-01);
+  a `"page": false` game is a teaser with no link and no pointer.
 - **Values:** a carousel with depth, like a console menu (the side items smaller), with arrows,
   dots and swipe. Six glossy badges; "Hecho en Uruguay" is the flag in a round frame.
 - **Closing block:** contact, not a newsletter: "¿Nos mandás un mensaje en una botella?".
+- **No press kit, no button in `#estudio`** (2026-12-01): the section has only the title, the
+  paragraph and the carousel. The contact block right below (`#contacto`) carries the call to
+  write; a second one here was redundant.
 - **Footer:** the email and "Quién está al timón", which opens `https://barral.dev/` and ends in a
   small brown ship's wheel (`pg.HELM`) that rocks and gives a quarter turn on hover. No TikTok,
   YouTube or Instagram, and no "Privacidad" (2026-11-30): a policy belongs to a game, so it is
   reached from that game's ficha.
+- **Footer line** (2026-12-01): "© <year> Tero Games · Hecho en Uruguay" and a small Uruguay flag
+  (`pg.FLAG_UY`, 2:3, nine stripes, the Sol de Mayo in the canton, the colors of the "Hecho en
+  Uruguay" badge), static and decorative, on all three pages and on the boards. The year is the
+  build's (see "Quality gate and deploy"), never the visitor's clock and never a script.
 - **Game page: "Vitrina"** (2026-11-29), version 3 of four. Night water, everything centred, three
   phones fanned out in the hero.
 - **"Más juegos"** closes a game page only once there is a second game. Until then the block
@@ -108,10 +118,12 @@ appears on the component sheets only, never on the site.
    headland with the lighthouse and the cottage, a sailboat, bottles riding the swell. The day
    lasts 60 s.
 2. **`#juegos`, "Nuestros juegos".** "Historias grandes que entran en la palma de la mano."
-   Three bottles; each links to its game page.
-3. **`#estudio`.** "Un estudio chico, de aguas tranquilas.", the whales in the deep, and the
-   carousel "Lo que vas a encontrar en cada juego": Cozy, Relax, Atención, Agilidad mental,
-   Memoria, Hecho en Uruguay.
+   One bottle per game in `data/games/`, centred; the whole card links to its game page. The
+   board draws three sample bottles (day, dusk, night), the site only the games there are.
+3. **`#estudio`.** "Un estudio chico, de aguas tranquilas.", one paragraph ("Somos Tero Games,
+   de Uruguay. Hacemos pocos juegos y sin apuro: ..."), no button and no email, the whales in
+   the deep, and the carousel "Lo que vas a encontrar en cada juego": Cozy, Relax, Atención,
+   Agilidad mental, Memoria, Hecho en Uruguay.
 4. **`#contacto`**, on the seabed. "¿Nos mandás un mensaje en una botella?", the button
    "Escribinos" (a `mailto:`), the footer line.
 
@@ -184,7 +196,7 @@ What is true of every board:
   sees.
 - **Sections fade in on scroll** with `animation-timeline: view()` behind `@supports`; a browser
   without it shows them at once.
-- **Weight.** Landing 528 KB (100 KB gzipped), game page 233 KB (57), privacy 207 KB (79). It is
+- **Weight.** Landing 537 KB, game page 295 KB with "Más juegos", privacy 209 KB. It is
   inline SVG, and Pages serves it compressed. `check.py` allows 600 KB a page for now.
 - **Privacy page and fonts.** Section 14 of the policy says the page uses no cookies and no scripts.
   `design/gen/fonts.py` vendors Caveat, Fredoka and Outfit into `assets/fonts/`, so every page loads
@@ -223,7 +235,8 @@ repository is named after a game except its captures. No Python, `check.py`, `st
 4. `python design/gen/build.py`, `python -m unittest discover design/gen`,
    `python .github/scripts/check.py`.
 
-What follows by itself: the bottle on the landing (in `order`; placeholders fill up to three),
+What follows by itself: the bottle on the landing (in `order`, one per game, nothing else;
+`bottle.scene` picks `dia`, `tarde` or `noche` while it has no capture),
 `/juegos/<slug>/`, `/juegos/<slug>/privacidad/`, "Más juegos" on the other game pages, the sitemap
 entries. Deleting the JSON and building again removes all of it. `"page": false` keeps only the
 bottle, as a teaser.
@@ -272,7 +285,16 @@ board `C3`).
 Every push to `main` builds the site (`design/gen/sitegen.py`), runs the tests and
 `.github/scripts/check.py`; only if all pass does the site ship. Only the site is published
 (`index.html`, `juegos/`, `assets/`, `robots.txt`, `sitemap.xml`, `CNAME`), never the generators,
-the data or this guide. Build and check before committing:
+the data or this guide. The workflow also runs every January 1 at 03:15 UTC (`schedule`) and on
+demand (`workflow_dispatch`), on the last commit of `main`.
+
+**The year of the footer.** The boards keep `pg.YEAR` (2026) byte for byte; the site pages carry
+the year of the build, from the build machine's clock in UTC (`site_page.site_year()`), never the
+visitor's. `SITE_YEAR=2031` fixes it for a test or a reproducible build; anything that is not four
+digits from 2026 to 2100 is ignored with a warning and the clock is used. The site only rebuilds on
+a push, so the January 1 run is what turns the year with no commit.
+
+Build and check before committing:
 
 ```bash
 python design/gen/build.py
@@ -305,8 +327,9 @@ python -m unittest discover design/gen
 
 ## Publishing
 
-Nothing is live. Steps 1 and 2 were done on 2026-12-01 (the repository is private; the owner has
-not said whether it turns public for the README). What is left, in order:
+Steps 1, 2 and 3 were done on 2026-12-01 (the repository is private; the owner has not said
+whether it turns public for the README) and the deploy passed. Steps 4 and 5 are left: until the
+DNS points at GitHub the domain shows Namecheap's parking page. The steps, in order:
 
 1. **The GitHub repository.** `Barralex/terogames`, private (GitHub Pro publishes Pages from a
    private repository). If it does not exist yet:
@@ -380,7 +403,6 @@ hero, not over the darkest water.
 | Don Néstor's content | `data/games/don-nestor.json` and `assets/games/don-nestor/` | Name line, two paragraphs, ficha, three scenes, captures, closing line, the Play link |
 | Built without a board | MADR `0008` | The owner's look at: where "Más juegos" sits, the trailer with a real video, a carousel with other than three scenes, a ficha with fewer than six cells |
 | Google Play badge | game page, hero and closing | The file, once Google approves |
-| "Press kit" button | landing, `#estudio` | A target, or out. "Prensa" already left the menu |
 | Don Néstor's policy URL | "Privacy policies" | Whether it moves here from donnestor.barral.dev |
 | Nana's Workshop | `../nanas-workshop` | Whether it gets a page and a policy here |
 | 404 page | none designed | A design on the canvas first, then `UTILITY_PAGES` |

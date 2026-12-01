@@ -107,6 +107,49 @@ HELM_CSS = '''.tim{display:inline-flex;align-items:center;gap:8px;white-space:no
 @keyframes helm{0%,100%{transform:rotate(0deg)}25%{transform:rotate(11deg)}75%{transform:rotate(-11deg)}}'''
 
 
+def _flag_uy():
+    """The flag of Uruguay that closes "Hecho en Uruguay", the counterpart of HELM in the same line.
+    2:3, nine stripes white and blue, the white canton with the Sol de Mayo: the colors of the
+    "Hecho en Uruguay" badge (icons.uruguay). All four corners are white, so a rounded white field
+    gives the rounded corners with no clip path (and no id to clash). The hairline is currentColor."""
+    blue = ''.join(f'<rect x="{x}" y="{y}" width="{27 - x}" height="2" style="fill: #0038A8"></rect>'
+                   for x, y in ((10, 2), (10, 6), (0, 10), (0, 14)))
+    rays = ''
+    for k in range(16):
+        a = math.radians(k * 22.5 - 90)
+        r1, w = (4.3, 0.62) if k % 2 == 0 else (3.6, 0.5)
+        tip = (5 + r1 * math.cos(a), 5 + r1 * math.sin(a))
+        b1 = (5 + 1.6 * math.cos(a - w / 1.6), 5 + 1.6 * math.sin(a - w / 1.6))
+        b2 = (5 + 1.6 * math.cos(a + w / 1.6), 5 + 1.6 * math.sin(a + w / 1.6))
+        rays += f'M{b1[0]:.2f} {b1[1]:.2f}L{tip[0]:.2f} {tip[1]:.2f}L{b2[0]:.2f} {b2[1]:.2f}Z'
+    return ('<svg class="uyf" viewBox="0 0 27 18" aria-hidden="true">'
+            '<rect x="0" y="0" width="27" height="18" rx="1.8" style="fill: #FFFFFF"></rect>' + blue
+            + f'<path d="{rays}" style="fill: #FCD116; stroke: #A66B00; stroke-width: 0.25; stroke-linejoin: round"></path>'
+            '<circle cx="5" cy="5" r="1.9" style="fill: #FCD116; stroke: #A66B00; stroke-width: 0.35"></circle>'
+            '<rect x="0.25" y="0.25" width="26.5" height="17.5" rx="1.6" style="fill: none; stroke: currentColor; stroke-width: 0.5"></rect></svg>')
+
+
+FLAG_UY = _flag_uy()
+# Static. As tall as a capital of the footer line and centred on it; the hairline is foam on the
+# water and ink on the chart paper of the privacy page, so the white stripes keep an edge on both.
+FLAG_CSS = '''.uy{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap}
+.uyf{width:1.35em;height:.9em;flex:none;color:rgba(243,255,251,.45);filter:drop-shadow(0 1px 1.5px rgba(2,16,34,.35))}
+.footd .uyf,.pfoot .uyf{color:rgba(42,30,34,.38);filter:drop-shadow(0 1px 1px rgba(60,40,20,.22))}'''
+# Every page that draws the footer line already loads HELM_CSS, so the flag rides with it.
+HELM_CSS += '\n' + FLAG_CSS
+
+# The year of the footer line. The boards keep it fixed; the site writes the year it is built in
+# (site_page.site_year), so the line never needs a manual update.
+YEAR = 2026
+
+
+def copyright(year=YEAR):
+    return f'© {year} Tero Games · <span class="uy">Hecho en Uruguay{FLAG_UY}</span>'
+
+
+COPYRIGHT = copyright()
+
+
 def page(title, fonts, css, body, h, logic=None):
     return f'''<!doctype html>
 <html lang="es">

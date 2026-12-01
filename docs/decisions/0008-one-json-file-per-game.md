@@ -74,6 +74,11 @@ How it is built:
 
 ## More Information
 
+On 2026-12-01 the owner changed the landing: the bottles come from `data/games/` only, one per
+game and centred, with no placeholders filling up to three, and the whole card is the link (the
+"Ver juego" link under it is gone, from the board too). The consequence above about filling up to
+three no longer holds.
+
 MADR `0010` (2026-12-01) changes two things said here: the policy text moved from
 `data/games/<slug>.privacy.html` into the JSON, and the pages are built at deploy time instead of
 being committed.

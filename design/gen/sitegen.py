@@ -60,9 +60,11 @@ def prune(root, keep):
     return gone
 
 
-def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=GM._say):
-    """Writes every page. Returns the routes it wrote, in sitemap order."""
+def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=GM._say, year=None):
+    """Writes every page. Returns the routes it wrote, in sitemap order.
+    year: the one of the footer line; by default the build clock in UTC or SITE_YEAR (site_page.site_year)."""
     today = today or datetime.date.today().isoformat()
+    year = site_page.site_year(warn=warn) if year is None else year
     games = GM.load(data, assets, warn)
     paged = [g for g in games if g['page']]
     for g in games:
@@ -70,7 +72,7 @@ def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=
 
     entries = []
     css, body = w3.landing(games)
-    entries.append(('/', PRIORITY['landing'], site_page.emit('/', 'Tero Games', w3.LEAD, css, body, carousel=w3.CAR_MS, root=root)))
+    entries.append(('/', PRIORITY['landing'], site_page.emit('/', 'Tero Games', w3.LEAD, css, body, carousel=w3.CAR_MS, root=root, year=year)))
 
     for g in paged:
         policy = g['privacy']
@@ -78,11 +80,11 @@ def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=
         css, body = g3.page(g, privacy=GM.privacy_route(g) if policy else None, more=more)
         ms = g3.carousel(g)
         changed = site_page.emit(GM.route(g), f'{g["title"]} · Tero Games', g['desc'] or w3.LEAD, G.all_css(css), body,
-                                 carousel=ms, script=bool(g['trailer']), root=root)
+                                 carousel=ms, script=bool(g['trailer']), root=root, year=year)
         entries.append((GM.route(g), PRIORITY['game'], changed))
         if policy:
             css, body = priv.p1(policy, back=GM.route(g))
-            changed = site_page.emit(GM.privacy_route(g), f'{priv.TITLE} · Tero Games', policy['desc'], G.all_css(css), body, root=root)
+            changed = site_page.emit(GM.privacy_route(g), f'{priv.TITLE} · Tero Games', policy['desc'], G.all_css(css), body, root=root, year=year)
             entries.append((GM.privacy_route(g), PRIORITY['privacy'], changed))
 
     for rel in prune(root, {site_page.file_of(r) for r, _, _ in entries}):

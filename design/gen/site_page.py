@@ -15,6 +15,7 @@ docs/decisions/0002-build-the-site-from-the-design-generators.md.
 sitegen.py calls emit() once per page: the landing, and a page and a policy for every game under
 data/games/. `python design/gen/build.py` rebuilds the canvas mirror and the site together.
 """
+import datetime
 import os
 import pathlib
 import re
@@ -43,6 +44,30 @@ STILL = ('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-
 # A link never jumps: one to a section glides there, one to another page cross-fades where the
 # browser can. Neither under reduced motion. CSS only, so the policy pages get it with no script.
 GLIDE = '@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}@view-transition{navigation:auto}}'
+# The years SITE_YEAR may ask for. The line never says a year before the boards' one.
+YEARS = range(pg.YEAR, 2101)
+
+
+def site_year(env=None, now=None, warn=lambda m: print('warning:', m)):
+    """The year of the footer line: the build machine's clock in UTC, never the visitor's, so the
+    site carries the year it was built in (the deploy also rebuilds it every January 1). SITE_YEAR
+    fixes it, for tests and reproducible builds: four ASCII digits in YEARS, otherwise ignored with
+    a warning. A clock behind the boards' year gives the boards' year."""
+    env = os.environ if env is None else env
+    clock = max((now or datetime.datetime.now(datetime.timezone.utc)).year, pg.YEAR)
+    raw = env.get('SITE_YEAR')
+    if raw is None or not str(raw).strip():
+        return clock
+    raw = str(raw).strip()
+    if re.fullmatch(r'[0-9]{4}', raw) and int(raw) in YEARS:
+        return int(raw)
+    warn(f'SITE_YEAR={raw!r} is not a year from {YEARS.start} to {YEARS.stop - 1}, ignored: the clock says {clock}')
+    return clock
+
+
+def stamp_year(body, year):
+    """The board's footer line with the year of the build. A body without that line is left as it is."""
+    return body.replace(pg.COPYRIGHT, pg.copyright(year))
 
 
 
@@ -78,12 +103,14 @@ def esc(s):
     return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
 
 
-def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT):
+def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, year=None):
     """Writes the page that lives at route ("/", "/juegos/<slug>/", ...) under root.
 
     carousel: the milliseconds between steps, if the page has one. script: load assets/js/carousel.js
-    even without a carousel (a trailer needs it). Returns True when the file on disk changed."""
+    even without a carousel (a trailer needs it). year: the one the footer line says (site_year() if
+    not given). Returns True when the file on disk changed."""
     url = BASE + route
+    body = stamp_year(body, site_year() if year is None else year)
     t, d = esc(title), esc(desc)
     script = f'\n<script src="{CAROUSEL}" defer></script>' if carousel or script else ''
     html = f'''<!doctype html>

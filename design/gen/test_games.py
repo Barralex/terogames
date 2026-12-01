@@ -5,13 +5,16 @@
 Every defensive case has one: bad data must never stop the build nor reach a page as it came.
 Nothing here writes inside the repository; the builds go to a temporary folder.
 """
+import datetime
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 
 import games as GM
 import g3
+import pg
 import priv
 import sitegen as S
 import site_page
@@ -86,7 +89,7 @@ class Loading(Case):
         self.assertIsNone(g['trailer'])
         self.assertIsNone(g['privacy'])
         self.assertEqual(g['closing'], 'uno')
-        self.assertEqual(g['bottle'], {'img': '', 'focus': GM.DEFAULT_FOCUS})
+        self.assertEqual(g['bottle'], {'img': '', 'focus': GM.DEFAULT_FOCUS, 'scene': ''})
 
     def test_wrong_types_fall_back_with_a_warning(self):
         g = self.one({'name': 7, 'order': 'first', 'page': 'yes', 'bottle': [], 'captures': 'a.png', 'description': 3,
@@ -164,11 +167,20 @@ class Loading(Case):
         self.t.image('uno', 'hero.png')
         g = self.one({'bottle': {'capture': 'hero.png', 'focus': '40% 10%'}, 'captures': ['hero.png', 'missing.png', '../secret.png', 'extra.png'],
                       'scenes': [{'title': 'A', 'capture': 'hero.png'}, {'title': 'B', 'capture': 7}]})
-        self.assertEqual(g['bottle'], {'img': '/assets/games/uno/hero.png', 'focus': '40% 10%'})
+        self.assertEqual(g['bottle'], {'img': '/assets/games/uno/hero.png', 'focus': '40% 10%', 'scene': ''})
         self.assertEqual(g['captures'], ['/assets/games/uno/hero.png', '', ''])
         self.assertEqual([s['img'] for s in g['scenes']], ['/assets/games/uno/hero.png', ''])
         self.assertTrue(self.warned('missing.png is not on disk'))
         self.assertTrue(self.warned('not an image file name'))
+
+    def test_bottle_scene(self):
+        self.assertEqual(self.one({'bottle': {'scene': 'noche'}})['bottle']['scene'], 'noche')
+        self.assertEqual(self.one({'bottle': {'scene': ' Tarde '}})['bottle']['scene'], 'tarde')
+        self.assertEqual(self.one({'bottle': {'scene': ''}})['bottle']['scene'], '')
+        self.assertEqual(self.t.warnings, [])
+        for bad in ('luna', 3, ['dia'], {'x': 1}, True):
+            self.assertEqual(self.one({'bottle': {'scene': bad}})['bottle']['scene'], '', bad)
+        self.assertTrue(self.warned('bottle "scene"'))
 
     def test_bad_focus(self):
         self.assertEqual(self.one({'bottle': {'focus': 'center; background: url(x)'}})['bottle']['focus'], GM.DEFAULT_FOCUS)
@@ -383,24 +395,74 @@ class Landing(Case):
         css, body = w3.landing(games)
         return site_page.unhole(site_page.links(body), w3.CAR_MS), css
 
-    def test_padding_to_three(self):
-        for n in (0, 1, 2, 3):
+    def test_one_bottle_per_game_and_no_placeholders(self):
+        for n in (0, 1, 2, 3, 4):
             body, _ = self.cards(n)
-            self.assertEqual(body.count('class="gm rv'), 3, n)
+            self.assertEqual(body.count('class="gm rv'), n, n)
             self.assertEqual(body.count('<a class="gm rv'), n, n)
-            self.assertEqual(body.count('[Nombre del juego]'), 3 - n, n)
+            self.assertNotIn('[Nombre del juego]', body, n)
+
+    def test_every_bottle_with_a_page_links_to_it(self):
+        """The whole card is the link: bottle, label, name and line inside one <a>."""
+        body, _ = self.cards(3)
+        cards = re.findall(r'<a class="gm rv g\d" href="([^"]+)">(.*?)</a>', body, re.S)
+        self.assertEqual([h for h, _ in cards], ['/juegos/juego-1/', '/juegos/juego-2/', '/juegos/juego-3/'])
+        for k, (_, inner) in enumerate(cards):
+            self.assertIn('class="bot"', inner)
+            self.assertIn('class="gtag"', inner)
+            self.assertIn(f'Juego {k + 1}</span>', inner)
+
+    def test_no_ver_juego_link(self):
+        body, css = self.cards(2)
+        self.assertNotIn('Ver juego ', body)
+        self.assertNotIn('ggo', body + css)
+        self.assertNotIn('Ver juego ', w3.BODY)
+
+    def test_cards_are_centred_and_clickable(self):
+        _, css = self.cards(1)
+        self.assertIn('.gms{display:flex;flex-wrap:wrap;justify-content:center', css)
+        self.assertIn('a.gm{cursor:pointer}', css)
+
+    def test_odd_hrefs_make_a_teaser(self):
+        for bad in (None, '', '#', 'javascript:x', '//evil.example/', 'https://x.example/', 7, ['/a/'], '/juegos/a b/'):
+            out = w3.game('<svg></svg>', 'T', 'g1', bad, 'N', 'L')
+            self.assertTrue(out.startswith('<div class="gm rv g1">'), bad)
+            self.assertNotIn('href', out, bad)
+        self.assertTrue(w3.game('', 'T', 'g1', '/juegos/uno/').startswith('<a class="gm rv g1" href="/juegos/uno/">'))
+
+    def test_bad_game_entries_are_skipped(self):
+        body = w3.cards([None, 'x', {'name': 'Solo', 'href': '/juegos/solo/'}, {}])
+        self.assertEqual(body.count('class="gm rv'), 2)
+        self.assertEqual(body.count('<a class="gm rv'), 1)
+
+    def test_bottle_scenes(self):
+        body, _ = self.cards(3)
+        for scene in (w3.S1, w3.S2, w3.S3):
+            self.assertIn(scene, body)
+        self.t.game('juego-1', {'order': 0, 'name': 'Juego 1', 'bottle': {'scene': 'noche'}})
+        games = self.t.load()
+        for g in games:
+            g['href'] = GM.route(g)
+        _, b = w3.landing(games)
+        self.assertNotIn(w3.S1, b)
+        self.assertIn(w3.S3, b)
+        self.assertIn('id="q1s"', b)
 
     def test_more_than_three(self):
         body, css = self.cards(5)
         self.assertEqual(body.count('<a class="gm rv'), 5)
         self.assertIn('href="/juegos/juego-5/"', body)
         self.assertNotIn('[Nombre del juego]', body)
-        used = set(__import__('re').findall(r'class="(gs\d+)"', body))
+        used = set(re.findall(r'class="(gs\d+)"', body))
         self.assertTrue(all(f'.{c}{{' in css for c in used))
+        ids = re.findall(r' id="([^"]+)"', body)
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_page_false_is_a_bottle_without_a_link(self):
         body, _ = self.cards(1, page=False)
+        self.assertEqual(body.count('class="gm rv'), 1)
         self.assertEqual(body.count('<a class="gm rv'), 0)
+        self.assertIn('<div class="gm rv g1">', body)
         self.assertIn('Juego 1', body)
 
     def test_same_games_same_bytes(self):
@@ -412,6 +474,23 @@ class Landing(Case):
         self.t.image('juego-1', 'b.png')
         body, _ = self.cards(1, bottle={'capture': 'b.png', 'focus': '30% 40%'})
         self.assertIn('<img src="/assets/games/juego-1/b.png" alt="" style="object-position: 30% 40%', body)
+
+    def test_estudio_has_no_call_to_action(self):
+        """#estudio is the title, the paragraph and the carousel: no button, no mailto."""
+        body, _ = self.cards(1)
+        for page in (body, w3.BODY):
+            self.assertNotIn('Press kit', page)
+            self.assertNotIn('id="prensa"', page)
+            self.assertEqual(page.count('id="contacto"'), 1)
+            estudio = re.search(r'<section id="estudio".*?</section>', page, re.S)
+            self.assertIsNotNone(estudio)
+            section = estudio.group(0)
+            self.assertNotIn('class="btn"', section)
+            self.assertNotIn('mailto:', section)
+            self.assertNotIn('Escribinos', section)
+            self.assertIn('Somos Tero Games, de Uruguay. Hacemos pocos juegos y sin apuro: los probamos, '
+                          'los pulimos y los seguimos cuidando después de que salen. Queremos que cada uno '
+                          'sea un lugar al que siempre puedas volver, cinco minutos o una tarde entera.', section)
 
 
 class Build(Case):
@@ -512,8 +591,87 @@ class Build(Case):
 
     def test_no_games_at_all(self):
         self.assertEqual(self.t.build(), ['/'])
-        self.assertEqual(self.t.read('index.html').count('[Nombre del juego]'), 3)
+        page = self.t.read('index.html')
+        self.assertNotIn('[Nombre del juego]', page)
+        self.assertNotIn('class="gm rv', page)
+        self.assertIn('Nuestros juegos', page)
 
+    def test_the_built_landing_links_every_paged_game(self):
+        self.t.game('uno', {'name': 'Uno', 'order': 1})
+        self.t.game('idea', {'name': 'Idea', 'order': 2, 'page': False})
+        self.t.game('dos', {'name': 'Dos', 'order': 3})
+        self.t.build()
+        page = self.t.read('index.html')
+        self.assertIn('<a class="gm rv g1" href="/juegos/uno/">', page)
+        self.assertIn('<div class="gm rv g2">', page)
+        self.assertIn('<a class="gm rv g3" href="/juegos/dos/">', page)
+        self.assertEqual(page.count('class="gm rv'), 3)
+
+
+class Footer(Case):
+    """The footer line: the year of the build (never the visitor's clock) and the flag after "Hecho en Uruguay"."""
+    PAGES = ('index.html', 'juegos/uno/index.html', 'juegos/uno/privacidad/index.html')
+
+    def year(self, env, now=datetime.datetime(2031, 6, 1, tzinfo=datetime.timezone.utc)):
+        return site_page.site_year(env, now, self.t.warnings.append)
+
+    def test_clock_in_utc_without_override(self):
+        self.assertEqual(self.year({}), 2031)
+        self.assertEqual(self.year({'SITE_YEAR': '  '}), 2031)
+        # 23:30 on December 31 in Montevideo is already January 1 in UTC: the build takes UTC.
+        late = datetime.datetime(2031, 12, 31, 23, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-3)))
+        self.assertEqual(self.year({}, late.astimezone(datetime.timezone.utc)), 2032)
+        self.assertEqual(site_page.site_year({}), datetime.datetime.now(datetime.timezone.utc).year)
+        self.assertEqual(self.t.warnings, [])
+
+    def test_override(self):
+        self.assertEqual(self.year({'SITE_YEAR': '2040'}), 2040)
+        self.assertEqual(self.year({'SITE_YEAR': ' 2027\n'}), 2027)
+        self.assertEqual(self.t.warnings, [])
+
+    def test_bad_override_falls_back_to_the_clock(self):
+        for bad in ('20x7', '27', '2025', '2101', '-2030', '2030.0', '٢٠٣٠', 'abcd', 2030.5):
+            self.t.warnings.clear()
+            self.assertEqual(self.year({'SITE_YEAR': bad}), 2031, bad)
+            self.assertTrue(self.warned('SITE_YEAR'), bad)
+
+    def test_clock_behind_the_boards_gives_the_boards_year(self):
+        self.assertEqual(self.year({}, datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)), pg.YEAR)
+
+    def test_built_pages_carry_the_build_year_and_the_flag(self):
+        self.t.game('uno', {}, POLICY)
+        S.build(self.t.data, self.t.assets, self.t.root, '2026-12-01', self.t.warnings.append, year=2031)
+        for rel in self.PAGES:
+            page = self.t.read(rel)
+            self.assertIn('© 2031 Tero Games · <span class="uy">Hecho en Uruguay<svg class="uyf"', page, rel)
+            self.assertNotIn('© 2026', page, rel)
+            self.assertEqual(page.count(pg.FLAG_UY), 1, rel)
+            self.assertIn('.uyf{', page, rel)
+        self.assertNotIn('<script', self.t.read('juegos/uno/privacidad/index.html'))
+
+    def test_default_build_uses_the_current_year(self):
+        self.t.game('uno', {}, POLICY)
+        self.t.build()
+        now = site_page.site_year(warn=self.t.warnings.append)
+        for rel in self.PAGES:
+            self.assertIn(f'© {now} Tero Games', self.t.read(rel), rel)
+
+    def test_boards_keep_their_fixed_year(self):
+        _, body = w3.landing([])
+        self.assertIn(pg.copyright(2026), body)
+        self.assertIn(pg.copyright(2026), priv.p1(priv.SAMPLE)[1])
+
+    def test_flag(self):
+        f = pg.FLAG_UY
+        self.assertIn('aria-hidden="true"', f)
+        self.assertIn('viewBox="0 0 27 18"', f)                 # 2:3
+        self.assertEqual(f.count('style="fill: #0038A8"'), 4)    # four blue stripes between five white
+        self.assertIn('#FCD116', f)                              # the Sol de Mayo
+        self.assertNotIn('id=', f)                               # no id to clash on a page
+        self.assertNotIn('animation', pg.FLAG_CSS)
+
+    def test_body_without_the_line_is_untouched(self):
+        self.assertEqual(site_page.stamp_year('<p>x</p>', 2031), '<p>x</p>')
 
 if __name__ == '__main__':
     unittest.main()

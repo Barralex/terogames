@@ -38,7 +38,7 @@ def header(back=GAME):
 
 def foot(col, cls='', back=GAME):
     return f'''<div class="pfoot {cls}" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
-<span style="color: {col}">© 2026 Tero Games · Hecho en Uruguay</span>
+<span style="color: {col}">{pg.COPYRIGHT}</span>
 <span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{G.HOME}">Todos los juegos</a><a href="{back}">Volver al juego</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
 </div>'''
 

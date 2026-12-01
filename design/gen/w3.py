@@ -1,6 +1,6 @@
 """W3 · Mar adentro (v2): the sky and coast on top, then ONE continuous sea down to the seabed.
 No per-section backgrounds: light, haze, rock walls and particles belong to the sea container."""
-import sys, math
+import sys, math, re
 import numpy as np
 import world as W
 from world import Ridge, lin, rad, f, circ, ell, rect, pill, poly
@@ -175,9 +175,9 @@ def shallows():
     """Life right under the surface: three schools at three distances, jellyfish, bubbles."""
     rng = np.random.default_rng(29)
     o = ['<defs><filter id="shB" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur></filter></defs>']
-    o.append(f'<g class="swim3" filter="url(#shB)"><path d="{W.fish_school(40, rng, spread=(520, 120), size=9)}" style="fill: #0C7C96; opacity: 0.6"></path></g>')
-    o.append(f'<g class="swim1"><path d="{W.fish_school(20, rng, spread=(300, 86), size=20)}" style="fill: #D7FBF7; opacity: 0.85"></path></g>')
-    o.append(f'<g class="swim2"><path d="{W.fish_school(11, rng, spread=(190, 56), size=28)}" style="fill: {SUNY}"></path></g>')
+    o.append(f'<g class="swim3" filter="url(#shB)"><path transform="scale(-1 1)" d="{W.fish_school(40, rng, spread=(520, 120), size=9)}" style="fill: #0C7C96; opacity: 0.6"></path></g>')
+    o.append(f'<g class="swim1"><g style="fill: #D7FBF7; opacity: 0.85">{W.fish_swim(20, rng, spread=(300, 86), size=20)}</g></g>')
+    o.append(f'<g class="swim2"><g style="fill: {SUNY}">{W.fish_swim(11, rng, spread=(190, 56), size=28)}</g></g>')
     o.append(jelly('jA', 212, 470, 1.0, '#FFA6D2', 0) + jelly('jB', 1262, 600, .8, '#C9B6FF', 1) + jelly('jC', 1150, 300, .52, '#A6F2E8', 2))
     o.append(bubbles(22, 1440, 60, 640, rng))
     return f'<svg class="shal" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">{"".join(o)}</svg>'
@@ -192,21 +192,23 @@ NAME0 = '[Nombre del juego]'
 LINE0 = '[Género] · [una línea que cuenta de qué va]'
 TAGS0 = ['Próximamente', 'En desarrollo', 'En el taller']   # the three placeholder bottles of the canvas
 BOARD = {}
+BOARD_LINKS = ('G3-Vitrina.dc.html',)   # the board's bottles point at the game board
+SITE_HREF = re.compile(r'^/(?:[a-z0-9-]+/)*$')   # a page of the site, as games.route() gives it
 
 
 def game(svg, tag, cls, href, name=NAME0, line=LINE0):
-    """One bottle of "Nuestros juegos". href None: a bottle with no page behind it, so not a link."""
+    """One bottle of "Nuestros juegos". The whole card (bottle, name, line) is the link to the game's
+    page. href None, or anything that is not a site address: a teaser with no page behind it, not a link."""
     line = f'\n<span style="color: #CFF1F2; max-width: 26ch">{line}</span>' if line else ''
     inner = f'''{svg}
 <span class="gtag">{tag}</span>
 <span class="disp" style="font-size: 1.8rem; line-height: 1.1; color: {FOAM}">{name}</span>{line}'''
-    if href is None:
+    if not (isinstance(href, str) and (SITE_HREF.match(href) or href in BOARD_LINKS)):
         return f'''<div class="gm rv {cls}">
 {inner}
 </div>'''
     return f'''<a class="gm rv {cls}" href="{href}">
 {inner}
-<span class="ggo">Ver juego <span aria-hidden="true">→</span></span>
 </a>'''
 
 
@@ -222,7 +224,7 @@ def deep():
     rng = np.random.default_rng(64)
     o = ['<defs><filter id="dB" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter></defs>']
     o.append(f'<g transform="translate(1010 130)" filter="url(#dB)" style="opacity: 0.55">{WH.whale("w0", 0.32, "wh3", far=True, col="#0A4A78")}</g>')
-    o.append(f'<g class="swim1"><path d="{W.fish_school(22, rng, spread=(320, 90), size=13)}" style="fill: #BFEFF4; opacity: 0.5"></path></g>')
+    o.append(f'<g class="swim1"><g style="fill: #BFEFF4; opacity: 0.5">{W.fish_swim(22, rng, spread=(320, 90), size=13)}</g></g>')
     o.append(f'<g transform="translate(612 396)">{WH.whale("w1", 0.9)}</g><g transform="translate(196 566)">{WH.whale("w2", 0.38, "wh2")}</g>')
     o.append(bubbles(16, 1440, 160, 860, rng))
     return f'<svg class="deepart" viewBox="0 0 1440 900" aria-hidden="true">{"".join(o)}</svg>'
@@ -239,7 +241,7 @@ def seabed():
     for i in range(46):
         pk += f'<circle class="tw{i % 3}" cx="{f(rng.uniform(0, Wd))}" cy="{f(rng.uniform(40, 600))}" r="{f(rng.uniform(1, 2.4))}" style="fill: #BFF7F0; opacity: 0.7"></circle>'
     o.append(pk)
-    o.append(f'<g class="swim2"><path d="{W.fish_school(12, rng, spread=(200, 60), size=14)}" style="fill: {CORAL}; opacity: 0.95"></path></g>')
+    o.append(f'<g class="swim2"><g style="fill: {CORAL}; opacity: 0.95">{W.fish_swim(12, rng, spread=(200, 60), size=14)}</g></g>')
 
     def kelps(xs, ridge, hr, col, sw, w, dy=10):
         s = ''
@@ -341,28 +343,29 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 @keyframes sw1{{from{{transform:translate(1700px,150px)}}to{{transform:translate(-300px,210px)}}}}
 @keyframes sw2{{from{{transform:translate(1600px,300px)}}to{{transform:translate(-200px,250px)}}}}
 @keyframes sw3{{from{{transform:translate(-300px,120px)}}to{{transform:translate(1740px,170px)}}}}
+{W.FISH_CSS}
 .bub{{animation:bub 9s ease-in infinite}}.bu1{{animation-delay:-2.2s;animation-duration:11s}}.bu2{{animation-delay:-4.4s;animation-duration:7.6s}}.bu3{{animation-delay:-6.6s;animation-duration:12.4s}}
 @keyframes bub{{0%{{transform:translateY(40px);opacity:0}}15%{{opacity:1}}100%{{transform:translateY(-150px);opacity:0}}}}
 .kp{{transform-box:fill-box;transform-origin:50% 100%;animation:kp 7s ease-in-out infinite alternate}}.k1{{animation-duration:8.6s;animation-delay:-2s}}.k2{{animation-duration:6.2s;animation-delay:-4s}}@keyframes kp{{from{{transform:rotate(-3.5deg)}}to{{transform:rotate(3.5deg)}}}}
 .grainl{{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:url({GRAINL});background-size:320px 320px;opacity:.18;mix-blend-mode:overlay}}
 .hd{{position:relative;z-index:2;width:calc(100% - 2 * clamp(14px,3vw,40px));max-width:1280px;margin:26px auto 0;box-sizing:border-box;padding:9px 10px 9px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;border-radius:44px;background:rgba(5,26,44,.64);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 18px 38px rgba(3,20,38,.34),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06)}}
-.hlogo{{display:flex;align-items:center;gap:12px;text-decoration:none;margin:-24px 0 -8px}}.hlogo .lgm{{filter:drop-shadow(0 8px 10px rgba(3,20,38,.4))}}
+.hlogo{{display:flex;align-items:center;gap:12px;text-decoration:none;margin:-16px 0}}.hlogo .lgm{{filter:drop-shadow(0 8px 10px rgba(3,20,38,.4))}}
 .nav{{display:flex;flex-wrap:wrap;align-items:center;gap:2px}}
 .nav a{{color:#FFF4E0;text-decoration:none;font-weight:600;font-size:1.04rem;padding:11px 16px;border-radius:999px;transition:background .2s ease}}.nav a:hover{{background:rgba(255,255,255,.14);color:#FFFFFF}}
 .nav a.hcta{{margin-left:10px;background:#F2B84B;color:#2A1E22;font-weight:700;padding:11px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #BD8320}}.nav a.hcta:hover{{background:#FFC95E;color:#2A1E22}}
-@media (max-width:720px){{.hd{{border-radius:30px;justify-content:center;padding-bottom:12px}}.nav a{{padding:9px 12px;font-size:.98rem}}.nav a.hcta{{display:none}}}}
+@media (max-width:720px){{.hd{{border-radius:30px;justify-content:center;padding-bottom:12px;row-gap:14px}}.nav a{{padding:9px 12px;font-size:.98rem}}.nav a.hcta{{display:none}}}}
 .btn{{display:inline-flex;align-items:center;gap:10px;min-height:60px;padding:0 32px;border-radius:999px;background:#F2B84B;color:#2A1E22;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none;border:none;box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 5px 0 #BD8320,0 16px 28px rgba(3,28,50,.34);transition:transform .12s ease,box-shadow .12s ease,background .2s ease;cursor:pointer}}
 .btn:hover{{color:#2A1E22;background:#FFC95E;transform:translateY(3px);box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 2px 0 #BD8320,0 10px 18px rgba(3,28,50,.34)}}
 .btn2{{display:inline-flex;align-items:center;min-height:60px;padding:0 28px;border-radius:999px;background:rgba(255,255,255,.14);color:#FFFFFF;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 12px 24px rgba(3,28,50,.2);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s ease}}.btn2:hover{{background:rgba(255,255,255,.28);color:#FFFFFF}}
 .htext{{position:relative;z-index:1;width:100%;max-width:1280px;margin:0 auto;box-sizing:border-box;padding:64px clamp(20px,4vw,40px) 210px}}
 @media (max-width:900px){{.htext{{padding-top:40px;padding-bottom:400px}}}}
-.gm{{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;text-decoration:none}}
+.gms{{display:flex;flex-wrap:wrap;justify-content:center;gap:64px 32px}}
+.gm{{flex:0 1 372px;min-width:min(300px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;text-decoration:none;color:inherit}}a.gm{{cursor:pointer}}
 .bot{{animation:float 7s ease-in-out infinite alternate;transition:translate .4s cubic-bezier(.2,.9,.3,1.3),scale .4s cubic-bezier(.2,.9,.3,1.3),rotate .4s cubic-bezier(.2,.9,.3,1.3);filter:drop-shadow(0 30px 26px rgba(2,20,40,.5)) drop-shadow(0 0 46px rgba(191,247,240,.3))}}
 .g2 .bot{{animation-duration:8.4s;animation-delay:-3s}}.g3 .bot{{animation-duration:6.2s;animation-delay:-5s}}
 @keyframes float{{from{{transform:translateY(-8px) rotate(-2.4deg)}}to{{transform:translateY(8px) rotate(2.4deg)}}}}
 .gm:hover .bot,.gm:focus-visible .bot{{translate:0 -14px;scale:1.07;rotate:3deg}}.g2:hover .bot,.g2:focus-visible .bot{{rotate:-3deg}}
 .gtag{{margin-top:26px;display:inline-flex;padding:5px 16px;border-radius:999px;background:rgba(4,26,54,.55);color:{FOAM};font-weight:600;font-size:.9rem}}
-.ggo{{margin-top:4px;font-weight:700;color:{SUNY}}}.gm:hover .ggo{{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}}
 .ps{{--u:clamp(104px,21vw,300px);position:relative;height:486px;margin-top:8px}}
 .psi{{position:absolute;left:50%;top:92px;width:236px;margin-left:-118px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;transform-origin:50% 96px;transition:transform .85s cubic-bezier(.3,.85,.3,1),opacity .6s ease}}
 .ps:not(.live) .q0,.ps.live .p0{{transform:translateX(0px) translateY(0px) scale(1.2);opacity:1;z-index:3}}.ps:not(.live) .q1,.ps.live .p1{{transform:translateX(var(--u)) translateY(-16px) scale(.8);opacity:.92;z-index:2}}.ps:not(.live) .q2,.ps.live .p2{{transform:translateX(calc(var(--u) * 1.74)) translateY(-44px) scale(.54);opacity:.5;z-index:1}}.ps:not(.live) .q3,.ps.live .p3{{transform:translateX(0px) translateY(-64px) scale(.3);opacity:0;z-index:0}}.ps:not(.live) .q4,.ps.live .p4{{transform:translateX(calc(var(--u) * -1.74)) translateY(-44px) scale(.54);opacity:.5;z-index:1}}.ps:not(.live) .q5,.ps.live .p5{{transform:translateX(calc(var(--u) * -1)) translateY(-16px) scale(.8);opacity:.92;z-index:2}}
@@ -416,7 +419,7 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <h2 class="disp" style="margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; text-shadow: 0 6px 24px rgba(4, 40, 70, 0.45)">Nuestros juegos</h2>
 <p style="margin: 12px 0 0; font-size: 1.22rem; color: #DDF6F6">Historias grandes que entran en la palma de la mano.</p>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 64px 32px">
+<div class="gms">
 {board_cards()}
 </div>
 </div>
@@ -427,8 +430,7 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <div style="position: relative; z-index: 3; max-width: 1180px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px); min-height: 720px">
 <div class="rv" style="max-width: 560px">
 <h2 class="disp" style="margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 0.98; text-shadow: 0 6px 24px rgba(3, 26, 52, 0.5)">Un estudio chico, <span style="color: {SUNY}">de aguas tranquilas.</span></h2>
-<p style="margin: 22px 0 0; font-size: 1.22rem; color: #DDF6F6">Somos Tero Games, de Uruguay. Hacemos pocos juegos y les damos tiempo: para que entrar sea fácil y quedarse un rato haga bien.</p>
-<div id="prensa" style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px 26px; margin-top: 28px"><a class="btn" href="#">Press kit</a><a href="mailto:{EMAIL}" style="font-weight: 600; font-size: 1.08rem">{EMAIL}</a></div>
+<p style="margin: 22px 0 0; font-size: 1.22rem; color: #DDF6F6">Somos Tero Games, de Uruguay. Hacemos pocos juegos y sin apuro: los probamos, los pulimos y los seguimos cuidando después de que salen. Queremos que cada uno sea un lugar al que siempre puedas volver, cinco minutos o una tarde entera.</p>
 </div>
 </div>
 <div style="position: relative; z-index: 3">
@@ -453,7 +455,7 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <a href="mailto:{EMAIL}" style="font-weight: 600; font-size: 1.05rem; color: #CFF1F2">{EMAIL}</a>
 </div>
 <div style="position: relative; z-index: 3; width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
-<span style="color: #BFE6EA">© 2026 Tero Games · Hecho en Uruguay</span>
+<span style="color: #BFE6EA">{pg.COPYRIGHT}</span>
 <span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:{EMAIL}">{EMAIL}</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
 </div>
 </footer>
@@ -470,25 +472,31 @@ def css():
     return CSSX + '\n' + pg.MOTION_CSS + '\n' + pg.HELM_CSS + '\n' + pg.CAR_CSS + '\n' + H2.css() + WH.CSS + '\n' + IC.CSS + '\n' + L.CSS + '\n' + B.CSS + '\n' + ''.join(W.CSS)
 
 
+SCENES = {'dia': 'day', 'tarde': 'dusk', 'noche': 'night'}   # bottle.scene in data/games/ to gsite.PALS
+DEFAULT_SCENES = ('dia', 'tarde', 'noche')                        # the order of the board: day, dusk, night
+
+
 def cards(games):
-    """The bottles of the landing: one per game, in order, and placeholders up to three.
-    A game is a dict as games.load() gives it, plus 'href' (its page, or None)."""
+    """The bottles of the landing: one per game, in order, and nothing else (no placeholders).
+    A game is a dict as games.load() gives it, plus 'href' (its page, or None for a teaser).
+    The scene inside the glass: the capture if there is one, else bottle.scene, else day, dusk and
+    night in turn as on the board."""
     import gsite as G
-    pals = list(G.PALS)
     o = []
-    for k in range(max(3, len(games))):
-        g = games[k] if k < len(games) else None
+    for k, g in enumerate(g for g in games if isinstance(g, dict)):
         cls = f'g{k % 3 + 1}'
         bid = f'bt{k + 1}'
-        if g and g['bottle']['img']:
-            bot = B.bottle(bid, img=g['bottle']['img'], focus=g['bottle']['focus'], shadow=False)
+        b = g.get('bottle') if isinstance(g.get('bottle'), dict) else {}
+        if b.get('img'):
+            bot = B.bottle(bid, img=b['img'], focus=b.get('focus') or '50% 30%', shadow=False)
         else:
-            scene = (S1, S2, S3)[k] if k < 3 else G.art(f'q{k + 1}', pals[k % len(pals)], (260, 384), 51 + k)
+            name = b.get('scene') if b.get('scene') in SCENES else DEFAULT_SCENES[k % 3]
+            if k < 3 and name == DEFAULT_SCENES[k]:
+                scene = (S1, S2, S3)[k]          # the very scene the board draws in that place
+            else:
+                scene = G.art(f'q{k + 1}', SCENES[name], (260, 384), 51 + k)
             bot = B.bottle(bid, scene=scene, shadow=False)
-        if g:
-            o.append(game(bot, g['status'], cls, g.get('href'), g['name'], g['bottle_line']))
-        else:
-            o.append(game(bot, TAGS0[k], cls, None))
+        o.append(game(bot, g.get('status', ''), cls, g.get('href'), g.get('name', ''), g.get('bottle_line', '')))
     return '\n'.join(o)
 
 

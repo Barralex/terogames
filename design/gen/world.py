@@ -351,13 +351,52 @@ def wave(y, amp, period, x0=-480, x1=1920):
     return f'M{x0} {y}q{f(half/2)} {f(-amp)} {f(half)} 0' + f't{f(half)} 0' * (n - 1)
 
 
-def fish_school(n, rng, spread=(180, 70), size=14):
-    d = ''
+def school(n, rng, spread=(180, 70), size=14):
+    """The fish of one school as (x, y, s): the snout at (x, y), facing left, s long.
+    Three draws of rng per fish, always in this order: the rest of a board draws after them."""
+    try:
+        n = max(0, int(n))
+    except (TypeError, ValueError):
+        n = 0
+    out = []
     for _ in range(n):
         x = rng.normal(0, spread[0] / 2); y = rng.normal(0, spread[1] / 2)
         s = size * rng.uniform(0.7, 1.25)
-        d += f'M{f(x)} {f(y)}q{f(s*0.5)} {f(-s*0.34)} {f(s)} 0q{f(-s*0.5)} {f(s*0.34)} {f(-s)} 0ZM{f(x+s*0.86)} {f(y)}l{f(s*0.36)} {f(-s*0.26)}v{f(s*0.52)}Z'
-    return d
+        out.append((float(x), float(y), float(s)))
+    return out
+
+
+def fish_school(n, rng, spread=(180, 70), size=14):
+    """A whole school merged into one path: for a far, blurred school where nothing moves per fish."""
+    return ''.join(f'M{f(x)} {f(y)}q{f(s*0.5)} {f(-s*0.34)} {f(s)} 0q{f(-s*0.5)} {f(s*0.34)} {f(-s)} 0ZM{f(x+s*0.86)} {f(y)}l{f(s*0.36)} {f(-s*0.26)}v{f(s*0.52)}Z'
+                   for x, y, s in school(n, rng, spread, size) if s > 0)
+
+
+# One fish of length 1, the snout at 0 0: the body and, apart, the tail so it can beat from its root.
+FISH_BODY = 'M0 0q.5-.34 1 0q-.5.34-1 0Z'
+FISH_TAIL = 'M.86 0l.36-.26v.52Z'
+FISH_KINDS = 6     # gaits: fy0 to fy5 in FISH_CSS, handed out in turn so neighbours do not beat in step
+FISH_CSS = ('.fy{transform-box:fill-box;transform-origin:50% 50%;animation:fy 3.4s ease-in-out infinite alternate}'
+            '.fyt{transform-box:fill-box;transform-origin:0 50%;animation:fyt .9s ease-in-out infinite alternate}'
+            '@keyframes fy{from{transform:translate(.07px,-.09px) rotate(-2deg)}to{transform:translate(-.09px,.09px) rotate(2deg)}}'
+            '@keyframes fyt{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}'
+            '.fy1{animation-duration:4.1s;animation-delay:-1.3s}.fy1 .fyt{animation-duration:1.05s;animation-delay:-.4s}'
+            '.fy2{animation-duration:2.9s;animation-delay:-2.2s}.fy2 .fyt{animation-duration:.78s;animation-delay:-.2s}'
+            '.fy3{animation-duration:3.7s;animation-delay:-.6s}.fy3 .fyt{animation-duration:.96s;animation-delay:-.7s}'
+            '.fy4{animation-duration:4.6s;animation-delay:-3.1s}.fy4 .fyt{animation-duration:1.15s;animation-delay:-.9s}'
+            '.fy5{animation-duration:3.1s;animation-delay:-1.8s}.fy5 .fyt{animation-duration:.85s;animation-delay:-.55s}')
+
+
+def fish_swim(n, rng, spread=(180, 70), size=14):
+    """A school where every fish is its own group: it bobs and yaws a little and its tail beats.
+    Same draws of rng as fish_school(). At rest (no animation) every fish lies straight, as drawn."""
+    o = []
+    for i, (x, y, s) in enumerate(school(n, rng, spread, size)):
+        if not s > 0:
+            continue
+        o.append(f'<g transform="translate({f(x)} {f(y)}) scale({s:.2f})"><g class="fy fy{i % FISH_KINDS}">'
+                 f'<path d="{FISH_BODY}"></path><path class="fyt" d="{FISH_TAIL}"></path></g></g>')
+    return ''.join(o)
 
 
 def kelp(x, y, h, rng, w=1.0):

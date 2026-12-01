@@ -98,7 +98,7 @@ def header(cta='Descargar'):
 def footline(dark=False, col=None):
     col = col or ('#5A4A3E' if dark else '#BFE6EA')
     return f'''<div class="foot{" footd" if dark else ""}" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
-<span style="color: {col}">© 2026 Tero Games · Hecho en Uruguay</span>
+<span style="color: {col}">{pg.COPYRIGHT}</span>
 <span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{HOME}">Todos los juegos</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
 </div>'''
 
@@ -143,11 +143,11 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 .disp{{font-family:'Outfit','Trebuchet MS',sans-serif;font-weight:800;letter-spacing:-0.02em}}
 .hand{{font-family:'Caveat','Outfit',cursive;font-weight:700}}
 .hd{{position:relative;z-index:5;width:calc(100% - 2 * clamp(14px,3vw,40px));max-width:1280px;margin:26px auto 0;box-sizing:border-box;padding:9px 10px 9px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 18px;border-radius:44px;background:rgba(5,26,44,.7);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 18px 38px rgba(3,20,38,.34),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.06)}}
-.hlogo{{display:flex;align-items:center;gap:12px;text-decoration:none;margin:-24px 0 -8px}}.hlogo .lgm{{filter:drop-shadow(0 8px 10px rgba(3,20,38,.4))}}
+.hlogo{{display:flex;align-items:center;gap:12px;text-decoration:none;margin:-16px 0}}.hlogo .lgm{{filter:drop-shadow(0 8px 10px rgba(3,20,38,.4))}}
 .nav{{display:flex;flex-wrap:wrap;align-items:center;gap:2px}}
 .nav a{{color:#FFF4E0;text-decoration:none;font-weight:600;font-size:1.04rem;padding:11px 16px;border-radius:999px;transition:background .2s ease}}.nav a:hover{{background:rgba(255,255,255,.14);color:#FFFFFF}}
 .nav a.hcta{{margin-left:10px;background:{AMBER};color:{INK};font-weight:700;padding:11px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #BD8320}}.nav a.hcta:hover{{background:#FFC95E;color:{INK}}}
-@media (max-width:720px){{.hd{{border-radius:30px;justify-content:center;padding-bottom:12px}}.nav a{{padding:9px 12px;font-size:.98rem}}.nav a.hcta{{display:none}}}}
+@media (max-width:720px){{.hd{{border-radius:30px;justify-content:center;padding-bottom:12px;row-gap:14px}}.nav a{{padding:9px 12px;font-size:.98rem}}.nav a.hcta{{display:none}}}}
 .btn{{display:inline-flex;align-items:center;gap:10px;min-height:60px;padding:0 30px;border-radius:999px;background:{AMBER};color:{INK};font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none;border:none;box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 5px 0 #BD8320,0 16px 28px rgba(3,28,50,.3);transition:transform .12s ease,box-shadow .12s ease,background .2s ease;cursor:pointer}}
 .btn:hover{{color:{INK};background:#FFC95E;transform:translateY(3px);box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 2px 0 #BD8320,0 10px 18px rgba(3,28,50,.3)}}
 .btn2{{display:inline-flex;align-items:center;min-height:60px;padding:0 28px;border-radius:999px;background:rgba(255,255,255,.14);color:#FFFFFF;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75);transition:background .2s ease}}.btn2:hover{{background:rgba(255,255,255,.28);color:#FFFFFF}}

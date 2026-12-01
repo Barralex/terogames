@@ -20,6 +20,11 @@ assets/games/<slug>/              optional, its captures
 5. Run `python design/gen/build.py`, then `python .github/scripts/check.py`.
 
 Removing the JSON and building again removes the bottle, both pages and the sitemap entries.
+The landing shows one bottle per file and nothing else: no placeholders fill the row. Every bottle
+of a game with a page is a link to it; with `"page": false` it is a teaser and not a link.
+
+`games/ejemplo-dos.json` and `games/ejemplo-tres.json` are mock games, there only so the landing
+shows three bottles. Delete them once real games are in.
 
 ## Fields
 
@@ -34,6 +39,7 @@ Removing the JSON and building again removes the bottle, both pages and the site
 | `tagline` | The line under the name on the game page, 80 characters. Also the page description for search and link previews | No line |
 | `play_url` | The Google Play listing, `https://play.google.com/...`. Any other address is ignored | The button points nowhere |
 | `bottle.capture` | The capture inside the bottle | A stand-in drawing |
+| `bottle.scene` | The stand-in world inside the bottle while it has no capture: `"dia"`, `"tarde"` or `"noche"` | Day, dusk and night in turn, by position |
 | `bottle.focus` | Which part of the capture shows through the glass, as `"50% 30%"` (across, down) | `"50% 30%"` |
 | `captures` | Three captures for the hero: the main one, the left one, the right one | Stand-in drawings |
 | `description` | List of paragraphs, 300 characters each | No "De qué va" text |

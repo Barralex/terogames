@@ -194,6 +194,11 @@ What is true of every board:
   canvas does not run animations outside its player. Keep that: `site_page.STILL` pauses animations
   under `prefers-reduced-motion: reduce`, so that still pose is what a visitor with reduced motion
   sees.
+- **Sea layers never cut their creatures.** The svgs that carry the jellyfish, bubbles, fish and kelp
+  (`.shal` on the landing; the jellyfish, the scene jellyfish and the kelp layers of the game page)
+  use `slice` with a fixed height, so past 1440 px wide the viewBox no longer fits and their own
+  viewport cut a jellyfish and its glow on a straight line. They carry `overflow: visible`; the only
+  edge is the sea wrapper (`.sea`, `.night`, `overflow: clip`). A new layer like them does the same.
 - **Sections fade in on scroll** with `animation-timeline: view()` behind `@supports`; a browser
   without it shows them at once.
 - **Weight.** Landing 537 KB, game page 295 KB with "Más juegos", privacy 209 KB. It is

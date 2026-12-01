@@ -1,5 +1,4 @@
-"""W3 · Mar adentro (v2): the sky and coast on top, then ONE continuous sea down to the seabed.
-No per-section backgrounds: light, haze, rock walls and particles belong to the sea container."""
+"""W3 · Mar adentro: the landing. One continuous sea, so nothing gets a per-section background."""
 import sys, math, re
 import numpy as np
 import world as W
@@ -117,7 +116,6 @@ def sea_light():
 
 
 def wall(side, seed):
-    """A rock wall growing along the page edge, in two depth planes, with kelp on its ledges."""
     H = SEA_H
     o = [f'<defs>{lin(side + "Far", depth_stops("#03182E", .2))}{lin(side + "Near", depth_stops("#020F20", .52))}{lin(side + "Rim", depth_stops("#BFF1F4", .5))}'
          f'<filter id="{side}B" x="-30%" y="-2%" width="160%" height="104%"><feGaussianBlur stdDeviation="3.5"></feGaussianBlur></filter></defs>']
@@ -172,7 +170,6 @@ def jelly(jid, x, y, sc, col, k):
 
 
 def shallows():
-    """Life right under the surface: three schools at three distances, jellyfish, bubbles."""
     rng = np.random.default_rng(29)
     o = ['<defs><filter id="shB" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.2"></feGaussianBlur></filter></defs>']
     o.append(f'<g class="swim3" filter="url(#shB)"><path transform="scale(-1 1)" d="{W.fish_school(40, rng, spread=(520, 120), size=9)}" style="fill: #0C7C96; opacity: 0.6"></path></g>')
@@ -197,8 +194,7 @@ SITE_HREF = re.compile(r'^/(?:[a-z0-9-]+/)*$')   # a page of the site, as games.
 
 
 def game(svg, tag, cls, href, name=NAME0, line=LINE0):
-    """One bottle of "Nuestros juegos". The whole card (bottle, name, line) is the link to the game's
-    page. href None, or anything that is not a site address: a teaser with no page behind it, not a link."""
+    """One bottle card; an href that is not a site address makes it a teaser with no link."""
     line = f'\n<span style="color: #CFF1F2; max-width: 26ch">{line}</span>' if line else ''
     inner = f'''{svg}
 <span class="gtag">{tag}</span>
@@ -213,8 +209,7 @@ def game(svg, tag, cls, href, name=NAME0, line=LINE0):
 
 
 def board_cards():
-    """The three placeholder bottles of the board, drawn in place so the board keeps its bytes.
-    landing() swaps this very string for the real games."""
+    """The board's placeholder bottles; landing() swaps this exact string for the real games."""
     BOARD['cards'] = '\n'.join(game(B.bottle(f'bt{k + 1}', scene=s, shadow=False), TAGS0[k], f'g{k + 1}', 'G3-Vitrina.dc.html')
                              for k, s in enumerate((S1, S2, S3)))
     return BOARD['cards']
@@ -335,7 +330,7 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 .snow{{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(rgba(233,255,251,.6) 1px,transparent 1.7px),radial-gradient(rgba(233,255,251,.3) 1.5px,transparent 2.2px);background-size:190px 230px,310px 270px;background-position:0 0,80px 120px;animation:snow 70s linear infinite}}
 @keyframes snow{{to{{background-position:40px 230px,50px 390px}}}}
 .wall{{position:absolute;top:0;width:280px;height:100%;pointer-events:none}}.wl{{left:0}}.wr{{right:0}}
-.shal{{position:absolute;top:0;left:0;width:100%;height:700px;pointer-events:none}}
+.shal{{position:absolute;top:0;left:0;width:100%;height:700px;overflow:visible;pointer-events:none}}
 .deepart{{position:absolute;top:0;left:50%;width:clamp(1100px,100%,1440px);aspect-ratio:1440 / 900;transform:translateX(-50%);overflow:visible;pointer-events:none}}
 @media (max-width:1000px){{.wall{{display:none}}}}
 .ray{{animation:ray 8s ease-in-out infinite}}.r1{{animation-delay:-2.6s}}.r2{{animation-delay:-5.2s}}@keyframes ray{{0%,100%{{opacity:1}}50%{{opacity:.55}}}}
@@ -463,8 +458,7 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <div class="grainl" aria-hidden="true"></div>
 </div>'''
 
-# The world as the board leaves it. landing() starts from here every time, so the cards of the real
-# games are numbered the same whatever was drawn in between.
+# landing() restarts from here so its gradient ids do not depend on what was drawn before.
 SNAP = (list(W.CSS), W._n[0])
 
 
@@ -477,10 +471,6 @@ DEFAULT_SCENES = ('dia', 'tarde', 'noche')                        # the order of
 
 
 def cards(games):
-    """The bottles of the landing: one per game, in order, and nothing else (no placeholders).
-    A game is a dict as games.load() gives it, plus 'href' (its page, or None for a teaser).
-    The scene inside the glass: the capture if there is one, else bottle.scene, else day, dusk and
-    night in turn as on the board."""
     import gsite as G
     o = []
     for k, g in enumerate(g for g in games if isinstance(g, dict)):
@@ -492,7 +482,7 @@ def cards(games):
         else:
             name = b.get('scene') if b.get('scene') in SCENES else DEFAULT_SCENES[k % 3]
             if k < 3 and name == DEFAULT_SCENES[k]:
-                scene = (S1, S2, S3)[k]          # the very scene the board draws in that place
+                scene = (S1, S2, S3)[k]          # same bytes as the board
             else:
                 scene = G.art(f'q{k + 1}', SCENES[name], (260, 384), 51 + k)
             bot = B.bottle(bid, scene=scene, shadow=False)
@@ -501,7 +491,6 @@ def cards(games):
 
 
 def landing(games=()):
-    """The stylesheet and the body of the landing with these games in its bottles."""
     W.CSS[:] = SNAP[0]
     W._n[0] = SNAP[1]
     assert BODY.count(BOARD['cards']) == 1, 'the bottles of the board are not where landing() expects them'

@@ -21,7 +21,7 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 .snow{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(rgba(233,255,251,.6) 1px,transparent 1.7px),radial-gradient(rgba(233,255,251,.3) 1.5px,transparent 2.2px);background-size:190px 230px,310px 270px;background-position:0 0,80px 120px;animation:snow 70s linear infinite}
 @keyframes snow{to{background-position:40px 230px,50px 390px}}
 .wall{position:absolute;top:0;width:280px;height:100%;pointer-events:none}.wl{left:0}.wr{right:0}
-.shal{position:absolute;top:0;left:0;width:100%;height:700px;pointer-events:none}
+.shal{position:absolute;top:0;left:0;width:100%;height:700px;overflow:visible;pointer-events:none}
 .deepart{position:absolute;top:0;left:50%;width:clamp(1100px,100%,1440px);aspect-ratio:1440 / 900;transform:translateX(-50%);overflow:visible;pointer-events:none}
 @media (max-width:1000px){.wall{display:none}}
 .ray{animation:ray 8s ease-in-out infinite}.r1{animation-delay:-2.6s}.r2{animation-delay:-5.2s}@keyframes ray{0%,100%{opacity:1}50%{opacity:.55}}

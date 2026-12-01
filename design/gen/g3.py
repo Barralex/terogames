@@ -1,9 +1,4 @@
-"""G3 · Vitrina: night water, everything centred. Three phones fan out in the hero and the scenes pass
-one at a time in a carousel with depth, like a console menu.
-
-page(game) draws the page of one game. The board is page(TEMPLATE), the placeholders of the canvas;
-the site calls it once per file in data/games/ (sitegen.py). Sections a game does not bring are left
-out: no scenes, no carousel; no trailer, no trailer block; no policy, no "Privacidad" in the ficha."""
+"""G3 · Vitrina: the page of one game. The board is page(TEMPLATE)."""
 import sys
 import numpy as np
 import world as W
@@ -19,7 +14,6 @@ LEAD = '[Una línea que cuenta de qué va el juego y por qué te hace bien un ra
 CAR_MS = 4600
 PRIVACY = 'P1-Carta.dc.html'
 
-# The game the board shows: every field a placeholder, as on the canvas.
 TEMPLATE = {
     'name': '[Nombre del juego]', 'status': '[Estado: Próximamente]', 'genre': '[Género]', 'tagline': LEAD, 'play_url': '',
     'captures': ['', '', ''],
@@ -45,7 +39,6 @@ def kelp_row(seed, n, hr, col, sw, w, H=420):
 
 
 def slide(n, pal, scene, name, single=False):
-    """One scene. single: the only one, so it is not a carousel item and its phone is not a button."""
     k = n - 1
     label = (scene['title'] or f'Captura {n} de {name}') if scene['img'] else f'Captura {n}'
     ph = G.phone(f"g3p{n}", pal, label, width="100%", seed=80 + n, img=scene['img'] or None)
@@ -72,8 +65,6 @@ HID = P('0px', 30, .5, 0, 0) + ';pointer-events:none'
 
 
 def positions(n):
-    """Where each of n scenes sits: the first in the centre, the next on the right, the last on the left,
-    and any other out of sight until its turn."""
     pos = [HID] * n
     if n >= 3:
         pos[n - 1] = L1
@@ -85,7 +76,6 @@ def positions(n):
 
 
 def css(scenes=3, ficha=6):
-    """The page's own rules, for that many scenes in the carousel and that many cells in the ficha."""
     pos = positions(scenes)
     rules = ''.join(f'.cf:not(.live) .s{k + 1},.cf.live .p{k}{{{pos[k]}}}' for k in range(scenes))
     c6 = max(1, ficha); c3 = min(c6, 3); c2 = min(c6, 2)
@@ -113,11 +103,7 @@ def css(scenes=3, ficha=6):
 
 
 def page(game=None, privacy=PRIVACY, more=()):
-    """The stylesheet and the body of a game page.
-
-    privacy: the address of the game's policy, or None when it has none.
-    more: the other games, as G.more_games takes them; empty leaves "Más juegos" out.
-    Everything is drawn again from a clean world, in a fixed order, so the same game gives the same bytes."""
+    """Returns (css, body). Starts from a clean world so the same game gives the same bytes."""
     game = game or TEMPLATE
     W.reset()
     rng = np.random.default_rng(31)
@@ -125,13 +111,14 @@ def page(game=None, privacy=PRIVACY, more=()):
     scenes = game['scenes']
     n = len(scenes)
 
-    kelp = (f'<svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 420px; pointer-events: none">'
+    # Past 1440 px these layers outgrow their height; let them overflow, .night clips.
+    kelp = (f'<svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 420px; overflow: visible; pointer-events: none">'
             f'<defs>{lin("g3fl", [(0, "#06183C", 0), (1, "#030B22", 1)])}</defs>'
             f'<g style="opacity: 0.55">{kelp_row(4, 11, (140, 260), "#0B3A5E", 5, .8)}</g>{kelp_row(5, 9, (200, 340), "#0E5A6E", 7, 1.1)}'
             '<rect y="300" width="1440" height="120" fill="url(#g3fl)"></rect></svg>')
-    jel = (f'<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 900px; pointer-events: none">'
+    jel = (f'<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 900px; overflow: visible; pointer-events: none">'
            f'{M.jelly("g3jA", 150, 520, 1.25, "#7FF5E4", 0)}{M.jelly("g3jB", 1300, 330, 1.0, "#C9B6FF", 1)}{M.jelly("g3jC", 1190, 700, .6, "#FFA6D2", 2)}{G.bubbles(14, 1440, 120, 860, rng)}</svg>')
-    jel2 = (f'<svg viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none">'
+    jel2 = (f'<svg viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none">'
             f'{M.jelly("g3jD", 110, 200, .8, "#C9B6FF", 1)}{M.jelly("g3jE", 1340, 480, 1.0, "#7FF5E4", 2)}{G.bubbles(10, 1440, 80, 660, rng)}</svg>')
 
     store = G.stores(center=True, href=game['play_url'] or '#')
@@ -235,7 +222,6 @@ def page(game=None, privacy=PRIVACY, more=()):
 
 
 def carousel(game):
-    """The milliseconds between steps, or None when the game has fewer than two scenes."""
     return CAR_MS if len(game['scenes']) >= 2 else None
 
 

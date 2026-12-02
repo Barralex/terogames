@@ -1,54 +1,54 @@
 {
   "order": 1,
   "page": true,
-  "name": "[Nombre del juego]",
+  "name": "El Kiosco de Don Néstor",
   "status": "Próximamente",
-  "genre": "[Género]",
-  "bottle_line": "[Género] · [una línea que cuenta de qué va]",
-  "tagline": "[Una línea que cuenta de qué va el juego y por qué te hace bien un rato.]",
-  "play_url": "",
+  "genre": "Sopa de letras",
+  "bottle_line": "Sopa de letras · un kiosco de Montevideo",
+  "tagline": "Sopas de letras con calma, para arreglar de a poco el kiosco de Don Néstor.",
+  "play_url": "https://play.google.com/store/apps/details?id=com.terogames.donnestor",
   "bottle": {
-    "capture": "",
-    "focus": "50% 30%"
+    "capture": "kiosco-dia.webp",
+    "focus": "50% 27%"
   },
   "captures": [
-    "",
-    "",
-    ""
+    "kiosco-dia.webp",
+    "sopa.webp",
+    "kiosco-noche.webp"
   ],
   "description": [
-    "[Primer párrafo: qué hacés en el juego, contado simple. Dos o tres oraciones.]",
-    "[Segundo párrafo: para quién es y qué lo hace distinto.]"
+    "Don Néstor volvió a abrir su kiosco de Montevideo, cerrado durante años. Resolvés sopas de letras, una por vez, y cada una que terminás por primera vez te da tickets. Con ellos lo arreglás y lo decorás, y cada vez que volvés está un poco más lindo.",
+    "Es para un rato tranquilo, con el mate al lado: no hay reloj, ni vidas, ni apuro. Se juega sin internet y ningún anuncio corta una sopa. De paso, las sopas van llenando un álbum del Uruguay, del mate y el tango a la murga y el Palacio Salvo."
   ],
   "ficha": {
-    "genero": "[Género]",
-    "plataforma": "[Android]",
-    "idioma": "[Español]",
-    "precio": "[Gratis]",
-    "edad": "[Todas]"
+    "genero": "Sopa de letras",
+    "plataforma": "Android",
+    "idioma": "Español",
+    "precio": "Gratis, con anuncios",
+    "edad": "12+"
   },
   "scenes": [
     {
-      "title": "[Título de la escena 1]",
-      "text": "[Qué muestra esta captura y qué hace el jugador acá.]",
-      "capture": ""
+      "title": "Una palabra, y otra más",
+      "text": "Cada palabra que encontrás queda marcada con un tilde en la lista. Algunas sopas esconden un dibujo, y cuando das con él: ¡La encontraste!",
+      "capture": "escena-sopa.webp"
     },
     {
-      "title": "[Título de la escena 2]",
-      "text": "[Qué muestra esta captura y qué hace el jugador acá.]",
-      "capture": ""
+      "title": "El kiosco, de a poco",
+      "text": "Con los tickets, en la Tienda reparás vidrios y persianas, y decorás a tu gusto: lucecitas, una Santa Rita, un perro en la vereda.",
+      "capture": "escena-tienda.webp"
     },
     {
-      "title": "[Título de la escena 3]",
-      "text": "[Qué muestra esta captura y qué hace el jugador acá.]",
-      "capture": ""
+      "title": "Un álbum del Uruguay",
+      "text": "Las sopas llenan la Colección: láminas, recortes y discos del mate, el tango, la murga o el Palacio Salvo, cada uno con su historia.",
+      "capture": "escena-coleccion.webp"
     }
   ],
   "trailer": {
-    "youtube": "",
-    "cover": ""
+    "youtube": "https://youtu.be/wBIgM_iehDM",
+    "cover": "trailer.webp"
   },
-  "closing": "[Frase de cierre que invita a jugar]",
+  "closing": "Pasá, que Néstor te guarda las revistas.",
   "privacy": {
     "subtitle": "El Kiosco de Don Néstor, juego para Android de Tero Games.",
     "updated": "2026-11-27",

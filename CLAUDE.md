@@ -17,18 +17,18 @@ are not in the repository (MADR `0010`).
 | Part | State |
 |---|---|
 | Design | Settled on the canvas (4 parts: Landing, Página de juego, Privacidad, Componentes). Mirrored in `design/` |
-| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`). The built pages are not committed. One game today, `don-nestor`, still holding the canvas placeholders until its copy and captures are loaded, plus two mock games, `ejemplo-dos` and `ejemplo-tres`, so the landing shows three bottles: delete their JSON files once real games are in |
+| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`). The built pages are not committed. One game, `don-nestor`, with its real copy (2026-12-01, drawn from its live Play listing) and status "Próximamente": the game is on Play's internal track, not in production, so its Play link does not answer for the public yet. Its six captures (shot on a Pixel 10a, 1080 x 2340 WebP) and its 16:9 trailer (unlisted on YouTube) are in |
 | Decisions | Recorded in MADR format under [`docs/decisions/`](docs/decisions/README.md) |
 | Pipeline | Passing locally (`sitegen.py`, the tests, `check.py`). The deploy workflow now builds the site first; it has not run yet |
 | Repository | `Barralex/terogames` on GitHub, private, `main` pushed on 2026-12-01. Pages is on (source "GitHub Actions", custom domain `terogames.dev`) and the first deploy passed that day |
-| Domain | **Live on 2026-12-01** at https://terogames.dev: DNS pointed at GitHub, certificate issued (terogames.dev and www), "Enforce HTTPS" on. Mail forwarding untouched. Still with the canvas placeholders |
+| Domain | **Live on 2026-12-01** at https://terogames.dev: DNS pointed at GitHub, certificate issued (terogames.dev and www), "Enforce HTTPS" on. Mail forwarding untouched. Serves the canvas placeholders until the next deploy carries Don Néstor's copy |
 
 ## Next steps, in order
 
-1. Confirm the proposed game slug (`/juegos/don-nestor/`, MADR `0003`) and fill
-   `data/games/don-nestor.json` with El Kiosco de Don Néstor's copy and captures.
+1. Confirm the proposed game slug (`/juegos/don-nestor/`, MADR `0003`) and the owner's read of
+   Don Néstor's copy in `data/games/don-nestor.json`.
 2. Close the remaining open items that need the owner (table at the end).
-3. Publish: push, Pages settings, DNS.
+3. When the game reaches Play production, set its `status` to "Publicado".
 
 ## Decisions the owner already made
 
@@ -256,7 +256,7 @@ text is escaped. A new field or a new case gets its test in `design/gen/test_gam
 data/games/<slug>.json             One game: copy, links, capture names, policy text. data/README.md has the fields
 index.html, juegos/, sitemap.xml   NOT in the repo (.gitignore): built by design/gen/sitegen.py, here and at deploy
 README.md, docs/readme/            The repository's front page and its four screenshots (shot from the boards)
-assets/games/<slug>/               The captures of a game. None yet
+assets/games/<slug>/               The captures of a game and its trailer cover
 assets/fonts/                      Self-hosted Caveat, Fredoka and Outfit WOFF2 + OFL licenses
 assets/img/                        grain.png, favicon.svg and og.png (1200 x 630), from design/
 assets/js/carousel.js              Vanilla progressive carousel runtime (landing + game page) and the trailer click
@@ -405,7 +405,8 @@ hero, not over the darkest water.
 | Item | Where | Needs |
 |---|---|---|
 | Addresses of the pages | MADR `0003` (`proposed`) | The owner's yes to `/juegos/don-nestor/` and `/juegos/don-nestor/privacidad/` |
-| Don Néstor's content | `data/games/don-nestor.json` and `assets/games/don-nestor/` | Name line, two paragraphs, ficha, three scenes, captures, closing line, the Play link |
+| Don Néstor's content | `data/games/don-nestor.json` and `assets/games/don-nestor/` | Copy and captures in on 2026-12-01: the owner's read |
+| Don Néstor's release | `status` and `play_url` in its JSON | "Próximamente" while the game is on Play's internal or closed track; "Publicado" once it is in production, when the Play link answers for everyone |
 | Built without a board | MADR `0008` | The owner's look at: where "Más juegos" sits, the trailer with a real video, a carousel with other than three scenes, a ficha with fewer than six cells |
 | Google Play badge | game page, hero and closing | The file, once Google approves |
 | Don Néstor's policy URL | "Privacy policies" | Whether it moves here from donnestor.barral.dev |

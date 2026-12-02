@@ -23,9 +23,6 @@ Removing the JSON and building again removes the bottle, both pages and the site
 The landing shows one bottle per file and nothing else: no placeholders fill the row. Every bottle
 of a game with a page is a link to it; with `"page": false` it is a teaser and not a link.
 
-`games/ejemplo-dos.json` and `games/ejemplo-tres.json` are mock games, there only so the landing
-shows three bottles. Delete them once real games are in.
-
 ## Fields
 
 | Field | What it is | Missing |

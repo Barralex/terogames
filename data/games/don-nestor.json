@@ -51,7 +51,7 @@
   "closing": "Pasá, que Néstor te guarda las revistas.",
   "privacy": {
     "subtitle": "El Kiosco de Don Néstor, juego para Android de Tero Games.",
-    "updated": "2026-11-27",
+    "updated": "2026-12-01",
     "english_url": "",
     "summary": [
       {
@@ -91,7 +91,7 @@
         "title": "Las estadísticas anónimas: qué se envía",
         "html": [
           "<p>Con el interruptor \"Ayudar a mejorar el juego\" encendido, el juego envía datos de uso que no dicen quién sos:</p>",
-          "<ul><li>Cómo se juega: sopas empezadas, resueltas o dejadas, su dificultad, el tiempo en rangos (por ejemplo \"entre 2 y 5 minutos\"), pistas pedidas, anuncios vistos y su duración, tickets ganados y gastados, lo que comprás en la Tienda, los temas que elegís y los coleccionables que recibís.</li><li>Datos generales del uso: cuántos días pasaron desde que empezaste a jugar (en rangos), la semana en que empezaste, el momento del día (madrugada, mañana, tarde o noche), resúmenes del día, la semana y el mes.</li><li>Tus ajustes del juego: música, volumen, sonidos, vibración, tamaño de letra, movimiento reducido.</li><li>Fallas del juego: el tipo de error, en qué pantalla del juego y en qué parte de nuestro código pasó (un archivo y dos números). Nunca el texto del error ni lo que se ve en la pantalla.</li><li>La versión del juego y si es una versión de prueba o la de Google Play.</li><li>El idioma del teléfono y el tamaño de la pantalla.</li></ul>",
+          "<ul><li>Cómo se juega: sopas empezadas, resueltas o dejadas, su dificultad, el tiempo en rangos (por ejemplo \"entre 2 y 5 minutos\"), pistas pedidas, anuncios vistos y su duración, tickets ganados y gastados, lo que comprás en la Tienda, los temas que elegís, los coleccionables que recibís y las veces que el juego le pidió a Google Play que te muestre su ventana para calificarlo (como mucho dos).</li><li>Datos generales del uso: cuántos días pasaron desde que empezaste a jugar (en rangos), la semana en que empezaste, el momento del día (madrugada, mañana, tarde o noche), resúmenes del día, la semana y el mes.</li><li>Tus ajustes del juego: música, volumen, sonidos, vibración, tamaño de letra, movimiento reducido.</li><li>Fallas del juego: el tipo de error, en qué pantalla del juego y en qué parte de nuestro código pasó (un archivo y dos números). Nunca el texto del error ni lo que se ve en la pantalla.</li><li>La versión del juego y si es una versión de prueba o la de Google Play.</li><li>El idioma del teléfono y el tamaño de la pantalla.</li></ul>",
           "<p>Al recibir los datos, nuestro servidor también ve lo que cualquier conexión a internet lleva:</p>",
           "<ul><li>Tu dirección IP. La usa en el momento para deducir el país, la región y la ciudad aproximados, y para formar un código de sesión que cambia todos los días. La IP no se guarda.</li><li>El tipo de navegador, el sistema operativo y el tipo de aparato (teléfono o tableta).</li><li>La fecha y la hora en que llegan los datos.</li></ul>",
           "<p>La mayor parte se envía como un resumen por día. Hoy todos los teléfonos con el interruptor encendido envían también el detalle de cada sopa (tiempo, pistas, si la terminaste o la dejaste). Cuando haya más jugadores, ese detalle lo enviará solo una parte de los teléfonos, elegida al azar en el propio teléfono.</p>"
@@ -100,7 +100,7 @@
       {
         "title": "Lo que nuestras estadísticas nunca recogen",
         "html": [
-          "<p>Ni tu nombre, ni tu correo, ni tu teléfono, ni ninguna cuenta. Ningún identificador: ni el ID de publicidad, ni el del aparato, ni uno inventado por nosotros. Ni tu ubicación desde el GPS o la red. Ni contactos, fotos o archivos. Ni textos que escribas (el juego no tiene dónde escribir). Ni la IP guardada. Nada se vende ni se comparte.</p>"
+          "<p>Ni tu nombre, ni tu correo, ni tu teléfono, ni ninguna cuenta. Ningún identificador: ni el ID de publicidad, ni el del aparato, ni uno inventado por nosotros. Ni tu ubicación desde el GPS o la red. Ni contactos, fotos o archivos. Ni textos que escribas (el juego no tiene dónde escribir). Ni la IP guardada. Ni si calificaste el juego en Google Play, ni cuántas estrellas elegiste: esa ventana es de Google Play y el juego no se entera. Nada se vende ni se comparte.</p>"
         ]
       },
       {

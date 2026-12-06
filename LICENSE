@@ -16,6 +16,22 @@ licensed under the SIL Open Font License, Version 1.1
 (https://openfontlicense.org; see assets/fonts/*-OFL.txt). Their use is
 governed by those licenses, not by this notice.
 
+assets/img/google-play-badge-es.png is the official Google Play badge,
+downloaded unchanged from
+https://play.google.com/intl/en_us/badges/static/images/badges/es-419_badge_web_generic.png
+Google Play and the Google Play logo are trademarks of Google LLC. The badge
+is used under Google's badge guidelines
+(https://partnermarketinghub.withgoogle.com/brands/google-play/google-play/lockups-icons-badges/)
+and is not covered by this notice.
+
+assets/img/google-play-badge-en.png is the official Google Play badge,
+downloaded unchanged from
+https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png
+Google Play and the Google Play logo are trademarks of Google LLC. The badge
+is used under Google's badge guidelines
+(https://partnermarketinghub.withgoogle.com/brands/google-play/google-play/lockups-icons-badges/)
+and is not covered by this notice.
+
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
 OR IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES
 OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.

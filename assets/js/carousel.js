@@ -1,4 +1,4 @@
-/* Progressive: without it the carousels keep their still layout and the trailer stays a link. */
+/* Progressive: without it the carousels keep their still layout, a before and after stays split in half and the trailer stays a link. */
 (function () {
   var mq = null;
   var paused = false;
@@ -56,6 +56,7 @@
         go(i + Number(btn.getAttribute('data-step')));
       }
     });
+    root.addEventListener('carhold', function () { until = Date.now() + 9000; });
     root.addEventListener('mouseenter', function () { hold = true; });
     root.addEventListener('mouseleave', function () { hold = false; });
     root.addEventListener('touchstart', function (e) {
@@ -80,6 +81,76 @@
     }, ms);
   }
 
+  // Before and after: pointer drag or the range input moves --x. Its touches stay out of the carousel swipe.
+  function compare(box) {
+    var input = box.querySelector('input[type="range"]');
+    var screen = box.querySelector('.bascr');
+    if (!screen) return;
+    var down = false;
+    var moved = false;
+    var sx = 0;
+
+    function set(v) {
+      if (!isFinite(v)) return;
+      v = Math.max(0, Math.min(100, v));
+      box.style.setProperty('--x', v + '%');
+      if (input) input.value = String(Math.round(v));
+    }
+    function at(e) {
+      var r = screen.getBoundingClientRect();
+      return r.width ? (e.clientX - r.left) / r.width * 100 : NaN;
+    }
+    function hold() {
+      var ev;
+      try { ev = new CustomEvent('carhold', { bubbles: true }); } catch (err) { return; }
+      box.dispatchEvent(ev);
+    }
+    function centred() {
+      var item = box.closest ? box.closest('[data-ci]') : null;
+      return !item || item.classList.contains('p0') || !item.closest('.live');
+    }
+
+    box.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || !centred()) return;
+      down = true;
+      moved = false;
+      sx = e.clientX;
+      try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      if (e.pointerType === 'mouse') {
+        set(at(e));
+        hold();
+      }
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (!moved && Math.abs(e.clientX - sx) < 4) return;
+      moved = true;
+      set(at(e));
+      hold();
+    });
+    box.addEventListener('pointerup', function (e) {
+      if (down && !moved && e.pointerType !== 'mouse') {
+        set(at(e));
+        hold();
+      }
+      down = false;
+    });
+    box.addEventListener('pointercancel', function () { down = false; });
+    box.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    box.addEventListener('touchend', function (e) { e.stopPropagation(); });
+    if (input) {
+      input.addEventListener('input', function () {
+        set(Number(input.value));
+        hold();
+      });
+    }
+    box.classList.add('live');
+    set(50);
+  }
+
+  var bas = document.querySelectorAll('[data-ba]');
+  for (var b = 0; b < bas.length; b++) compare(bas[b]);
+
   var nodes = document.querySelectorAll('[data-car]');
   for (var k = 0; k < nodes.length; k++) mount(nodes[k]);
 
@@ -96,7 +167,7 @@
       wrap.style.borderRadius = '26px';
       var ifr = document.createElement('iframe');
       ifr.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
-      ifr.title = 'Tráiler';
+      ifr.title = /^en\b/.test(document.documentElement.lang) ? 'Trailer' : 'Tráiler';
       ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       ifr.allowFullscreen = true;
       ifr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:26px';

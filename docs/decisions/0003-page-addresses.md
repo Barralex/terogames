@@ -15,7 +15,7 @@ captures are loaded.
 
 ## Decision Drivers
 
-- Spanish URLs consistent with the site's Río de la Plata Spanish copy.
+- Spanish URLs consistent with the site's Spanish copy.
 - Clean hierarchy where each game owns its showcase page and its store-required privacy policy URL.
 - Easy to add a second game later (`/juegos/<second-game>/`) without moving existing URLs.
 - Controlled from one constant (`GAME` in `design/gen/site_page.py`) so renaming before launch is
@@ -44,3 +44,8 @@ written for El Kiosco de Don Néstor) with its game route.
 - Neutral: El Kiosco de Don Néstor's live Google Play listing currently points at
   `https://donnestor.barral.dev/privacidad/`; that URL must stay live until the Play Console listing
   is updated.
+
+## More Information
+
+MADR `0011` (2026-12-05) adds the English addresses: `/en/`, `/en/games/<game>/` and
+`/en/games/<game>/privacy/`. The Spanish ones above do not change.

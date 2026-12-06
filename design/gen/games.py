@@ -5,6 +5,8 @@ import json
 import pathlib
 import re
 
+import lang as LG
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 DATA = ROOT / 'data' / 'games'
 ASSETS = ROOT / 'assets' / 'games'
@@ -15,6 +17,7 @@ FOCUS = re.compile(r'^\d{1,3}% \d{1,3}%$')
 YT_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
 YT_URL = re.compile(r'^https?://(?:www\.|m\.)?(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#\s]*&)?v=|embed/|shorts/))'
                     r'([A-Za-z0-9_-]{11})(?:[?&#/].*)?$')
+MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 # From board G0-Campos. Going over only warns.
@@ -22,8 +25,13 @@ LIMITS = {'name': 24, 'tagline': 80, 'description': 300, 'scene title': 32, 'sce
 MAX_SCENES = 6
 DEFAULT_ORDER = 1000
 DEFAULT_STATUS = 'Próximamente'
+DEFAULT_STATUS_EN = 'Coming soon'
+# The statuses data/README.md suggests read the same in English without an "en" line.
+STATUS_EN = {'Publicado': 'Out now', 'Próximamente': 'Coming soon', 'En desarrollo': 'In development', 'En el taller': 'In the workshop'}
 DEFAULT_FOCUS = '50% 30%'
 FICHA = [('genero', 'Género'), ('plataforma', 'Plataforma'), ('idioma', 'Idioma'), ('precio', 'Precio'), ('edad', 'Edad')]
+FICHA_EN = dict(zip([k for k, _ in FICHA], ('Genre', 'Platform', 'Language', 'Price', 'Age')))
+TRANSLATED = ('name', 'status', 'genre', 'bottle_line', 'tagline', 'closing')
 ICONS = ('phone', 'stats', 'ads', 'adult')
 SCENES = ('dia', 'tarde', 'noche')
 
@@ -68,6 +76,20 @@ def _image(v, slug, assets, where, warn):
     return f'/assets/games/{slug}/{v}'
 
 
+def _compare(v, slug, assets, where, warn):
+    """Both pictures or none: half a comparison falls back to the scene's capture."""
+    if v is None:
+        return None
+    if not isinstance(v, dict):
+        warn(f'{where}: "compare" is not an object, ignored')
+        return None
+    pair = {side: _image(v.get(side), slug, assets, f'{where} compare {side}', warn) for side in ('before', 'after')}
+    if not (pair['before'] and pair['after']):
+        warn(f'{where}: "compare" needs a "before" and an "after" capture, the scene shows its capture instead')
+        return None
+    return pair
+
+
 def youtube_id(v):
     if not isinstance(v, str):
         return ''
@@ -78,14 +100,122 @@ def youtube_id(v):
     return m.group(1) if m else ''
 
 
-def spanish_date(v):
+def spanish_date(v, lang='es'):
     if not isinstance(v, str):
         return ''
     try:
         d = datetime.date.fromisoformat(v.strip())
     except ValueError:
         return ''
+    if lang == 'en':
+        return f'{MONTHS_EN[d.month - 1]} {d.day}, {d.year}'
     return f'{d.day} de {MONTHS[d.month - 1]} de {d.year}'
+
+
+def _filled(v):
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _pick(es, other, where, key, warn):
+    """The translation when it is text; else the Spanish, with a warning when there was Spanish to show."""
+    if _filled(other):
+        return other
+    if other is not None and not isinstance(other, str):
+        warn(f'{where}: "{key}" is not text, the Spanish one is used')
+    elif _filled(es):
+        warn(f'{where}: no "{key}", the Spanish one is used')
+    return es
+
+
+def translated(raw, lang, slug, warn=_say):
+    """raw seen in lang: its block over the Spanish, field by field, never adding or dropping a part of the page."""
+    if lang == LG.DEFAULT or not isinstance(raw, dict):
+        return raw
+    where = f'{slug} [{lang}]'
+    block = raw.get(lang)
+    if not isinstance(block, dict):
+        warn(f'{slug}: {"no" if block is None else "a broken"} "{lang}" block, the {lang} pages use the Spanish copy')
+        block = None
+    say = warn if block is not None else (lambda m: None)
+    block = block or {}
+    out = {k: v for k, v in raw.items() if k not in LG.LANGS}
+
+    for key in TRANSLATED:
+        es, other = raw.get(key), block.get(key)
+        if key == 'status' and other is None and (es is None or (isinstance(es, str) and es.strip() in STATUS_EN)):
+            out[key] = STATUS_EN[es.strip()] if es is not None else DEFAULT_STATUS_EN
+        elif _filled(es):
+            out[key] = _pick(es, other, where, key, say)
+        elif other is not None and key in ('name', 'status', 'closing'):
+            out[key] = other   # always on the page, so the translation adds nothing
+        elif other is not None:
+            say(f'{where}: "{key}" has no Spanish to go with it, left out')
+
+    es, en = raw.get('description'), block.get('description')
+    es = [es] if isinstance(es, str) else es
+    en = [en] if isinstance(en, str) else en
+    if isinstance(es, list):
+        en = en if isinstance(en, list) else ([] if en is None else say(f'{where}: "description" is not a list, the Spanish one is used') or [])
+        out['description'] = [_pick(p, en[k] if k < len(en) else None, where, f'description {k + 1}', say) if _filled(p) else p
+                              for k, p in enumerate(es)]
+        if len(en) > len(es):
+            say(f'{where}: {len(en) - len(es)} description paragraph(s) more than the Spanish, left out')
+
+    es, en = raw.get('ficha'), block.get('ficha')
+    if isinstance(es, dict):
+        en = en if isinstance(en, dict) else {}
+        out['ficha'] = {k: (_pick(v, en.get(k), where, f'ficha {k}', say) if _filled(v) else v) for k, v in es.items()}
+
+    es, en = raw.get('scenes'), block.get('scenes')
+    if isinstance(es, list):
+        en = en if isinstance(en, list) else []
+        scenes = []
+        for k, sc in enumerate(es):
+            if not isinstance(sc, dict):
+                scenes.append(sc)
+                continue
+            other = en[k] if k < len(en) and isinstance(en[k], dict) else {}
+            sc = dict(sc)
+            for key in ('title', 'text'):
+                if _filled(sc.get(key)):
+                    sc[key] = _pick(sc[key], other.get(key), where, f'scene {k + 1} {key}', say)
+            scenes.append(sc)
+        out['scenes'] = scenes
+        if len(en) > len(es):
+            say(f'{where}: {len(en) - len(es)} scene(s) more than the Spanish, left out')
+
+    es, en = raw.get('privacy'), block.get('privacy')
+    if isinstance(es, dict):
+        en = en if isinstance(en, dict) else {}
+        pv = {'updated': es.get('updated')}
+        if en.get('subtitle') is not None:
+            pv['subtitle'] = en.get('subtitle')
+        items, others = es.get('summary'), en.get('summary')
+        if isinstance(items, list):
+            others = others if isinstance(others, list) else []
+            pv['summary'] = []
+            for k, it in enumerate(items):
+                it = {'text': it} if isinstance(it, str) else it
+                if not isinstance(it, dict):
+                    pv['summary'].append(it)
+                    continue
+                o = others[k] if k < len(others) else None
+                o = o.get('text') if isinstance(o, dict) else o
+                pv['summary'].append(dict(it, text=_pick(it.get('text'), o, where, f'privacy summary {k + 1}', say) if _filled(it.get('text')) else it.get('text')))
+        else:
+            pv['summary'] = items
+        secs = en.get('sections')
+        if isinstance(secs, list) and secs:
+            pv['sections'] = secs
+            if isinstance(es.get('sections'), list) and len(secs) != len(es['sections']):
+                say(f'{where}: the policy has {len(secs)} section(s) and the Spanish {len(es["sections"])}')
+        else:
+            if es.get('sections'):
+                say(f'{where}: no privacy "sections", the Spanish policy is shown')
+            pv['sections'] = es.get('sections')
+            pv['_fallback'] = True
+        out['privacy'] = pv
+    return out
 
 
 def policy_sections(items, where, warn):
@@ -117,7 +247,7 @@ def policy_sections(items, where, warn):
     return out
 
 
-def _privacy(raw, name, where, warn):
+def _privacy(raw, name, where, warn, lang='es'):
     p = raw.get('privacy')
     if p is None:
         return None
@@ -128,20 +258,15 @@ def _privacy(raw, name, where, warn):
     if not sections:
         warn(f'{where}: "privacy" has no section, no privacy page is built')
         return None
-    sub = _text(p, 'subtitle', where + ' privacy', warn, default=f'{name}, juego para Android de Tero Games.')
+    en = lang == 'en'
+    sub = _text(p, 'subtitle', where + ' privacy', warn, default=f'{name}, an Android game by Tero Games.' if en else f'{name}, juego para Android de Tero Games.')
     updated = ''
     if p.get('updated') is not None:
-        day = spanish_date(p.get('updated'))
+        day = spanish_date(p.get('updated'), lang)
         if day:
-            updated = f'Última actualización: {day}.'
+            updated = f'Last updated: {day}.' if en else f'Última actualización: {day}.'
         else:
             warn(f'{where}: privacy "updated" is not a date like 2026-11-27, left out')
-    english = p.get('english_url')
-    if english in (None, ''):
-        english = ''
-    elif not isinstance(english, str) or not re.match(r'^(https://|/)[^\s"<>]*$', english):
-        warn(f'{where}: privacy "english_url" is not an https or site address, left out')
-        english = ''
     summary = []
     items = p.get('summary')
     if items is not None and not isinstance(items, list):
@@ -158,16 +283,18 @@ def _privacy(raw, name, where, warn):
             continue
         icon = it.get('icon')
         summary.append((icon if icon in ICONS else '', html.escape(t)))
-    return {'subtitle': html.escape(sub), 'desc': sub, 'updated': updated, 'english_url': html.escape(english),
-            'summary': summary, 'sections': sections}
+    return {'subtitle': html.escape(sub), 'desc': sub, 'updated': updated, 'summary': summary, 'sections': sections,
+            'fallback': p.get('_fallback') is True}
 
 
-def normalize(slug, raw, assets=ASSETS, warn=_say):
+def normalize(slug, raw, assets=ASSETS, warn=_say, lang='es'):
     """Text comes back escaped, except 'title' and 'desc', which site_page.emit() escapes."""
-    where = slug
+    lang = LG.pick(lang)
+    where = slug if lang == LG.DEFAULT else f'{slug} [{lang}]'
     if not isinstance(raw, dict):
-        warn(f'{where}: the file does not hold an object, defaults are used')
+        warn(f'{slug}: the file does not hold an object, defaults are used')
         raw = {}
+    raw = translated(raw, lang, slug, warn)
 
     order = raw.get('order')
     if order is None:
@@ -183,7 +310,7 @@ def normalize(slug, raw, assets=ASSETS, warn=_say):
         page = True
 
     name = _text(raw, 'name', where, warn, default=slug, limit=LIMITS['name'])
-    status = _text(raw, 'status', where, warn, default=DEFAULT_STATUS)
+    status = _text(raw, 'status', where, warn, default=DEFAULT_STATUS_EN if lang == 'en' else DEFAULT_STATUS)
     genre = _text(raw, 'genre', where, warn)
     tagline = _text(raw, 'tagline', where, warn, limit=LIMITS['tagline'])
     bottle_line = _text(raw, 'bottle_line', where, warn, default=genre)
@@ -247,7 +374,7 @@ def normalize(slug, raw, assets=ASSETS, warn=_say):
     for key, label in FICHA:
         v = _text(fic, key, f'{where} ficha', warn, default=genre if key == 'genero' else '')
         if v:
-            ficha.append((label, html.escape(v)))
+            ficha.append((FICHA_EN[key] if lang == 'en' else label, html.escape(v)))
 
     items = raw.get('scenes')
     if items is not None and not isinstance(items, list):
@@ -261,9 +388,10 @@ def normalize(slug, raw, assets=ASSETS, warn=_say):
         t = _text(it, 'title', f'{where} scene {k + 1}', warn, limit=LIMITS['scene title'])
         x = _text(it, 'text', f'{where} scene {k + 1}', warn, limit=LIMITS['scene text'])
         img = _image(it.get('capture'), slug, assets, f'{where} scene {k + 1}', warn)
-        if not (t or x or img):
+        ba = _compare(it.get('compare'), slug, assets, f'{where} scene {k + 1}', warn)
+        if not (t or x or img or ba):
             continue
-        scenes.append({'title': html.escape(t), 'text': html.escape(x), 'img': img})
+        scenes.append({'title': html.escape(t), 'text': html.escape(x), 'img': img, 'compare': ba})
     if len(scenes) > MAX_SCENES:
         warn(f'{where}: {len(scenes)} scenes, only the first {MAX_SCENES} are shown')
         scenes = scenes[:MAX_SCENES]
@@ -282,17 +410,17 @@ def normalize(slug, raw, assets=ASSETS, warn=_say):
             warn(f'{where}: trailer "youtube" is not a YouTube link or id, no trailer is shown')
 
     return {
-        'slug': slug, 'order': order, 'page': page,
+        'slug': slug, 'lang': lang, 'order': order, 'page': page,
         'name': html.escape(name), 'status': html.escape(status), 'genre': html.escape(genre),
         'tagline': html.escape(tagline), 'bottle_line': html.escape(bottle_line), 'closing': html.escape(closing),
         'title': name, 'desc': tagline,
         'play_url': html.escape(play), 'bottle': bottle, 'captures': captures, 'description': description,
         'ficha': ficha, 'scenes': scenes, 'trailer': trailer,
-        'privacy': _privacy(raw, name, where, warn) if page else None,
+        'privacy': _privacy(raw, name, where, warn, lang) if page else None,
     }
 
 
-def load(data=DATA, assets=ASSETS, warn=_say):
+def load(data=DATA, assets=ASSETS, warn=_say, lang='es'):
     data = pathlib.Path(data)
     games = []
     if not data.is_dir():
@@ -307,14 +435,14 @@ def load(data=DATA, assets=ASSETS, warn=_say):
         except (OSError, ValueError) as e:
             warn(f'{path.name}: cannot be read as JSON ({e}), skipped')
             continue
-        games.append(normalize(slug, raw, assets, warn))
+        games.append(normalize(slug, raw, assets, warn, lang))
     games.sort(key=lambda g: (g['order'], g['slug']))
     return games
 
 
-def route(game):
-    return f'/juegos/{game["slug"]}/'
+def route(game, lang=None):
+    return LG.game_route(game['slug'], lang or game.get('lang'))
 
 
-def privacy_route(game):
-    return f'/juegos/{game["slug"]}/privacidad/'
+def privacy_route(game, lang=None):
+    return LG.privacy_route(game['slug'], lang or game.get('lang'))

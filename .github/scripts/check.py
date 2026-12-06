@@ -9,8 +9,12 @@ import sys
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
-# The first one is x-default.
-LANGS = {"": {"lang": "es-UY", "hreflang": "es"}}
+# The first one is x-default. A language lives under its prefix, with its own words for the game
+# folders: juegos/<slug>/privacidad/ in Spanish is en/games/<slug>/privacy/ in English (MADR 0011).
+LANGS = {
+    "": {"lang": "es", "hreflang": "es", "games": "juegos", "privacy": "privacidad"},
+    "en/": {"lang": "en", "hreflang": "en", "games": "games", "privacy": "privacy"},
+}
 GAMES_DATA = "data/games"
 GAMES_DIR = "juegos"
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -119,17 +123,38 @@ def local_path(url, base):
     return "/".join(parts)
 
 
+def games_dir(prefix):
+    return prefix + LANGS[prefix]["games"]
+
+
+def counterpart(kind, slug, prefix):
+    """kind is "home", "game" or "privacy"."""
+    lang = LANGS[prefix]
+    if kind == "home":
+        return prefix + "index.html"
+    folder = "%s%s/%s/" % (prefix, lang["games"], slug)
+    if kind == "privacy":
+        folder += lang["privacy"] + "/"
+    return folder + "index.html"
+
+
 def discover_pages():
-    """Pages are read from the tree because sitegen.py builds them from data/games/."""
-    found = ["index.html"]
+    """Pages are read from the tree because sitegen.py builds them from data/games/; each group is one page in every language."""
+    found = [("home", "")]
     for slug in sorted(os.listdir(GAMES_DIR)) if os.path.isdir(GAMES_DIR) else []:
-        for page in ("%s/%s/index.html" % (GAMES_DIR, slug), "%s/%s/privacidad/index.html" % (GAMES_DIR, slug)):
-            if os.path.isfile(page):
-                found.append(page)
-    return [{page: lang for lang in LANGS.values()} for page in found]
+        for kind in ("game", "privacy"):
+            if os.path.isfile(counterpart(kind, slug, "")):
+                found.append((kind, slug))
+    return [{counterpart(kind, slug, prefix): lang for prefix, lang in LANGS.items()} for kind, slug in found]
 
 
 def check_games():
+    for prefix in LANGS:
+        check_games_in(prefix)
+
+
+def check_games_in(prefix):
+    folder = games_dir(prefix)
     with_page = set()
     for path in sorted(glob.glob(GAMES_DATA + "/*.json")):
         slug = os.path.splitext(os.path.basename(path))[0]
@@ -145,12 +170,12 @@ def check_games():
         if isinstance(data, dict) and data.get("page") is False:
             continue
         with_page.add(slug)
-        if not os.path.isfile("%s/%s/index.html" % (GAMES_DIR, slug)):
-            fail("%s/%s.json has no built page: run python design/gen/build.py" % (GAMES_DATA, slug))
-    built = set(os.listdir(GAMES_DIR)) if os.path.isdir(GAMES_DIR) else set()
+        if not os.path.isfile("%s/%s/index.html" % (folder, slug)):
+            fail("%s/%s.json has no built page in %s/: run python design/gen/build.py" % (GAMES_DATA, slug, folder))
+    built = set(os.listdir(folder)) if os.path.isdir(folder) else set()
     for slug in sorted(built - with_page):
-        fail("%s/%s/ has no %s/%s.json: run python design/gen/build.py" % (GAMES_DIR, slug, GAMES_DATA, slug))
-    note("%d game page(s) match %s" % (len(with_page & built), GAMES_DATA))
+        fail("%s/%s/ has no %s/%s.json: run python design/gen/build.py" % (folder, slug, GAMES_DATA, slug))
+    note("%s: %d game page(s) match %s" % (folder, len(with_page & built), GAMES_DATA))
 
 
 def main():

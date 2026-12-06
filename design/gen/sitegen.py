@@ -4,6 +4,7 @@ import pathlib
 import re
 
 import games as GM
+import lang as LG
 import gsite as G
 import site_page
 import w3
@@ -34,47 +35,68 @@ def write_sitemap(root, entries, today):
 
 
 def prune(root, keep):
-    """Removes the pages of games that are gone; touches nothing but index.html files under juegos/."""
-    base = pathlib.Path(root) / 'juegos'
+    """Removes the pages of games that are gone; touches nothing but the index.html files of game pages."""
     gone = []
-    if not base.is_dir():
-        return gone
-    for f in sorted(base.glob('*/index.html')) + sorted(base.glob('*/privacidad/index.html')):
-        rel = f.relative_to(root).as_posix()
-        if rel in keep:
+    for lang in LG.LANGS:
+        base = pathlib.Path(root) / LG.home(lang).strip('/') / LG.GAMES[lang]
+        if not base.is_dir():
             continue
-        f.unlink()
-        gone.append(rel)
-        for d in (f.parent, f.parent.parent):
-            if d != base and d.is_dir() and not any(d.iterdir()):
-                d.rmdir()
+        for f in sorted(base.glob('*/index.html')) + sorted(base.glob(f'*/{LG.PRIVACY[lang]}/index.html')):
+            rel = f.relative_to(root).as_posix()
+            if rel in keep:
+                continue
+            f.unlink()
+            gone.append(rel)
+            for d in (f.parent, f.parent.parent):
+                if d != base and d.is_dir() and not any(d.iterdir()):
+                    d.rmdir()
     return gone
+
+
+def quiet_twice(warn):
+    """Both languages read the same files: a warning about a shared field is said once."""
+    seen = set()
+
+    def say(m):
+        plain = re.sub(r'^(\S+) \[[a-z]{2}\]', lambda x: x.group(1), m)
+        if m in seen or plain in seen:
+            return
+        seen.add(m)
+        warn(m)
+    return say
 
 
 def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=GM._say, year=None):
     today = today or datetime.date.today().isoformat()
     year = site_page.site_year(warn=warn) if year is None else year
-    games = GM.load(data, assets, warn)
-    paged = [g for g in games if g['page']]
-    for g in games:
-        g['href'] = GM.route(g) if g['page'] else None
-
+    say = quiet_twice(warn)
     entries = []
-    css, body = w3.landing(games)
-    entries.append(('/', PRIORITY['landing'], site_page.emit('/', 'Tero Games', w3.LEAD, css, body, carousel=w3.CAR_MS, root=root, year=year)))
+    for lang in LG.LANGS:
+        games = GM.load(data, assets, say, lang)
+        paged = [g for g in games if g['page']]
+        for g in games:
+            g['href'] = GM.route(g) if g['page'] else None
+        home = {k: LG.home(k) for k in LG.LANGS}
 
-    for g in paged:
-        policy = g['privacy']
-        more = [{'href': o['href'], 'name': o['name'], 'img': o['bottle']['img'], 'focus': o['bottle']['focus']} for o in paged if o is not g]
-        css, body = g3.page(g, privacy=GM.privacy_route(g) if policy else None, more=more)
-        ms = g3.carousel(g)
-        changed = site_page.emit(GM.route(g), f'{g["title"]} · Tero Games', g['desc'] or w3.LEAD, G.all_css(css), body,
-                                 carousel=ms, script=bool(g['trailer']), root=root, year=year)
-        entries.append((GM.route(g), PRIORITY['game'], changed))
-        if policy:
-            css, body = priv.p1(policy, back=GM.route(g))
-            changed = site_page.emit(GM.privacy_route(g), f'{priv.TITLE} · Tero Games', policy['desc'], G.all_css(css), body, root=root, year=year)
-            entries.append((GM.privacy_route(g), PRIORITY['privacy'], changed))
+        css, body = w3.landing(games, lang, home)
+        entries.append((home[lang], PRIORITY['landing'], site_page.emit(home[lang], 'Tero Games', w3.COPY[lang]['lead'], css, body, carousel=w3.CAR_MS,
+                                                                       root=root, year=year, lang=lang, alt=home)))
+        for g in paged:
+            policy = g['privacy']
+            here = {k: GM.route(g, k) for k in LG.LANGS}
+            more = [{'href': o['href'], 'name': o['name'], 'img': o['bottle']['img'], 'focus': o['bottle']['focus']} for o in paged if o is not g]
+            css, body = g3.page(g, privacy=GM.privacy_route(g) if policy else None, more=more, lang=lang, alt=here)
+            ms = g3.carousel(g)
+            changed = site_page.emit(here[lang], f'{g["title"]} · Tero Games', g['desc'] or w3.COPY[lang]['lead'], G.all_css(css), body,
+                                     carousel=ms, script=bool(g['trailer']) or any(s.get('compare') for s in g['scenes']),
+                                     root=root, year=year, lang=lang, alt=here)
+            entries.append((here[lang], PRIORITY['game'], changed))
+            if policy:
+                there = {k: GM.privacy_route(g, k) for k in LG.LANGS}
+                css, body = priv.p1(policy, back=here[lang], lang=lang, alt=there)
+                changed = site_page.emit(there[lang], f'{priv.TXT[lang]["title"]} · Tero Games', policy['desc'], G.all_css(css), body,
+                                         root=root, year=year, lang=lang, alt=there)
+                entries.append((there[lang], PRIORITY['privacy'], changed))
 
     for rel in prune(root, {site_page.file_of(r) for r, _, _ in entries}):
         print('removed', rel)

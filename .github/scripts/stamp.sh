@@ -4,9 +4,12 @@ set -euo pipefail
 
 v="${GITHUB_SHA::7}"
 pages="index.html"
-if [ -d juegos ]; then
-  pages="$pages $(find juegos -name index.html | sort | tr '\n' ' ')"
-fi
+[ -f en/index.html ] && pages="$pages en/index.html"
+for dir in juegos en/games; do
+  if [ -d "$dir" ]; then
+    pages="$pages $(find "$dir" -name index.html | sort | tr '\n' ' ')"
+  fi
+done
 fonts="assets/fonts/fonts.css"
 
 sed -E -i "s#((href|src)=\"(\.\./|/)?assets/[^\"?]+)\"#\1?v=$v\"#g" $pages

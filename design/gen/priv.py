@@ -6,6 +6,7 @@ from world import lin, rad, f
 import pg
 import logo as L
 import gsite as G
+import lang as LG
 
 GAME = 'G3-Vitrina.dc.html'
 RAW = (pg.HERE / 'priv_text.html').read_text(encoding='utf-8')
@@ -15,7 +16,7 @@ TITLE = 'Política de privacidad'
 SUB = 'El Kiosco de Don Néstor, juego para Android de Tero Games.'
 DATE = 'Última actualización: 27 de noviembre de 2026.'
 RESUMEN = ['El juego no te pide cuenta, nombre, correo ni teléfono. Tu progreso se guarda en tu teléfono.',
-           'Si lo dejás encendido, el juego manda estadísticas anónimas de cómo se juega a nuestro propio servidor en Alemania. No llevan ningún identificador tuyo. Las podés apagar en Ajustes, en "Ayudar a mejorar el juego".',
+           'Si lo dejas encendido, el juego envía estadísticas anónimas de cómo se juega a nuestro propio servidor en Alemania. No llevan ningún identificador tuyo. Puedes apagarlas en Ajustes, en "Ayudar a mejorar el juego".',
            'El juego muestra anuncios de Google. Google recibe el ID de publicidad de tu teléfono y tu dirección IP, y los trata en Estados Unidos. Le pedimos anuncios no personalizados.',
            'El juego es para personas adultas.']
 IC = ['M9 3H19A2 2 0 0 1 21 5V23A2 2 0 0 1 19 25H9A2 2 0 0 1 7 23V5A2 2 0 0 1 9 3ZM12 21H16',
@@ -24,17 +25,30 @@ IC = ['M9 3H19A2 2 0 0 1 21 5V23A2 2 0 0 1 19 25H9A2 2 0 0 1 7 23V5A2 2 0 0 1 9 
       'M4 9H6.500V19M4 19H9.500M14.500 13.500A3 2.700 0 1 1 14.510 13.500A3.400 3 0 1 0 14.510 13.500ZM21 14H27M24 11V17']
 
 
-def header(back=GAME):
+TXT = {
+    'es': {'kick': 'Privacidad', 'title': TITLE, 'short': 'En pocas palabras', 'index': 'Índice', 'back': 'Volver al juego',
+           'all': 'Todos los juegos', 'west': 'O'},
+    'en': {'kick': 'Privacy', 'title': 'Privacy policy', 'short': 'In a nutshell', 'index': 'Contents', 'back': 'Back to the game',
+           'all': 'All games', 'west': 'W'},
+}
+# The other language's link under the title; an English policy is a translation and says which text rules.
+OTHER = {'es': ('en', 'Read in English', ''), 'en': ('es', 'Spanish version', 'Translated from the {link}, which prevails if the two differ.')}
+
+
+def header(back=GAME, lang='es', alt=None):
+    lang = LG.pick(lang)
+    home, main, games = G.HEAD[lang][:3]
     return f'''<header class="hd">
-<a class="hlogo" href="{G.HOME}" aria-label="Tero Games, volver al inicio">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
-<nav class="nav" aria-label="Principal"><a href="{G.HOME}">Juegos</a><a class="hcta" href="{back}">Volver al juego</a></nav>
+<a class="hlogo" href="{G.HOME}" aria-label="{home}">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
+<nav class="nav" aria-label="{main}"><a href="{G.HOME}">{games}</a><a class="hcta" href="{back}">{TXT[lang]['back']}</a>{LG.switch(lang, alt)}</nav>
 </header>'''
 
 
-def foot(col, cls='', back=GAME):
+def foot(col, cls='', back=GAME, lang='es'):
+    t = TXT[LG.pick(lang)]
     return f'''<div class="pfoot {cls}" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
-<span style="color: {col}">{pg.COPYRIGHT}</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{G.HOME}">Todos los juegos</a><a href="{back}">Volver al juego</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
+<span style="color: {col}">{pg.copyright(pg.YEAR, lang)}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{G.HOME}">{t['all']}</a><a href="{back}">{t['back']}</a>{pg.helm_link(lang)}</span>
 </div>'''
 
 
@@ -49,8 +63,8 @@ def ic(k, col, size=30):
     return f'<svg viewBox="0 0 30 28" width="{size}" height="{size}" aria-hidden="true"><path d="{ICONS.get(k, CHECK)}" style="fill: none; stroke: {col}; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
 
 
-def index(secs, cls='idx'):
-    return f'<nav class="{cls}" aria-label="Índice"><ol>' + ''.join(f'<li><a href="#s{n}">{t}</a></li>' for n, t, _ in secs) + '</ol></nav>'
+def index(secs, cls='idx', label='Índice'):
+    return f'<nav class="{cls}" aria-label="{label}"><ol>' + ''.join(f'<li><a href="#s{n}">{t}</a></li>' for n, t, _ in secs) + '</ol></nav>'
 
 
 def sections(secs, head):
@@ -109,7 +123,7 @@ def chart_bg(H=7600):
     return f'<svg class="bgsvg" viewBox="0 0 1440 {H}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">{"".join(o)}</svg>'
 
 
-def rose(size=250):
+def rose(size=250, west='O'):
     o = ['<circle cx="0" cy="0" r="112" style="fill: #FFFBF0; opacity: 0.7"></circle><circle cx="0" cy="0" r="112" style="fill: none; stroke: #123A56; stroke-width: 2"></circle><circle cx="0" cy="0" r="98" style="fill: none; stroke: #123A56; stroke-width: 1"></circle>']
     tk = ''
     for k in range(72):
@@ -123,24 +137,29 @@ def rose(size=250):
         a = k * 90
         o.append(f'<g transform="rotate({a})"><path d="M0 -92L17 0L0 0Z" style="fill: #123A56"></path><path d="M0 -92L-17 0L0 0Z" style="fill: #FFFBF0; stroke: #123A56; stroke-width: 1.2"></path></g>')
     o.append('<circle cx="0" cy="0" r="7" style="fill: #E2573F; stroke: #123A56; stroke-width: 1.5"></circle>')
-    o.append('<g style="fill: #123A56; font-family: \'Outfit\', sans-serif; font-weight: 800; font-size: 22px" text-anchor="middle"><text x="0" y="-120">N</text><text x="0" y="138">S</text><text x="130" y="8">E</text><text x="-130" y="8">O</text></g>')
+    o.append(f'<g style="fill: #123A56; font-family: \'Outfit\', sans-serif; font-weight: 800; font-size: 22px" text-anchor="middle"><text x="0" y="-120">N</text><text x="0" y="138">S</text><text x="130" y="8">E</text><text x="-130" y="8">{west}</text></g>')
     return f'<svg class="rose" viewBox="-150 -150 300 300" width="{size}" height="{size}" aria-hidden="true"><g class="rosew">{"".join(o)}</g></svg>'
 
 
-def p1(policy=None, back=GAME):
-    """Starts from a clean world so the same policy gives the same bytes."""
+def p1(policy=None, back=GAME, lang='es', alt=None):
+    """Starts from a clean world so the same policy gives the same bytes. alt holds this page in each language."""
     policy = policy or SAMPLE
+    lang = LG.pick(lang)
+    t = TXT[lang]
     W.reset()
     INK = '#123A56'
     head = lambda n, t: f'<h2><span class="snd">{n}</span><span>{t}</span></h2>'
     res = ''.join(f'<li><span class="ric">{ic(k, INK)}</span><span>{t}</span></li>' for k, t in policy['summary'])
     summary = f'''<div class="sheet" style="margin-top: 52px; padding: clamp(22px, 3.4vw, 40px)">
-<h2 class="disp" style="margin: 0 0 22px; font-size: 1.9rem; line-height: 1.1; color: {INK}">En pocas palabras</h2>
+<h2 class="disp" style="margin: 0 0 22px; font-size: 1.9rem; line-height: 1.1; color: {INK}">{t['short']}</h2>
 <ul class="resm">{res}</ul>
 </div>''' if policy['summary'] else ''
     date = (f'<span style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; background: {INK}; color: #FFFBF0; font-weight: 600; font-size: 1rem">{policy["updated"]}</span>'
             if policy['updated'] else '')
-    english = f'<a class="lnk" href="{policy["english_url"]}" lang="en" hreflang="en">Read in English</a>' if policy['english_url'] else ''
+    other, text, note = OTHER[lang]
+    href = (alt or {}).get(other) or ('' if alt else policy.get('english_url', ''))
+    link = f'<a class="lnk" href="{href}" lang="{other}" hreflang="{other}">{text}</a>' if href else ''
+    english = f'<span>{note.format(link=link) if note else link}</span>' if link else ''
     meta = f'\n<p style="margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">{date}{english}</p>' if date or english else ''
     waves = ''.join(f'<path d="M-20 {y}' + 'q30 -16 60 0t60 0' * 13 + f'" style="fill: none; stroke: {INK}; stroke-width: 2; stroke-linecap: round; opacity: {op}"></path>' for y, op in [(30, .7), (56, .45), (82, .25)])
     css = pv_css(INK, '#24323D', '#0E5C86', '#B8472F', 'rgba(18,58,86,.2)', '#B8472F') + f'''
@@ -164,22 +183,22 @@ def p1(policy=None, back=GAME):
     body = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background: #F1EAD8; color: #24323D; font-family: 'Outfit', 'Trebuchet MS', sans-serif; font-size: 18px; line-height: 1.5">
 <div class="p1">
 {chart_bg()}
-{header(back)}
+{header(back, lang, alt)}
 <div class="wrap" style="padding-top: 64px">
-{rose()}
+{rose(west=t['west'])}
 <div style="max-width: 760px">
-<p class="kick" style="color: #B8472F">Privacidad</p>
-<h1 class="disp" style="margin: 10px 0 0; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 0.98; color: {INK}">{TITLE}</h1>
+<p class="kick" style="color: #B8472F">{t['kick']}</p>
+<h1 class="disp" style="margin: 10px 0 0; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 0.98; color: {INK}">{t['title']}</h1>
 <p style="margin: 20px 0 0; font-size: 1.3rem; font-weight: 500; color: #24323D">{policy['subtitle']}</p>{meta}
 </div>
 {summary}
 <div class="cols" style="margin-top: 40px">
-<aside class="side sheet"><p class="kick" style="padding: 0 10px 10px; color: #B8472F">Índice</p>{index(policy['sections'])}</aside>
-<div class="main sheet pv">{sections(policy['sections'], head)}</div>
+<aside class="side sheet"><p class="kick" style="padding: 0 10px 10px; color: #B8472F">{t['index']}</p>{index(policy['sections'], label=t['index'])}</aside>
+<div class="main sheet pv"{' lang="es"' if policy.get('fallback') else ''}>{sections(policy['sections'], head)}</div>
 </div>
 </div>
 <svg viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" style="display: block; width: 100%; height: 100px; margin-top: 70px">{waves}</svg>
-<div style="padding-top: 6px">{foot("#4A5A66", back=back)}</div>
+<div style="padding-top: 6px">{foot("#4A5A66", back=back, lang=lang)}</div>
 </div>
 </div>'''
     return css, body

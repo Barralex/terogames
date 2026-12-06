@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/landing-day.png" width="100%" alt="The Tero Games landing by day: the headline Sumergite un rato, a lighthouse on a headland and bottles riding the swell">
+<img src="docs/readme/landing-day.png" width="100%" alt="The Tero Games landing by day: the headline Sumérgete un rato, a lighthouse on a headland and bottles riding the swell">
 <br><br>
 
 [![Site](https://img.shields.io/badge/site-terogames.dev-0F6F96?style=flat-square)](https://terogames.dev/)
@@ -8,10 +8,10 @@
 [![Build](https://img.shields.io/badge/build-one%20JSON%20per%20game-F2B84B?style=flat-square)](#one-file-one-game)
 [![License](https://img.shields.io/badge/license-proprietary-072B50?style=flat-square)](LICENSE)
 
-### Sumergite un rato.
+### Sumérgete un rato.
 
-Tero Games is an indie studio from Uruguay.<br>
-Cozy mobile games to relax and keep the mind awake.
+Tero Games is an independent studio from Uruguay.<br>
+Handcrafted puzzle games with stories, made with care.
 
 </div>
 
@@ -20,7 +20,7 @@ Cozy mobile games to relax and keep the mind awake.
 ## The site
 
 The studio's site: a landing, one page per game and the privacy policy each game needs for the
-store. Everything is drawn in code as inline SVG and it all moves: the water, the bottles, the
+store, in Spanish and in English. Everything is drawn in code as inline SVG and it all moves: the water, the bottles, the
 whales, the kelp. The day on the landing lasts sixty seconds and the lighthouse is lit only at
 night.
 
@@ -40,7 +40,8 @@ no script and makes no third-party request:
 
 A game is one JSON file, `data/games/<slug>.json`: its copy, its Play link, the names of its
 captures and the text of its policy. From that file the build writes the bottle on the landing,
-`/juegos/<slug>/`, `/juegos/<slug>/privacidad/` and the sitemap entries. Remove the file and all
+`/juegos/<slug>/`, `/juegos/<slug>/privacidad/`, their English twins under `/en/games/<slug>/` and
+the sitemap entries. The English copy is an `en` block in the same file. Remove the file and all
 of it goes.
 
 The pages themselves are not in this repository. They are built from the data on every deploy, and

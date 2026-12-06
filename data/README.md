@@ -6,7 +6,7 @@ remove a game. The why is in
 [`docs/decisions/0008`](../docs/decisions/0008-one-json-file-per-game.md).
 
 ```
-data/games/<slug>.json            the game, all of it. The file name is its address: /juegos/<slug>/
+data/games/<slug>.json            the game, all of it. The file name is its address: /juegos/<slug>/ and /en/games/<slug>/
 assets/games/<slug>/              optional, its captures
 ```
 
@@ -41,16 +41,55 @@ of a game with a page is a link to it; with `"page": false` it is a teaser and n
 | `captures` | Three captures for the hero: the main one, the left one, the right one | Stand-in drawings |
 | `description` | List of paragraphs, 300 characters each | No "De qué va" text |
 | `ficha` | `genero`, `plataforma`, `idioma`, `precio`, `edad`, one line each | That cell is left out |
-| `scenes` | Up to six, each with `title` (32), `text` (140) and `capture`. Two or more make the carousel | No "Así se juega" |
+| `scenes` | Up to six steps, each with `title` (32, a verb: "Juega"), `text` (140) and `capture`, numbered in order. Two or more make the carousel | No "Así se juega" |
+| `scenes[].compare` | `{"before": "<file>", "after": "<file>"}`: the step shows a before and after with a curtain to drag. Both captures must exist, or it is dropped with a warning and the step shows its `capture`. A step with only `compare` is kept | A plain capture |
 | `trailer.youtube` | A YouTube link (`youtu.be/...`, `watch?v=...`, `embed/...`, `shorts/...`) or the 11-character id | No trailer block |
 | `trailer.cover` | A 16:9 image shown before the click | A stand-in drawing |
 | `closing` | The line over the last button, 48 characters | The name |
 | `privacy.subtitle` | The line under "Política de privacidad" | "<name>, juego para Android de Tero Games." |
 | `privacy.updated` | The date of the policy, `2026-11-27` | No date |
-| `privacy.english_url` | Where "Read in English" goes | No link |
 | `privacy.summary` | "En pocas palabras": a list of `{ "icon", "text" }`. Icons: `phone`, `stats`, `ads`, `adult`; anything else is a check mark | No summary |
 
+| `en` | The English copy, see below | The English pages show the Spanish, with one warning |
+
 The character counts are the ones of board `G0-Campos`. Going over only prints a warning.
+
+## English
+
+Every page is built twice, in Spanish and in English (MADR `0011`). The English copy is the `en`
+block of the same file, with the same names as the Spanish fields:
+
+```json
+"en": {
+  "name": "El Kiosco de Don Néstor",
+  "status": "Coming soon",
+  "genre": "Word search",
+  "bottle_line": "Word search · a newsstand in Montevideo",
+  "tagline": "Calm word searches to fix up Don Néstor's newsstand, little by little.",
+  "description": ["...", "..."],
+  "ficha": { "genero": "Word search", "plataforma": "Android", "idioma": "Spanish", "precio": "Free, with ads", "edad": "12+" },
+  "scenes": [{ "title": "Play", "text": "..." }],
+  "closing": "Come on in, Néstor is keeping your magazines.",
+  "privacy": { "subtitle": "...", "summary": [{ "text": "..." }], "sections": [{ "title": "...", "html": ["<p>...</p>"] }] }
+}
+```
+
+- Only the words change. `order`, `page`, `play_url`, `bottle`, `captures`, `trailer` and every
+  `capture` and `compare` of a scene are shared: an `en` copy of them is ignored. `privacy.updated`
+  is shared too and written as "Last updated: December 1, 2026."
+- What the block lacks shows the Spanish, with a `warning: <slug> [en]: no "<field>"` line. A
+  missing or broken block is one warning, and the English pages carry the Spanish copy.
+- English never adds a part the Spanish lacks, nor drops one: `description`, `scenes` and the
+  policy summary go by position, extra items are left out with a warning, and a field with no
+  Spanish is ignored. That keeps the two pages element for element alike, which `check.py` checks.
+- The statuses of the table above need no translation: "Publicado", "Próximamente", "En
+  desarrollo" and "En el taller" become "Out now", "Coming soon", "In development" and "In the
+  workshop" by themselves.
+- `privacy.sections` is taken whole: its HTML must keep the tags of the Spanish one (the same
+  paragraphs, lists, links and bold). Without it the English policy page shows the Spanish text,
+  marked `lang="es"`. The English page says by itself that it is a translation and the Spanish
+  version prevails. `privacy.subtitle` falls back to "<name>, an Android game by Tero Games."
+- An old `privacy.english_url` is ignored: "Read in English" goes to the built English page.
 
 ## Captures
 

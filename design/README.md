@@ -34,8 +34,10 @@ see "From boards to pages" in [`../CLAUDE.md`](../CLAUDE.md).
 Shared modules: `pg.py` (page shell, carousel logic, output path), `world.py` (SVG helpers,
 gradients, ridges), `hero2.py` (the sky, the coast and the day of the landing), `whale2.py`,
 `icons.py` (the six value badges), `logo.py` (the mark and the wordmark), `bottle.py`, `gsite.py`
-(header, footer, phones and store button of the game pages). `site_page.py` is the shell of a site page. `g3.py`, `w3.py` and `priv.py` draw
-from data: with none they draw the board, and `sitegen.py` hands them each game. `priv_text.html` is the policy text
+(header, footer, phones and store button of the game pages), `lang.py` (the two languages: their
+addresses and the ES · EN switch, MADR `0011`). `site_page.py` is the shell of a site page. `g3.py`, `w3.py` and `priv.py` draw
+from data: with none they draw the board, and `sitegen.py` hands them each game, once per language. The boards are in Spanish; the English copy
+lives in the generators and in the `en` block of each game. `priv_text.html` is the policy text
 the privacy page is set from.
 
 ## Build

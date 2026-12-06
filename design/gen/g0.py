@@ -19,14 +19,14 @@ a{color:#FFD66B}a:hover{color:#FFE7A0}
 ROWS = [('Hero', 'Nombre del juego, una línea, género, estado y tres capturas: la principal y dos más. Botón a Google Play.', 'nombre ≤ 24 · línea ≤ 80 · capturas 1080 × 2340'),
         ('Descripción', 'Dos párrafos: qué se hace en el juego y para quién es.', '≤ 300 caracteres cada uno'),
         ('Ficha', 'Género, plataforma, idioma, precio, edad y link a la privacidad.', 'una línea por dato'),
-        ('Escena 1, 2 y 3', 'Cada una lleva una captura vertical, un título y un texto corto.', 'título ≤ 32 · texto ≤ 140'),
-        ('Tráiler', 'Opcional. El video se sube a YouTube y acá va el link. Si no hay video, la sección no aparece.', 'link de YouTube · 16:9'),
+        ('Pasos', 'Hasta seis, nombrados por lo que haces: un verbo, una línea corta y una captura vertical. Un paso puede comparar un antes y un después con una cortina.', 'verbo ≤ 32 · línea ≤ 140'),
+        ('Tráiler', 'Opcional. El video se sube a YouTube y aquí va el enlace. Si no hay video, la sección no aparece.', 'link de YouTube · 16:9'),
         ('Final', 'Una frase de cierre y otra vez el botón a Google Play.', 'frase ≤ 48'),
         ('Más juegos', 'Opcional. Se suma cuando haya un segundo juego, con una botella por cada uno. El bloque está en Componentes (C4).', 'sin carga')]
 rows = ''.join(f'<div class="row"><span class="num">{i + 1}</span><b>{a}</b><span>{b}</span><span class="mono">{c}</span></div>' for i, (a, b, c) in enumerate(ROWS))
 VERS = [('De noche y centrada', 'Mar profundo de fondo, el título al medio, medusas y burbujas alrededor.'),
         ('Hero con tres teléfonos', 'La captura principal va adelante y otras dos asoman a los costados, en abanico.'),
-        ('Escenas en carrusel', 'Las tres escenas giran con profundidad. La del centro va grande, con su título y su texto.'),
+        ('Pasos en carrusel', 'Los pasos giran con profundidad. El del centro va grande, con su número, su verbo y su línea.'),
         ('Mismo header y pie', 'El logo y «Juegos» vuelven a la landing. «Descargar» baja al final de la página.')]
 vers = ''.join(f'<div class="ver"><b class="disp">{t}</b><span>{d}</span></div>' for t, d in VERS)
 BODY = f'''<div style="width: 1440px; height: 990px; box-sizing: border-box; padding: 56px 64px; background: linear-gradient(#1795AB, #0E6690 45%, #0A4874); color: {FOAM}; font-family: 'Outfit', 'Trebuchet MS', sans-serif; font-size: 18px; line-height: 1.45; display: flex; flex-direction: column; gap: 34px; overflow: hidden">

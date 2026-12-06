@@ -6,10 +6,11 @@ from world import lin, rad, f
 import pg
 import logo as L
 import bottle as B
+import lang as LG
 
 FOAM = '#F3FFFB'; SUNY = '#FFD66B'; AMBER = '#F2B84B'; INK = '#2A1E22'; CORAL = '#FF7E67'
 FONTS = 'family=Caveat:wght@600;700&amp;family=Fredoka:wght@600;700&amp;family=Outfit:wght@400;500;600;700;800'
-HOME = 'W3-Mar.dc.html'
+HOME = 'W3-Mar.dc.html'   # site_page.links() turns it into the home of the page's language
 
 PALS = {
     'day': dict(sky=[(0, '#8FDCE0'), (.6, '#D8F4E6'), (1, '#FFF4D2')], sun='#FFFBE0', hills=['#8FD3BD', '#5DB7A2', '#33918A', '#1E6C72'], cloud='#FFFFFF', rim='#EFFFF4', sunpos=(.68, .34)),
@@ -32,14 +33,17 @@ def slot_tag(x, y, text, w=None):
             f'<text x="{x}" y="{y + 20}" text-anchor="middle" style="fill: #F3FFFB; font-family: \'Outfit\', sans-serif; font-size: 14px; font-weight: 600">{text}</text>')
 
 
-def phone(pid, pal, label, width='250px', cls='ph', seed=51, extra='', img=None):
+SLOT = {'es': ': lugar para una captura vertical del juego', 'en': ': space for a portrait capture of the game'}
+
+
+def phone(pid, pal, label, width='250px', cls='ph', seed=51, extra='', img=None, lang='es'):
     glass = lin(pid + "gl", [(0, "#FFFFFF", .34), (.5, "#FFFFFF", 0)], 0, 0, 1, 1)   # before the art: gradient order is part of the bytes
     if img:
         screen = f'<image href="{img}" x="11" y="11" width="242" height="538" preserveAspectRatio="xMidYMid slice"></image>'
         aria = label
     else:
         screen = f'<g transform="translate(11 11)">{art(pid, pal, (242, 538), seed)}</g>'
-        aria = f'{label}: lugar para una captura vertical del juego'
+        aria = label + SLOT[LG.pick(lang)]
     tag = '' if img else slot_tag(132, 492, label)
     return (f'<span class="{cls}" style="width: {width}"><svg viewBox="0 0 264 560" role="img" aria-label="{aria}">'
             f'<defs><clipPath id="{pid}c"><rect x="11" y="11" width="242" height="538" rx="31"></rect></clipPath>{glass}</defs>'
@@ -58,11 +62,12 @@ def photo(pid, pal, label, width='220px', rot=-2, seed=51):
             '<i class="tape" aria-hidden="true"></i></span>')
 
 
-def wide(pid, pal, label, seed=51, img=None, yt_id=None):
+def wide(pid, pal, label, seed=51, img=None, yt_id=None, lang='es'):
     """With yt_id, a plain link that carousel.js swaps for the player on click, so nothing reaches YouTube first."""
     bg = f'<image href="{img}" width="640" height="360" preserveAspectRatio="xMidYMid slice"></image>' if img else art(pid, pal, (640, 360), seed)
     tag = '' if (img or yt_id) else slot_tag(320, 312, label)
-    aria = f'Reproducir {label.lower()}' if yt_id else f'{label}: lugar para el tráiler, 16:9'
+    en = LG.pick(lang) == 'en'
+    aria = (f'Play the {label.lower()}' if en else f'Reproducir {label.lower()}') if yt_id else (f'{label}: space for the trailer, 16:9' if en else f'{label}: lugar para el tráiler, 16:9')
     svg = (f'<svg viewBox="0 0 640 360" role="img" aria-label="{aria}"><defs><clipPath id="{pid}c"><rect width="640" height="360" rx="26"></rect></clipPath></defs>'
            f'<g clip-path="url(#{pid}c)">{bg}<rect width="640" height="360" style="fill: #04203A; opacity: 0.22"></rect></g>'
            '<circle cx="320" cy="180" r="46" style="fill: #F2B84B"></circle><path d="M306 158L344 180L306 202Z" style="fill: #2A1E22"></path>'
@@ -75,9 +80,50 @@ def wide(pid, pal, label, seed=51, img=None, yt_id=None):
 ICON_DL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4V15M7 10.500L12 15.500L17 10.500M5 20H19" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
 
 
-def stores(dark=False, center=False, href='#'):
-    return (f'<div style="display: flex; flex-wrap: wrap; gap: 14px; {"justify-content: center; " if center else ""}">'
-            f'<a class="btn" href="{href or "#"}">{ICON_DL}<span>Google Play</span></a></div>')
+# Google's files, unchanged, both 646 x 250. The Spanish one has 29 px of transparent rows above and
+# below the badge; the English one 41 px on every side.
+BADGES = {'es': '/assets/img/google-play-badge-es.png', 'en': '/assets/img/google-play-badge-en.png'}
+BADGE = BADGES['es']
+BADGE_ALT = {'es': 'Descargar en Google Play', 'en': 'Get it on Google Play'}
+TRADEMARKS = {'es': 'Google Play y el logotipo de Google Play son marcas comerciales de Google LLC.',
+              'en': 'Google Play and the Google Play logo are trademarks of Google LLC.'}
+TRADEMARK = TRADEMARKS['es']
+# Both show a visible badge 60 px tall, like the old button, with the clear space Google asks for (a
+# quarter of 60 px) around it: es drawn 78 px tall plus padding, en drawn 89 px tall, its own margin enough.
+BADGE_SIZE = {'es': (202, 78, '6px 15px'), 'en': (230, 89, '0')}
+
+
+def badge_css(lang='es'):
+    _, h, pad = BADGE_SIZE[LG.pick(lang)]
+    return ('.gp{position:relative;display:inline-block;padding:' + pad + ';line-height:0;border-radius:14px;transition:transform .15s ease}'
+            '.gp::before{content:"";position:absolute;left:50%;top:50%;width:340px;height:200px;transform:translate(-50%,-50%);border-radius:50%;'
+            'background:radial-gradient(closest-side,rgba(170,215,255,.30),rgba(170,215,255,0));pointer-events:none}'
+            '.gp img{position:relative;display:block;width:auto;height:' + str(h) + 'px}'
+            '.gp:hover{transform:translateY(-3px)}.gp:focus-visible{outline:3px solid #FFD66B;outline-offset:2px}'
+            '.tm{flex-basis:100%;margin:0;font-size:.8rem;color:#8FB0CC}')
+
+
+BADGE_CSS = badge_css()
+
+
+def is_store(href):
+    return isinstance(href, str) and href.startswith('https://play.google.com/')
+
+
+def stores(dark=False, center=False, href='#', lang='es'):
+    """The board passes '#' and keeps its stand-in button; a page gets the badge, or nothing without a Play address."""
+    box = f'<div style="display: flex; flex-wrap: wrap; gap: 14px; {"justify-content: center; " if center else ""}">'
+    if href == '#':
+        return box + f'<a class="btn" href="#">{ICON_DL}<span>Google Play</span></a></div>'
+    if not is_store(href):
+        return ''
+    lang = LG.pick(lang)
+    w, h, _ = BADGE_SIZE[lang]
+    return box + f'<a class="gp" href="{href}"><img src="{BADGES[lang]}" width="{w}" height="{h}" alt="{BADGE_ALT[lang]}"></a></div>'
+
+
+def trademark(lang='es'):
+    return f'<p class="tm">{TRADEMARKS[LG.pick(lang)]}</p>'
 
 
 def chips(dark=False, center=False, genre='[Género]', status='[Estado: Próximamente]'):
@@ -86,18 +132,26 @@ def chips(dark=False, center=False, genre='[Género]', status='[Estado: Próxima
             + f'<span class="{c} chipa">{status}</span></div>')
 
 
-def header(cta='Descargar'):
+HEAD = {'es': ('Tero Games, volver al inicio', 'Principal', 'Juegos', 'Contacto', 'Descargar'),
+        'en': ('Tero Games, back to home', 'Main', 'Games', 'Contact', 'Download')}
+
+
+def header(cta=None, lang='es', alt=None):
+    back, main, games, contact, dl = HEAD[LG.pick(lang)]
     return f'''<header class="hd">
-<a class="hlogo" href="{HOME}" aria-label="Tero Games, volver al inicio">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
-<nav class="nav" aria-label="Principal"><a href="{HOME}">Juegos</a><a href="#final">Contacto</a><a class="hcta" href="#final">{cta}</a></nav>
+<a class="hlogo" href="{HOME}" aria-label="{back}">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
+<nav class="nav" aria-label="{main}"><a href="{HOME}">{games}</a><a href="#final">{contact}</a><a class="hcta" href="#final">{cta or dl}</a>{LG.switch(lang, alt)}</nav>
 </header>'''
 
 
-def footline(dark=False, col=None):
+ALL_GAMES = {'es': 'Todos los juegos', 'en': 'All games'}
+
+
+def footline(dark=False, col=None, legal='', lang='es'):
     col = col or ('#5A4A3E' if dark else '#BFE6EA')
     return f'''<div class="foot{" footd" if dark else ""}" style="position: relative; z-index: 3; width: 100%; max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
-<span style="color: {col}">{pg.COPYRIGHT}</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{HOME}">Todos los juegos</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
+<span style="color: {col}">{pg.copyright(pg.YEAR, lang)}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="{HOME}">{ALL_GAMES[LG.pick(lang)]}</a>{pg.helm_link(lang)}</span>{legal}
 </div>'''
 
 
@@ -183,7 +237,7 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 @keyframes snow{{to{{background-position:40px 230px,50px 390px}}}}
 @supports (animation-timeline:view()){{.rv{{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 80%}}}}
 @keyframes rv{{from{{opacity:0;transform:translateY(54px)}}to{{opacity:1;transform:none}}}}
-''' + pg.MOTION_CSS + '\n' + pg.HELM_CSS + '\n' + L.CSS + '\n' + B.CSS
+''' + pg.MOTION_CSS + '\n' + LG.CSS + '\n' + pg.HELM_CSS + '\n' + L.CSS + '\n' + B.CSS
 
 
 def all_css(css):

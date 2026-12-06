@@ -12,12 +12,12 @@ HTML, CSS and a little JavaScript on GitHub Pages, with the pipeline of `../tero
 (terotalk.com) plus one build step: the pages are written from `data/games/` at deploy time and
 are not in the repository (MADR `0010`).
 
-## Status on 2026-12-01
+## Status on 2026-12-05
 
 | Part | State |
 |---|---|
 | Design | Settled on the canvas (4 parts: Landing, Página de juego, Privacidad, Componentes). Mirrored in `design/` |
-| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`). The built pages are not committed. One game, `don-nestor`, with its real copy (2026-12-01, drawn from its live Play listing) and status "Próximamente": the game is on Play's internal track, not in production, so its Play link does not answer for the public yet. Its six captures (shot on a Pixel 10a, 1080 x 2340 WebP) and its 16:9 trailer (unlisted on YouTube) are in |
+| Site | **Built from the canvas generators and `data/games/`**: one JSON file per game gives its bottle, `/juegos/<slug>/`, its policy and its sitemap entries (MADR `0008`, `0010`), in Spanish and, since 2026-12-05, in English under `/en/` (MADR `0011`). The built pages are not committed. One game, `don-nestor`, with its real copy (2026-12-01, drawn from its live Play listing) and status "Próximamente": the game is on Play's internal track, not in production, so its Play link does not answer for the public yet. Its captures (1080 x 2340 WebP: four shot on a Pixel 10a, three from the ad on its own canvas) and its 16:9 trailer (unlisted on YouTube) are in. On 2026-12-05 its page was redone to sell the game: the hero shows sopa, decorated kiosk and Colección, and the scenes became five steps named by a verb, one of them a before and after |
 | Decisions | Recorded in MADR format under [`docs/decisions/`](docs/decisions/README.md) |
 | Pipeline | Passing locally (`sitegen.py`, the tests, `check.py`). The deploy workflow now builds the site first; it has not run yet |
 | Repository | `Barralex/terogames` on GitHub, private, `main` pushed on 2026-12-01. Pages is on (source "GitHub Actions", custom domain `terogames.dev`) and the first deploy passed that day |
@@ -34,8 +34,14 @@ are not in the repository (MADR `0010`).
 
 Settled. Do not reopen them unless he does.
 
-- **The site is the studio's**, not one game's. It presents Tero Games as an indie studio of cozy,
-  relaxing mobile games that keep the mind awake, with room to add games.
+- **The site is the studio's**, not one game's. It presents Tero Games as an independent studio
+  from Uruguay that makes handcrafted puzzle games with stories, with quality and care: word
+  searches, mysteries to solve and whatever comes next. Not "cozy" only (2026-12-05). A
+  murder-mystery logic puzzle game is in the works: it is not named on the site until the owner
+  says so.
+- **Two languages** (2026-12-05): neutral Spanish with tú, the default, and English. Every page
+  has its English counterpart (`/en/`, `/en/games/<slug>/`, `/en/games/<slug>/privacy/`) and a
+  small "ES · EN" switch in the header pill (MADR `0011`).
 - **Quality bar:** the sites of professional studios such as Ironhide (Uruguay). He rejected
   proposals that looked AI-made, childish or built out of boxes. No visible cuts between sections:
   depth, shadows, one continuous sea.
@@ -47,8 +53,8 @@ Settled. Do not reopen them unless he does.
   still honoured).
 - **Logo:** the Tero Games splash of El Kiosco de Don Néstor, the chick in its nest, redrawn 1:1
   in `design/gen/logo.py`. The TeroTalk tero stays with TeroTalk and is not used here.
-- **Menu:** Juegos, Contacto and one button. No "Estudio", no "Prensa", and no
-  "Estudio indie · Uruguay" label over the headline.
+- **Menu:** Juegos, Contacto, one button and the "ES · EN" switch. No "Estudio", no "Prensa",
+  and no "Estudio indie · Uruguay" label over the headline.
 - **Stores:** Google Play only. The App Store is out for the medium term.
 - **Games on the landing:** each game is a bottle with a capture of the game inside, behind the
   glass. They rise, grow and tilt a little on hover. The bottles come from `data/games/` only, one
@@ -56,16 +62,18 @@ Settled. Do not reopen them unless he does.
   label, name, line) is the link to the game page, with no "Ver juego" link under it (2026-12-01);
   a `"page": false` game is a teaser with no link and no pointer.
 - **Values:** a carousel with depth, like a console menu (the side items smaller), with arrows,
-  dots and swipe. Six glossy badges; "Hecho en Uruguay" is the flag in a round frame.
-- **Closing block:** contact, not a newsletter: "¿Nos mandás un mensaje en una botella?".
+  dots and swipe. Six glossy badges: Hecho a mano (a sketch and a pencil), Historias (an open
+  book), Atención, Agilidad mental, Memoria, Hecho en Uruguay (the flag in a round frame). Cozy
+  and Relax were replaced on 2026-12-05.
+- **Closing block:** contact, not a newsletter: "¿Nos envías un mensaje en una botella?".
 - **No press kit, no button in `#estudio`** (2026-12-01): the section has only the title, the
   paragraph and the carousel. The contact block right below (`#contacto`) carries the call to
   write; a second one here was redundant.
-- **Footer:** the email and "Quién está al timón", which opens `https://barral.dev/` and ends in a
+- **Footer:** the email and "Quién está al timón", which opens `https://barral.dev/` in a new tab and ends in a
   small brown ship's wheel (`pg.HELM`) that rocks and gives a quarter turn on hover. No TikTok,
   YouTube or Instagram, and no "Privacidad" (2026-11-30): a policy belongs to a game, so it is
   reached from that game's ficha.
-- **Footer line** (2026-12-01): "© <year> Tero Games · Hecho en Uruguay" and a small Uruguay flag
+- **Footer line** (2026-12-01): "© <year> Tero Games · Hecho en Uruguay" ("Made in Uruguay") and a small Uruguay flag
   (`pg.FLAG_UY`, 2:3, nine stripes, the Sol de Mayo in the canton, the colors of the "Hecho en
   Uruguay" badge), static and decorative, on all three pages and on the boards. The year is the
   build's (see "Quality gate and deploy"), never the visitor's clock and never a script.
@@ -76,8 +84,9 @@ Settled. Do not reopen them unless he does.
 - **Privacy: "Carta náutica"** (2026-11-30), a page of its own reached from the ficha of the game
   page ("Privacidad: Ver política"), on light chart paper: it contrasts with so much sea and is
   easy to read.
-- **Download button:** the official "Disponible en Google Play" badge, as Google ships it. Never
-  redraw it, trace it or use a screenshot. See "Google Play badge".
+- **Download button:** Google's official badge in the page's language ("Descargar en Google
+  Play", "Get it on Google Play"), as Google ships it. Never redraw it, trace it or use a
+  screenshot. See "Google Play badge".
 - **Hosting:** GitHub Pages, and trailers on YouTube (2026-11-30). "Ya tenemos el know how":
   no new platform.
 - **When a version wins**, it stays as it is and the others go. No archive of rejected versions.
@@ -113,19 +122,21 @@ appears on the component sheets only, never on the site.
 
 ### The landing, `W3-Mar`
 
-1. **Hero.** The header is a floating pill: logo, Juegos, Contacto, "Ver juegos". Headline
-   "Sumergite un rato.", one line under it, one button. Sky, sun and moon, clouds, gulls, the
+1. **Hero.** The header is a floating pill: logo, Juegos, Contacto, "Ver juegos", "ES · EN".
+   Headline "Sumérgete un rato." ("Dive in for a while."), one line under it ("Juegos de ingenio
+   con historias, hechos a mano para mantener la mente despierta."), one button. Sky, sun and moon, clouds, gulls, the
    headland with the lighthouse and the cottage, a sailboat, bottles riding the swell. The day
    lasts 60 s.
 2. **`#juegos`, "Nuestros juegos".** "Historias grandes que entran en la palma de la mano."
    One bottle per game in `data/games/`, centred; the whole card links to its game page. The
    board draws three sample bottles (day, dusk, night), the site only the games there are.
-3. **`#estudio`.** "Un estudio chico, de aguas tranquilas.", one paragraph ("Somos Tero Games,
-   de Uruguay. Hacemos pocos juegos y sin apuro: ..."), no button and no email, the whales in
-   the deep, and the carousel "Lo que vas a encontrar en cada juego": Cozy, Relax, Atención,
-   Agilidad mental, Memoria, Hecho en Uruguay.
-4. **`#contacto`**, on the seabed. "¿Nos mandás un mensaje en una botella?", the button
-   "Escribinos" (a `mailto:`), the footer line.
+3. **`#estudio`.** The title on two lines, "Juegos hechos a mano," in white and "con cariño." in
+   amber, one paragraph ("Somos Tero Games, un estudio independiente de Uruguay. Hacemos juegos de
+   ingenio con historias: ..."), no button and no email, the whales in the deep, and the carousel
+   "Lo que vas a encontrar en cada juego": Hecho a mano, Historias, Atención, Agilidad mental,
+   Memoria, Hecho en Uruguay.
+4. **`#contacto`**, on the seabed. "¿Nos envías un mensaje en una botella?", the button
+   "Escríbenos" (a `mailto:`), the footer line.
 
 ### The game page, `G3-Vitrina`
 
@@ -136,7 +147,7 @@ What a game brings, in order (board `G0-Campos`):
 | Hero | Name, one line, genre, state, three captures (the main one and two more), Google Play button | name 24, line 80, captures 1080 x 2340 |
 | Descripción | Two paragraphs: what you do in the game, and who it is for | 300 characters each |
 | Ficha | Genre, platform, language, price, age, and the link to the game's privacy page ("Ver política") | one line each |
-| Escena 1, 2, 3 | A portrait capture, a title and a short text each, in a carousel | title 32, text 140 |
+| Pasos ("Así se juega") | Up to six steps in a carousel, each named by what you do: a number, the verb big ("Juega", "Gana tickets"), one short line and a portrait capture. A step may instead carry a before and after of two captures | verb 32, line 140 |
 | Tráiler | Optional. A YouTube link, 16:9. No video, no section | |
 | Final | A closing line and the Google Play button again | 48 |
 | Más juegos | Optional, from the second game on (board `C4`) | |
@@ -144,18 +155,33 @@ What a game brings, in order (board `G0-Campos`):
 Its footer links to "Todos los juegos" and "Quién está al timón" (`https://barral.dev/`). The
 privacy page is reached from the ficha.
 
+**Before and after** (2026-12-05, approved by the owner for Don Néstor's "Arregla y decora"). The
+"after" capture fills the phone; the "before" sits over it, cut at `--x` by a 4 px mustard curtain
+(`#E9B949`, the curtain of the chosen ad) with a round knob. `assets/js/carousel.js` moves `--x`:
+a mouse drags or clicks, a finger drags sideways (`touch-action: pan-y` keeps the vertical
+scroll) and its touches never reach the carousel swipe; a visually hidden `<input type="range">`
+with a Spanish label does it from the keyboard. Dragging pauses the carousel like an arrow does
+(event `carhold`). A side slide only comes to the centre on a click; it is not dragged. With no
+script, or before it runs, the split stays at 50% and the range is hidden. The board opens on
+that step (`g3.BOARD_START`) so the canvas shows it first; the site starts on step 1.
+
 ### The privacy page, `P1-Carta`
 
-A header with "Juegos" and "Volver al juego", the title and date, "En pocas palabras" (four
+A header with "Juegos", "Volver al juego" and "ES · EN", the title, the date and the link to the
+other language, "En pocas palabras" (four
 points with icons), a sticky index and the fifteen sections. The board carries the real policy of
 El Kiosco de Don Néstor, dated 2026-11-27, taken from https://donnestor.barral.dev/privacidad/
 (`design/gen/priv_text.html`).
 
 ### Copy
 
-Spanish from the Río de la Plata, with voseo ("Sumergite", "Escribinos", "mandás"). Calm and
-warm, no hype, no countdowns. **Never an em dash**, anywhere: commas, colons, parentheses or
-hyphens. Text in square brackets on a board is a placeholder.
+Neutral Spanish with tú (2026-12-05): "Sumérgete", "Escríbenos", "¿Nos envías...?", "haces". No
+voseo and no Rioplatense words ("acá", "lindo", "de a poco"); names and culture of the games stay
+(mate, murga, Montevideo). A quoted in-game label stays as the game shows it ("Avisame" in Don
+Néstor's policy). English: natural and warm, about quality and handwork, no hype. Both calm, no
+countdowns. **Never an em dash**, anywhere: commas, colons, parentheses or hyphens. Text in square
+brackets on a board is a placeholder. The boards are in Spanish only; the English copy lives in the
+generators (`COPY`, `VALUES`, `TXT` dicts) and in the `en` block of each game.
 
 ## From boards to pages
 
@@ -183,9 +209,11 @@ What is true of every board:
   arrow, a dot or a swipe, and starts paused under reduced motion.
 - **Events** are written `onClick="{{ next }}"`, `onMouseEnter`, `onTouchStart` on the boards and
   mapped to listeners in `assets/js/carousel.js` on the site.
-- **Links.** `W3-Mar.dc.html` becomes `/` (`site_page.HOME`). The links to a game and to its
-  policy are not mapped: the generators receive the real address (`games.route()`,
-  `games.privacy_route()`; MADR `0003`, `proposed`). "Quién está al timón" points to
+- **Links.** `W3-Mar.dc.html` becomes the home of the page's language, `/` or `/en/`
+  (`site_page.HOME`). The links to a game and to its policy are not mapped: the generators receive
+  the real address (`games.route()`, `games.privacy_route()`; MADR `0003`, `proposed`, and `0011`).
+  The switch gets the same page in every language from `sitegen.py`; on the boards both its links
+  are `#`. "Quién está al timón" points to
   `https://barral.dev/` across all three footers (MADR `0007`).
 - **Images** are `/_blob/<id>` on the canvas and copied without provenance chunks into `assets/img/`
   by `site_page.assets()`, alongside `favicon.svg` and `og.png` (1200 x 630) generated from
@@ -201,7 +229,9 @@ What is true of every board:
   edge is the sea wrapper (`.sea`, `.night`, `overflow: clip`). A new layer like them does the same.
 - **Sections fade in on scroll** with `animation-timeline: view()` behind `@supports`; a browser
   without it shows them at once.
-- **Weight.** Landing 537 KB, game page 295 KB with "Más juegos", privacy 209 KB. It is
+- **Weight.** Landing 447 KB, Don Néstor's page 76 KB (real captures replace the drawn
+  stand-ins; a page of stand-ins with "Más juegos" is about 300 KB), privacy 210 KB; the English
+  pages within 1 KB of those. It is
   inline SVG, and Pages serves it compressed. `check.py` allows 600 KB a page for now.
 - **Privacy page and fonts.** Section 14 of the policy says the page uses no cookies and no scripts.
   `design/gen/fonts.py` vendors Caveat, Fredoka and Outfit into `assets/fonts/`, so every page loads
@@ -222,7 +252,17 @@ What is true of every board:
   720; game page 720, 520; privacy 980, 900, 720).
 
 Addresses, implemented as `proposed` in MADR `0003`: `/` for the landing, `/juegos/<game>/`
-(`/juegos/don-nestor/` today) for a game and `/juegos/<game>/privacidad/` for its policy.
+(`/juegos/don-nestor/` today) for a game and `/juegos/<game>/privacidad/` for its policy. In
+English (MADR `0011`): `/en/`, `/en/games/<game>/` and `/en/games/<game>/privacy/`. All the
+addresses live in `design/gen/lang.py`.
+
+**Languages** (MADR `0011`). Every generator takes `lang` (`es` or `en`) and `alt` (this page in
+every language). `html lang` is `es` or `en`, each page lists both `hreflang` plus `x-default`
+(the Spanish), and `check.py` compares the two element for element, so a translation never adds
+or drops markup. The switch (`lang.switch()`) is two plain links with `hreflang`, `lang` and
+`aria-current="page"` on the current one: no script, no cookie, no redirect by browser language.
+The English policy page says, under its date, that it is a translation and the Spanish version
+prevails, and links to it; the Spanish one links "Read in English".
 
 ## Adding a game
 
@@ -232,7 +272,8 @@ repository is named after a game except its captures. No Python, `check.py`, `st
 [`data/README.md`](data/README.md) has every field.
 
 1. `data/games/<slug>.json`: the copy, the Play link, the names of its captures. The file name is
-   the address. Every field is optional and what is missing is left out of the page.
+   the address. Every field is optional and what is missing is left out of the page. Its `en`
+   block holds the English copy; what it lacks shows the Spanish, with a warning.
 2. `assets/games/<slug>/`: its captures (1080 x 2340). Until they are there, the stand-in drawings
    of the canvas show.
 3. `privacy.sections` in that same file: its policy, if it has one. Without a section there is no
@@ -242,8 +283,8 @@ repository is named after a game except its captures. No Python, `check.py`, `st
 
 What follows by itself: the bottle on the landing (in `order`, one per game, nothing else;
 `bottle.scene` picks `dia`, `tarde` or `noche` while it has no capture),
-`/juegos/<slug>/`, `/juegos/<slug>/privacidad/`, "Más juegos" on the other game pages, the sitemap
-entries. Deleting the JSON and building again removes all of it. `"page": false` keeps only the
+`/juegos/<slug>/`, `/juegos/<slug>/privacidad/`, their English pages under `/en/games/<slug>/`,
+"Más juegos" on the other game pages, the sitemap entries. Deleting the JSON and building again removes all of it. `"page": false` keeps only the
 bottle, as a teaser.
 
 `design/gen/games.py` reads the files and is defensive by rule: an unknown field is ignored, a
@@ -254,13 +295,13 @@ text is escaped. A new field or a new case gets its test in `design/gen/test_gam
 
 ```
 data/games/<slug>.json             One game: copy, links, capture names, policy text. data/README.md has the fields
-index.html, juegos/, sitemap.xml   NOT in the repo (.gitignore): built by design/gen/sitegen.py, here and at deploy
+index.html, juegos/, en/, sitemap.xml  NOT in the repo (.gitignore): built by design/gen/sitegen.py, here and at deploy
 README.md, docs/readme/            The repository's front page and its four screenshots (shot from the boards)
 assets/games/<slug>/               The captures of a game and its trailer cover
 assets/fonts/                      Self-hosted Caveat, Fredoka and Outfit WOFF2 + OFL licenses
-assets/img/                        grain.png, favicon.svg and og.png (1200 x 630), from design/
-assets/js/carousel.js              Vanilla progressive carousel runtime (landing + game page) and the trailer click
-docs/decisions/                    Architecture Decision Records in MADR format (0001 to 0010)
+assets/img/                        grain.png, favicon.svg and og.png (1200 x 630), from design/; Google's Play badges, es and en
+assets/js/carousel.js              Vanilla progressive carousel runtime (landing + game page), the before and after, the trailer click
+docs/decisions/                    Architecture Decision Records in MADR format (0001 to 0011)
 robots.txt                         For terogames.dev
 CNAME                              terogames.dev. Pages ignores it on a workflow deploy; check.py reads it
 LICENSE                            All rights reserved; notes SIL OFL 1.1 for assets/fonts/
@@ -272,7 +313,8 @@ design/canvas/project/             Mirror of the canvas: canvas.json and one .dc
 design/canvas/_blob/               The uploaded images the boards use
 design/canvas/shot.py              Shoots a board to PNG
 design/gen/                        The Python that writes every board and page; build.py runs them all
-design/gen/games.py                Reads and checks data/games/
+design/gen/lang.py                 The languages: addresses and the ES · EN switch
+design/gen/games.py                Reads and checks data/games/, in each language
 design/gen/sitegen.py              Writes the site from it: pages, sitemap, pruning
 design/gen/test_games.py           The tests of both
 design/gen/requirements.txt        numpy, pinned: what the build needs, here and at deploy
@@ -289,7 +331,7 @@ board `C3`).
 
 Every push to `main` builds the site (`design/gen/sitegen.py`), runs the tests and
 `.github/scripts/check.py`; only if all pass does the site ship. Only the site is published
-(`index.html`, `juegos/`, `assets/`, `robots.txt`, `sitemap.xml`, `CNAME`), never the generators,
+(`index.html`, `juegos/`, `en/`, `assets/`, `robots.txt`, `sitemap.xml`, `CNAME`), never the generators,
 the data or this guide. The workflow also runs every January 1 at 03:15 UTC (`schedule`) and on
 demand (`workflow_dispatch`), on the last commit of `main`.
 
@@ -309,9 +351,9 @@ python .github/scripts/check.py
 It fails on malformed HTML, a page over the budget, a local `src` or `href` that is not in the
 repo, an inline base64 image, a missing, relative or wrong-domain `og:`/`twitter:` tag, and a
 page whose `lang`, canonical, `og:url`, `hreflang` or sitemap entry is not what it should be.
-It also fails when `data/games/` and `juegos/` disagree (a game with no built page, a page with
-no JSON): that is a `build.py` that was not run. With more than one language it also compares
-them element for element.
+It also fails when `data/games/` and `juegos/` or `en/games/` disagree (a game with no built
+page, a page with no JSON): that is a `build.py` that was not run. It compares the Spanish and
+English pages element for element (tag, class, id).
 
 The data has its own tests, run them after touching `design/gen/`:
 
@@ -319,16 +361,17 @@ The data has its own tests, run them after touching `design/gen/`:
 python -m unittest discover design/gen
 ```
 
-- Pages are not listed anywhere: `check.py` (`discover_pages()`) and `stamp.sh` take `index.html`
-  and every `index.html` under `juegos/`. A page that should stay out of search (a 404) goes in
+- Pages are not listed anywhere: `check.py` (`discover_pages()`) and `stamp.sh` take `index.html`,
+  `en/index.html` and every `index.html` under `juegos/` and `en/games/`. `LANGS` in `check.py`
+  holds each language's prefix and folder words. A page that should stay out of search (a 404) goes in
   `UTILITY_PAGES`.
 - `stamp.sh` appends `?v=<commit>` to every local `assets/` URL in the published copy, because
   Pages caches for ten minutes and the file names never change. Link assets with a plain path
   under `assets/`. It also stamps the `@import url("x.css")` lines of `assets/css/site.css` when
   that file exists.
 - The differences from terotalk's scripts: the constants at the top (`LANGS`, `UTILITY_PAGES`, the
-  budget, `SITE_BASE`), the pages found in the tree instead of listed, `check_games()`, and a guard
-  for the stylesheet.
+  budget, `SITE_BASE`), the pages found in the tree instead of listed, translated folder names
+  (`counterpart()`), `check_games()`, and a guard for the stylesheet.
 
 ## Publishing
 
@@ -391,14 +434,30 @@ https://support.google.com/googleplay/android-developer/answer/10144311, read 20
 
 ## Google Play badge
 
-The download button of the game page is to be the official badge. Access to the files was
-requested on 2026-11-30 at Google's Partner Marketing Hub, from the terogamesuy@gmail.com
-account; approval takes about a working day, and the owner then downloads the Spanish badge
-himself. Until it is in `assets/`, the amber button stays. From Google's badge guidelines, as
-read that day (read them again before shipping): use the file unchanged, at least 28 px tall,
-with clear space of a quarter of its height on every side, linked to the game's listing, and
-with Google's trademark line in the footer. It is black: place it over the light glow of the
-hero, not over the darkest water.
+The download button of the game page is the official badge, in since 2026-12-05:
+`assets/img/google-play-badge-es.png`, Google's `es-419_badge_web_generic.png`
+(https://play.google.com/intl/en_us/badges/static/images/badges/es-419_badge_web_generic.png),
+646 x 250, copied byte for byte. It reads "Descargar en Google Play", which is its alt text. The
+English pages use `assets/img/google-play-badge-en.png`, Google's `en_badge_web_generic.png`
+(https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png), also
+646 x 250 and unchanged, alt "Get it on Google Play".
+`gsite.stores()` draws it in the hero and the closing block, linked to the game's `play_url`;
+a game without a valid Play address gets no badge at all and no trademark line. The board
+`G3-Vitrina` keeps its amber stand-in button (template `play_url` `"#"`): the canvas has no
+blob for the badge yet, so it would need an upload first.
+
+Google's rules (Partner Marketing Hub, read 2026-12-05): the file unchanged, at least 28 px
+tall, clear space of a quarter of its height on every side, linked to the listing. The file has
+29 transparent rows above and below the black badge, so it is drawn 78 px tall for a visible
+badge of 60 px, inside `.gp` with 6 px and 15 px of padding for the clear space, over a soft
+light halo (it is black: never over the darkest water). The English file has 41 transparent
+pixels on every side, so it is drawn 89 px tall with no padding: the same visible 60 px badge, its
+own margin about the clear space (`gsite.BADGE_SIZE`). The footer line of the game page carries
+the trademark line, `gsite.TRADEMARK`: "Google Play y el logotipo de Google Play son marcas
+comerciales de Google LLC." Google's pages did not show the Spanish wording on 2026-12-05; it
+is the usual translation of "Google Play and the Google Play logo are trademarks of Google
+LLC.", which is the English page's line (`gsite.TRADEMARKS`). Check it again if Google publishes
+one.
 
 ## Open items
 
@@ -407,12 +466,13 @@ hero, not over the darkest water.
 | Addresses of the pages | MADR `0003` (`proposed`) | The owner's yes to `/juegos/don-nestor/` and `/juegos/don-nestor/privacidad/` |
 | Don Néstor's content | `data/games/don-nestor.json` and `assets/games/don-nestor/` | Copy and captures in on 2026-12-01: the owner's read |
 | Don Néstor's release | `status` and `play_url` in its JSON | "Próximamente" while the game is on Play's internal or closed track; "Publicado" once it is in production, when the Play link answers for everyone |
-| Built without a board | MADR `0008` | The owner's look at: where "Más juegos" sits, the trailer with a real video, a carousel with other than three scenes, a ficha with fewer than six cells |
-| Google Play badge | game page, hero and closing | The file, once Google approves |
+| Built without a board | MADR `0008` | The owner's look at: where "Más juegos" sits, the trailer with a real video, the before and after working on the site (the board draws it still at 50%), a ficha with fewer than six cells |
+| Google Play badge on the board | `G3-Vitrina` | The badge uploaded to the canvas, then its blob id in place of the stand-in button |
 | Don Néstor's policy URL | "Privacy policies" | Whether it moves here from donnestor.barral.dev |
 | Nana's Workshop | `../nanas-workshop` | Whether it gets a page and a policy here |
 | 404 page | none designed | A design on the canvas first, then `UTILITY_PAGES` |
-| English | none designed | The design is in Spanish only (`Read in English` on `P1-Carta` is `#` for now) |
+| English | Done 2026-12-05 (MADR `0011`) | The owner's read of the English copy and of Don Néstor's English policy |
+| Language switch on the canvas | the three boards | Drawn in the header with both links `#`; the English pages have no board of their own |
 
 ## Working with the owner
 

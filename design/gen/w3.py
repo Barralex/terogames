@@ -10,11 +10,28 @@ import hero2 as H2
 import logo as L
 import whale2 as WH
 import icons as IC
+import lang as LG
 
 W.reset()
 GRAINL = '/_blob/9d471dd2493bf8aef5cc5e16e3563016'
 EMAIL = 'hello@terogames.dev'
-LEAD = 'Hacemos juegos mobile cozy para relajarte y mantener la cabeza despierta.'
+COPY = {
+    'es': {'lead': 'Juegos de ingenio con historias, hechos a mano para mantener la mente despierta.',
+           'home': 'Tero Games, inicio', 'main': 'Principal', 'games': 'Juegos', 'contact': 'Contacto', 'see': 'Ver juegos',
+           'h1': ('Sumérgete', 'un rato.'), 'ours': 'Nuestros juegos', 'ours_line': 'Historias grandes que entran en la palma de la mano.',
+           'studio': ('Juegos hechos a mano,', 'con cariño.'),
+           'studio_p': 'Somos Tero Games, un estudio independiente de Uruguay. Hacemos juegos de ingenio con historias: sopas de letras, misterios por resolver y lo que venga. Diseñamos, probamos y pulimos cada uno con calma, hasta que se siente bien en la mano. Pocos juegos, bien hechos.',
+           'values': 'Lo que vas a encontrar en cada juego', 'carousel': 'carrusel', 'prev': 'Anterior', 'next': 'Siguiente', 'show': 'Ver {t}', 'go': 'Ir a {t}',
+           'bottle': '¿Nos envías un mensaje en una botella?', 'bottle_line': 'Ideas, saludos o lo que quieras contarnos. Leemos todo.', 'write': 'Escríbenos'},
+    'en': {'lead': 'Handcrafted puzzle games with stories, made to keep your mind awake.',
+           'home': 'Tero Games, home', 'main': 'Main', 'games': 'Games', 'contact': 'Contact', 'see': 'See our games',
+           'h1': ('Dive in', 'for a while.'), 'ours': 'Our games', 'ours_line': 'Big stories that fit in the palm of your hand.',
+           'studio': ('Games made by hand,', 'with care.'),
+           'studio_p': 'We are Tero Games, an independent studio from Uruguay. We make puzzle games with stories: word searches, mysteries to solve and whatever comes next. We design, test and polish each one patiently, until it feels right in your hand. Few games, made well.',
+           'values': 'What you will find in every game', 'carousel': 'carousel', 'prev': 'Previous', 'next': 'Next', 'show': 'Show {t}', 'go': 'Go to {t}',
+           'bottle': 'Send us a message in a bottle?', 'bottle_line': 'Ideas, a hello or anything you want to tell us. We read it all.', 'write': 'Write to us'},
+}
+LEAD = COPY['es']['lead']
 CAR_MS = 3800
 INK = '#073B4C'; FOAM = '#F3FFFB'; CORAL = '#FF7E67'; SUNY = '#FFD66B'
 DEPTH = [(0, '#22A3B4'), (.07, '#1795AB'), (.28, '#0F6F96'), (.52, '#0A4874'), (.76, '#072B50'), (1, '#041A36')]
@@ -188,7 +205,6 @@ S3 = W.mini_scene('q3', [(0, '#0B1548'), (.6, '#274A9C'), (1, '#74AEE0')], '#F4F
 NAME0 = '[Nombre del juego]'
 LINE0 = '[Género] · [una línea que cuenta de qué va]'
 TAGS0 = ['Próximamente', 'En desarrollo', 'En el taller']   # the three placeholder bottles of the canvas
-BOARD = {}
 BOARD_LINKS = ('G3-Vitrina.dc.html',)   # the board's bottles point at the game board
 SITE_HREF = re.compile(r'^/(?:[a-z0-9-]+/)*$')   # a page of the site, as games.route() gives it
 
@@ -209,10 +225,9 @@ def game(svg, tag, cls, href, name=NAME0, line=LINE0):
 
 
 def board_cards():
-    """The board's placeholder bottles; landing() swaps this exact string for the real games."""
-    BOARD['cards'] = '\n'.join(game(B.bottle(f'bt{k + 1}', scene=s, shadow=False), TAGS0[k], f'g{k + 1}', 'G3-Vitrina.dc.html')
-                             for k, s in enumerate((S1, S2, S3)))
-    return BOARD['cards']
+    """The board's placeholder bottles; landing() puts the real games in their place."""
+    return '\n'.join(game(B.bottle(f'bt{k + 1}', scene=s, shadow=False), TAGS0[k], f'g{k + 1}', 'G3-Vitrina.dc.html')
+                     for k, s in enumerate((S1, S2, S3)))
 
 
 def deep():
@@ -299,22 +314,41 @@ def seabed():
     return f'<svg viewBox="0 0 {Wd} {Hd}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">{"".join(o)}</svg>'
 
 
-def citem(key, t, d, glow, k):
+def citem(key, t, d, glow, k, c=None):
+    c = c or COPY['es']
     return f'''<div class="psi q{k} {{{{ c{k} }}}}" role="listitem">
-<button class="cb" type="button" onClick="{{{{ go{k} }}}}" aria-label="Ver {t}" style="box-shadow: 0 0 56px {glow}, 0 22px 30px rgba(2, 16, 34, 0.5)">{IC.badge(key, "ic" + key)}</button>
+<button class="cb" type="button" onClick="{{{{ go{k} }}}}" aria-label="{c['show'].format(t=t)}" style="box-shadow: 0 0 56px {glow}, 0 22px 30px rgba(2, 16, 34, 0.5)">{BADGE_SVG[key]}</button>
 <h4 class="disp" style="margin: 0; font-size: 1.55rem; line-height: 1.1; color: {FOAM}">{t}</h4>
 <p class="psd" style="margin: 0; color: #DDF6F6">{d}</p>
 </div>'''
 
 
-ITEMS = [('cozy', 'Cozy', 'Mundos cálidos para quedarse un rato.', 'rgba(255, 126, 103, 0.6)'),
-         ('relax', 'Relax', 'Sin relojes ni apuro. Jugás a tu ritmo.', 'rgba(63, 211, 190, 0.6)'),
-         ('atencion', 'Atención', 'Mirar bien, buscar y encontrar.', 'rgba(255, 214, 107, 0.6)'),
-         ('agilidad', 'Agilidad mental', 'Puzzles que te mantienen la cabeza despierta.', 'rgba(169, 139, 255, 0.65)'),
-         ('memoria', 'Memoria', 'Un poco cada día, casi sin darte cuenta.', 'rgba(255, 143, 192, 0.6)'),
-         ('uruguay', 'Hecho en Uruguay', 'Con cariño, desde el sur.', 'rgba(92, 200, 255, 0.6)')]
-CAR = ''.join(citem(*it, k) for k, it in enumerate(ITEMS))
-DOTS = ''.join(f'<button class="cdot {{{{ d{k} }}}}" type="button" onClick="{{{{ go{k} }}}}" aria-label="Ir a {it[1]}"></button>' for k, it in enumerate(ITEMS))
+VALUES = {
+    'es': [('mano', 'Hecho a mano', 'Diseñado, dibujado y probado por nosotros.'),
+           ('historias', 'Historias', 'Personajes y lugares que dan ganas de conocer.'),
+           ('atencion', 'Atención', 'Mirar bien, buscar y encontrar.'),
+           ('agilidad', 'Agilidad mental', 'Desafíos que mantienen la mente despierta.'),
+           ('memoria', 'Memoria', 'Un poco cada día, casi sin darte cuenta.'),
+           ('uruguay', 'Hecho en Uruguay', 'Con cariño, desde el sur.')],
+    'en': [('mano', 'Handmade', 'Designed, drawn and tested by us.'),
+           ('historias', 'Stories', 'Characters and places worth getting to know.'),
+           ('atencion', 'Attention', 'Look closely, search and find.'),
+           ('agilidad', 'Mental agility', 'Challenges that keep your mind awake.'),
+           ('memoria', 'Memory', 'A little every day, almost without noticing.'),
+           ('uruguay', 'Made in Uruguay', 'With care, from the south.')],
+}
+GLOW = {'mano': 'rgba(255, 126, 103, 0.6)', 'historias': 'rgba(63, 211, 190, 0.6)', 'atencion': 'rgba(255, 214, 107, 0.6)',
+        'agilidad': 'rgba(169, 139, 255, 0.65)', 'memoria': 'rgba(255, 143, 192, 0.6)', 'uruguay': 'rgba(92, 200, 255, 0.6)'}
+BADGE_SVG = {key: IC.badge(key, "ic" + key) for key, _, _ in VALUES['es']}   # drawn once, shared by both languages
+ITEMS = [(key, t, d, GLOW[key]) for key, t, d in VALUES['es']]
+
+
+def car(lang='es'):
+    c = COPY[lang]
+    items = [(key, t, d, GLOW[key]) for key, t, d in VALUES[lang]]
+    return (''.join(citem(*it, k, c) for k, it in enumerate(items)),
+            ''.join(f'<button class="cdot {{{{ d{k} }}}}" type="button" onClick="{{{{ go{k} }}}}" aria-label="{c['go'].format(t=it[1])}"></button>' for k, it in enumerate(items)))
+
 
 MOTION = pg.MOTION_BTN; SCENE = H2.scene(); LIGHT = sea_light(); WL_ = wall('wl', 301); WR_ = wall('wr', 407); SHAL = shallows(); DEEP = deep(); BED = seabed()
 LOGO = f'''<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><circle cx="24" cy="24" r="23" style="fill: {FOAM}"></circle><path d="M1.500 28q7.500 -7 15 0t15 0t15 0a23 23 0 0 1 -45 0Z" style="fill: #1795AB"></path><path d="M10 17q7 -9 14 -1q7 -8 14 1q-7 -3 -14 4q-7 -7 -14 -4Z" style="fill: {INK}"></path></svg>'''
@@ -382,20 +416,25 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 .foot a{{color:{FOAM};text-decoration:none;font-weight:600}}.foot a:hover{{color:{SUNY}}}
 '''
 
-BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background: {DEPTH[-1][1]}; color: {FOAM}; font-family: 'Outfit', 'Trebuchet MS', sans-serif; font-size: 18px; line-height: 1.5; overflow: clip; display: flow-root">
+def body(lang='es', cards=None, alt=None):
+    """The landing in one language; the board is body() with its placeholder bottles."""
+    lang = LG.pick(lang)
+    c = COPY[lang]
+    items, dots = car(lang)
+    return f'''<div class="{{{{ rootCls }}}}" style="position: relative; background: {DEPTH[-1][1]}; color: {FOAM}; font-family: 'Outfit', 'Trebuchet MS', sans-serif; font-size: 18px; line-height: 1.5; overflow: clip; display: flow-root">
 
 <section class="hero">
-{H2.sky()}
+{SKY}
 {SCENE}
 <header class="hd">
-<a class="hlogo" href="#" aria-label="Tero Games, inicio">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
-<nav class="nav" aria-label="Principal"><a href="#juegos">Juegos</a><a href="#contacto">Contacto</a><a class="hcta" href="#juegos">Ver juegos</a></nav>
+<a class="hlogo" href="#" aria-label="{c['home']}">{MARK}{WORD}</a>
+<nav class="nav" aria-label="{c['main']}"><a href="#juegos">{c['games']}</a><a href="#contacto">{c['contact']}</a><a class="hcta" href="#juegos">{c['see']}</a>{LG.switch(lang, alt)}</nav>
 </header>
 <div class="htext">
 <div style="max-width: 720px">
-<h1 class="disp" style="margin: 0; font-size: clamp(3.4rem, 7.4vw, 7rem); line-height: 0.92; color: #FFFFFF; text-shadow: 0 8px 30px rgba(4, 30, 70, 0.3)">Sumergite <span style="display: block; color: {SUNY}">un rato.</span></h1>
-<p style="margin: 24px 0 0; font-size: 1.32rem; font-weight: 500; max-width: 33ch; color: #F1FBFB; text-shadow: 0 2px 14px rgba(4, 30, 70, 0.35)">{LEAD}</p>
-<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 30px"><a class="btn" href="#juegos">Ver juegos</a></div>
+<h1 class="disp" style="margin: 0; font-size: clamp(3.4rem, 7.4vw, 7rem); line-height: 0.92; color: #FFFFFF; text-shadow: 0 8px 30px rgba(4, 30, 70, 0.3)">{c['h1'][0]} <span style="display: block; color: {SUNY}">{c['h1'][1]}</span></h1>
+<p style="margin: 24px 0 0; font-size: 1.32rem; font-weight: 500; max-width: 33ch; color: #F1FBFB; text-shadow: 0 2px 14px rgba(4, 30, 70, 0.35)">{c['lead']}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 30px"><a class="btn" href="#juegos">{c['see']}</a></div>
 </div>
 </div>
 </section>
@@ -411,11 +450,11 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <section id="juegos" style="position: relative; z-index: 3; padding: 330px clamp(20px, 4vw, 40px) 150px">
 <div style="position: relative; max-width: 1180px; margin: 0 auto">
 <div class="rv" style="text-align: center; margin-bottom: 72px">
-<h2 class="disp" style="margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; text-shadow: 0 6px 24px rgba(4, 40, 70, 0.45)">Nuestros juegos</h2>
-<p style="margin: 12px 0 0; font-size: 1.22rem; color: #DDF6F6">Historias grandes que entran en la palma de la mano.</p>
+<h2 class="disp" style="margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1; text-shadow: 0 6px 24px rgba(4, 40, 70, 0.45)">{c['ours']}</h2>
+<p style="margin: 12px 0 0; font-size: 1.22rem; color: #DDF6F6">{c['ours_line']}</p>
 </div>
 <div class="gms">
-{board_cards()}
+{CARDS0 if cards is None else cards}
 </div>
 </div>
 </section>
@@ -423,20 +462,20 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <section id="estudio" style="position: relative; padding: 60px 0 150px">
 {DEEP}
 <div style="position: relative; z-index: 3; max-width: 1180px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px); min-height: 720px">
-<div class="rv" style="max-width: 560px">
-<h2 class="disp" style="margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 0.98; text-shadow: 0 6px 24px rgba(3, 26, 52, 0.5)">Un estudio chico, <span style="color: {SUNY}">de aguas tranquilas.</span></h2>
-<p style="margin: 22px 0 0; font-size: 1.22rem; color: #DDF6F6">Somos Tero Games, de Uruguay. Hacemos pocos juegos y sin apuro: los probamos, los pulimos y los seguimos cuidando después de que salen. Queremos que cada uno sea un lugar al que siempre puedas volver, cinco minutos o una tarde entera.</p>
+<div class="rv" style="max-width: 860px">
+<h2 class="disp" style="margin: 0; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 0.98; text-shadow: 0 6px 24px rgba(3, 26, 52, 0.5)">{c['studio'][0]} <span style="display: block; color: {SUNY}">{c['studio'][1]}</span></h2>
+<p style="margin: 22px 0 0; max-width: 560px; font-size: 1.22rem; color: #DDF6F6">{c['studio_p']}</p>
 </div>
 </div>
 <div style="position: relative; z-index: 3">
-<h3 class="disp rv" style="margin: 0; padding: 0 20px; text-align: center; font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1.05; text-shadow: 0 6px 24px rgba(3, 26, 52, 0.5)">Lo que vas a encontrar en cada juego</h3>
-<div class="ps {{{{ live }}}}" role="group" aria-roledescription="carrusel" aria-label="Lo que vas a encontrar en cada juego" onMouseEnter="{{{{ hold }}}}" onMouseLeave="{{{{ release }}}}" onTouchStart="{{{{ ts }}}}" onTouchEnd="{{{{ te }}}}">
-<button class="carb carb-l" type="button" onClick="{{{{ prev }}}}" aria-label="Anterior">{pg.ARROW_L}</button>
+<h3 class="disp rv" style="margin: 0; padding: 0 20px; text-align: center; font-size: clamp(1.9rem, 3.4vw, 2.8rem); line-height: 1.05; text-shadow: 0 6px 24px rgba(3, 26, 52, 0.5)">{c['values']}</h3>
+<div class="ps {{{{ live }}}}" role="group" aria-roledescription="{c['carousel']}" aria-label="{c['values']}" onMouseEnter="{{{{ hold }}}}" onMouseLeave="{{{{ release }}}}" onTouchStart="{{{{ ts }}}}" onTouchEnd="{{{{ te }}}}">
+<button class="carb carb-l" type="button" onClick="{{{{ prev }}}}" aria-label="{c['prev']}">{pg.ARROW_L}</button>
 <div role="list">
-{CAR}
+{items}
 </div>
-<button class="carb carb-r" type="button" onClick="{{{{ next }}}}" aria-label="Siguiente">{pg.ARROW_R}</button>
-<div class="cdots">{DOTS}</div>
+<button class="carb carb-r" type="button" onClick="{{{{ next }}}}" aria-label="{c['next']}">{pg.ARROW_R}</button>
+<div class="cdots">{dots}</div>
 </div>
 </div>
 </section>
@@ -444,26 +483,30 @@ BODY = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background:
 <footer id="contacto" class="foot" style="position: relative; min-height: 860px; display: flex; flex-direction: column; justify-content: space-between">
 {BED}
 <div style="position: relative; z-index: 3; max-width: 760px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 40px) 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px">
-<h2 class="disp" style="margin: 0; font-size: clamp(2.4rem, 4.6vw, 4rem); line-height: 1; text-shadow: 0 6px 24px rgba(2, 16, 34, 0.6)">¿Nos mandás un mensaje en una botella?</h2>
-<p style="margin: 0; font-size: 1.18rem; color: #CFF1F2">Ideas, saludos o lo que quieras contarnos. Leemos todo.</p>
-<a class="btn" href="mailto:{EMAIL}" style="margin-top: 14px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.500 6.500H20.500V17.500H3.500ZM3.500 7L12 13L20.500 7" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg><span>Escribinos</span></a>
+<h2 class="disp" style="margin: 0; font-size: clamp(2.4rem, 4.6vw, 4rem); line-height: 1; text-shadow: 0 6px 24px rgba(2, 16, 34, 0.6)">{c['bottle']}</h2>
+<p style="margin: 0; font-size: 1.18rem; color: #CFF1F2">{c['bottle_line']}</p>
+<a class="btn" href="mailto:{EMAIL}" style="margin-top: 14px"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.500 6.500H20.500V17.500H3.500ZM3.500 7L12 13L20.500 7" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round"></path></svg><span>{c['write']}</span></a>
 <a href="mailto:{EMAIL}" style="font-weight: 600; font-size: 1.05rem; color: #CFF1F2">{EMAIL}</a>
 </div>
 <div style="position: relative; z-index: 3; width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 0 clamp(20px, 4vw, 40px) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; font-size: 0.98rem">
-<span style="color: #BFE6EA">{pg.COPYRIGHT}</span>
-<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:{EMAIL}">{EMAIL}</a><a class="tim" href="https://barral.dev/" aria-label="Quién está al timón de Tero Games">Quién está al timón{pg.HELM}</a></span>
+<span style="color: #BFE6EA">{pg.copyright(pg.YEAR, lang)}</span>
+<span style="display: flex; flex-wrap: wrap; gap: 26px"><a href="mailto:{EMAIL}">{EMAIL}</a>{pg.helm_link(lang)}</span>
 </div>
 </footer>
 </div>
 <div class="grainl" aria-hidden="true"></div>
 </div>'''
 
+
+SKY = H2.sky(); MARK = L.mark("hdl", height=92); WORD = L.word("2rem"); CARDS0 = board_cards()   # in the board's drawing order
+BODY = body()
+
 # landing() restarts from here so its gradient ids do not depend on what was drawn before.
 SNAP = (list(W.CSS), W._n[0])
 
 
 def css():
-    return CSSX + '\n' + pg.MOTION_CSS + '\n' + pg.HELM_CSS + '\n' + pg.CAR_CSS + '\n' + H2.css() + WH.CSS + '\n' + IC.CSS + '\n' + L.CSS + '\n' + B.CSS + '\n' + ''.join(W.CSS)
+    return CSSX + '\n' + pg.MOTION_CSS + '\n' + LG.CSS + '\n' + pg.HELM_CSS + '\n' + pg.CAR_CSS + '\n' + H2.css() + WH.CSS + '\n' + IC.CSS + '\n' + L.CSS + '\n' + B.CSS + '\n' + ''.join(W.CSS)
 
 
 SCENES = {'dia': 'day', 'tarde': 'dusk', 'noche': 'night'}   # bottle.scene in data/games/ to gsite.PALS
@@ -490,12 +533,11 @@ def cards(games):
     return '\n'.join(o)
 
 
-def landing(games=()):
+def landing(games=(), lang='es', alt=None):
     W.CSS[:] = SNAP[0]
     W._n[0] = SNAP[1]
-    assert BODY.count(BOARD['cards']) == 1, 'the bottles of the board are not where landing() expects them'
-    body = BODY.replace(BOARD['cards'], cards(list(games)))
-    return css(), body
+    page = body(lang, cards(list(games)), alt)   # before css(): the bottles add their gradients
+    return css(), page
 
 
 if __name__ == '__main__':

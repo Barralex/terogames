@@ -23,34 +23,37 @@ def _base(pid, c, light, dark, inner, ring='#FFFFFF'):
 </svg>'''
 
 
-def cozy(pid):
-    steam = ''.join(f'<path class="icst s{k}" d="M{x} 72q-9 -8 0 -17t0 -{h}" style="fill: none; stroke: #FFFFFF; stroke-width: 5.5; stroke-linecap: round; opacity: 0.9"></path>' for k, (x, h) in enumerate([(82, 13), (100, 19), (118, 13)]))
-    inner = f'''<defs>{lin(pid + "m", [(0, "#FFFFFF"), (.55, "#FFF4E4"), (1, "#E6CDB8")], 0, 0, 1, 0)}</defs>
-<ellipse cx="100" cy="163" rx="58" ry="8" filter="url(#{pid}sh)" style="fill: #9C2A1A; opacity: 0.5"></ellipse>
-<ellipse cx="100" cy="156" rx="58" ry="10.500" style="fill: #FFF6E8"></ellipse><ellipse cx="100" cy="158.500" rx="58" ry="8" style="fill: #E9D3C0"></ellipse><ellipse cx="100" cy="155" rx="58" ry="9.500" style="fill: #FFF8EE"></ellipse>
-<path d="M135 100C165 95 167 134 133 137" style="fill: none; stroke: #FFF6E8; stroke-width: 11; stroke-linecap: round"></path>
-<path d="M139 106C156 105 157 128 138 130" style="fill: none; stroke: #E2C9B4; stroke-width: 3.2; stroke-linecap: round"></path>
-<path d="M60 86H140V116C140 142 124 154 100 154C76 154 60 142 60 116Z" fill="url(#{pid}m)"></path>
-<path d="M100 135C85 124 81 115 85 108.500C89 102 97 104 100 111C103 104 111 102 115 108.500C119 115 115 124 100 135Z" style="fill: #FF7059"></path>
-<path d="M89 111C90 108 93 107 95 109" style="fill: none; stroke: #FFC9BE; stroke-width: 2.4; stroke-linecap: round"></path>
-<path d="M70 99V126" style="fill: none; stroke: #FFFFFF; stroke-width: 5.5; stroke-linecap: round; opacity: 0.95"></path>
-<ellipse cx="100" cy="86" rx="40" ry="9.500" style="fill: #FFFDF8"></ellipse><ellipse cx="100" cy="87.500" rx="33.500" ry="6.800" style="fill: #6A3D24"></ellipse>
-<path d="M80 88.500q10 -5 20 -1t18 -2" style="fill: none; stroke: #C08E66; stroke-width: 2.4; stroke-linecap: round"></path>
-{steam}'''
+def mano(pid):
+    """Hecho a mano: a sketch on a sheet of paper, the pencil still on it. The line draws itself again now and then."""
+    line = 'M64 122C70 98 88 84 101 92C114 100 99 120 87 113C75 106 92 78 116 84C130 88 128 104 120 110'
+    inner = f'''<defs>{lin(pid + "p", [(0, "#FFFFFF"), (.6, "#FFF6EA"), (1, "#F2DCC6")], 0, 0, 1, 1)}{lin(pid + "w", [(0, "#FFE08A"), (.5, "#FFC94A"), (1, "#E9A21F")], 0, 0, 0, 1)}</defs>
+<ellipse cx="100" cy="162" rx="56" ry="8" filter="url(#{pid}sh)" style="fill: #9C2A1A; opacity: 0.5"></ellipse>
+<g transform="rotate(-7 100 108)"><rect x="50" y="58" width="100" height="98" rx="6" style="fill: #C94A35; opacity: 0.35"></rect>
+<rect x="46" y="54" width="100" height="98" rx="6" fill="url(#{pid}p)"></rect>
+<path d="M58 72H96M58 82H86" style="fill: none; stroke: #F0B9A8; stroke-width: 3; stroke-linecap: round"></path>
+<path class="icdr" d="{line}" style="fill: none; stroke: #8A2E1E; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round"></path></g>
+<g class="icpn"><g transform="translate(118 110) rotate(-48)">
+<path d="M0 0L17 -7.500V7.500Z" style="fill: #F6D7A7"></path><path d="M0 0L6 -2.600V2.600Z" style="fill: #3A2626"></path>
+<rect x="17" y="-7.500" width="40" height="15" fill="url(#{pid}w)"></rect><path d="M17 -2.500H57" style="fill: none; stroke: #FFF0B8; stroke-width: 2; opacity: 0.9"></path>
+<rect x="57" y="-8" width="7" height="16" style="fill: #C9D2DC"></rect><rect x="64" y="-7.500" width="11" height="15" rx="4" style="fill: #FF9AA8"></rect></g></g>'''
     return _base(pid, '#FF7E67', '#FFC9BC', '#DB4630', inner)
 
 
-def relax(pid):
-    def wave(y, x0=-16):
-        return f'M{x0} {y}' + 'q16 -10 32 0t32 0' * 4
-    inner = f'''<path d="{wave(134)}V210H-16Z" style="fill: #A6F2E6; opacity: 0.6"></path>
-<ellipse cx="100" cy="152" rx="48" ry="5" filter="url(#{pid}sh)" style="fill: #0A6E62; opacity: 0.55"></ellipse>
-<g class="icbob"><path d="M100 54L140 122H60Z" style="fill: #FFFFFF"></path><path d="M100 54V122H60Z" style="fill: #D4EFEB"></path>
-<path d="M42 118H158L135 150H65Z" style="fill: #FFFFFF"></path><path d="M100 118H158L135 150H100Z" style="fill: #E1F4F1"></path>
-<path d="M42 118L100 137L158 118" style="fill: none; stroke: #B5DDD8; stroke-width: 2.2; stroke-linejoin: round"></path>
-<path d="M100 54V30" style="fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round"></path><path d="M100 30L120 37L100 44Z" style="fill: #FF7E67"></path></g>
-<g class="icwv"><path d="{wave(148, -48)}V210H-48Z" style="fill: #1BAE9B"></path><path d="{wave(148, -48)}" style="fill: none; stroke: #F3FFFB; stroke-width: 3.2; stroke-linecap: round; opacity: 0.9"></path></g>
-<g class="icwv2"><path d="{wave(164, -32)}V210H-32Z" style="fill: #0F8F80"></path><path d="{wave(164, -32)}" style="fill: none; stroke: #C9F7EF; stroke-width: 2.4; stroke-linecap: round; opacity: 0.7"></path></g>'''
+def historias(pid):
+    """Historias: an open book with a ribbon; a page turns and a moon and stars rise from it."""
+    left = 'M100 86C84 76 64 74 44 78V142C64 138 84 140 100 150Z'
+    right = 'M100 86C116 76 136 74 156 78V142C136 138 116 140 100 150Z'
+    def lines(x0, x1):
+        return ''.join(f'M{x0} {y}C{x0 + 12} {y - 3} {x1 - 12} {y - 3} {x1} {y + 2}' for y in (96, 106, 116, 126))
+    ink = 'fill: none; stroke: #9ADBD0; stroke-width: 2.4; stroke-linecap: round'
+    inner = f'''<ellipse cx="100" cy="164" rx="60" ry="7" filter="url(#{pid}sh)" style="fill: #0A6E62; opacity: 0.55"></ellipse>
+<g class="icfl"><path d="M76 52A11 11 0 1 0 90 66A9 9 0 1 1 76 52Z" style="fill: #FFE7A0"></path>
+<path d="{_star(112, 48, 7, 3)}" style="fill: #FFFFFF"></path><path d="{_star(128, 64, 4.500, 2)}" style="fill: #FFFFFF; opacity: 0.85"></path></g>
+<path d="M100 92C84 82 62 80 38 84V152C62 148 84 150 100 160C116 150 138 148 162 152V84C138 80 116 82 100 92Z" style="fill: #0B7D70"></path>
+<path d="{left}" style="fill: #FFFFFF"></path><path d="{lines(52, 92)}" style="{ink}"></path><path d="{right}" style="fill: #E4F6F2"></path>
+<path d="M134 80V160L140 153L146 160V78" style="fill: #FF7E67"></path>
+<g class="icpg"><path d="{right}" style="fill: #F7FFFD; stroke: #C6ECE5; stroke-width: 1.2"></path><path d="{lines(108, 148)}" style="{ink}"></path></g>
+<path d="M100 86V150" style="fill: none; stroke: #8FCFC4; stroke-width: 2; stroke-linecap: round"></path>'''
     return _base(pid, '#3FD3BE', '#C3F8EE', '#149C8A', inner)
 
 
@@ -143,17 +146,18 @@ def uruguay(pid):
                        '<circle cx="100" cy="100" r="95" style="fill: none; stroke: #FFFFFF; stroke-width: 7"></circle><circle cx="100" cy="100" r="91" style="fill: none; stroke: #001A66; stroke-width: 1; opacity: 0.25"></circle>').replace('<circle cx="100" cy="100" r="99" style="fill: #FFFFFF; opacity: 0.92"></circle>', '').replace('<path class="icsp" d="M160 34L163 43L172 46L163 49L160 58L157 49L148 46L157 43Z" style="fill: #FFFFFF"></path>', '')
 
 
-BADGES = {'cozy': cozy, 'relax': relax, 'atencion': atencion, 'agilidad': agilidad, 'memoria': memoria, 'uruguay': uruguay}
+BADGES = {'mano': mano, 'historias': historias, 'atencion': atencion, 'agilidad': agilidad, 'memoria': memoria, 'uruguay': uruguay}
 
 
 def badge(key, pid):
     return BADGES[key](pid)
 
 
-CSS = '''.icst{animation:icst 3.6s ease-in-out infinite}.icst.s1{animation-delay:-1.2s}.icst.s2{animation-delay:-2.4s}
-@keyframes icst{0%{transform:translateY(8px);opacity:0}30%{opacity:.95}100%{transform:translateY(-12px);opacity:0}}
-.icbob{transform-origin:100px 140px;animation:icbob 4.4s ease-in-out infinite alternate}@keyframes icbob{from{transform:rotate(-4deg) translateY(1px)}to{transform:rotate(4deg) translateY(-2px)}}
-.icwv{animation:icwv 5s linear infinite}.icwv2{animation:icwv 7s linear infinite reverse}@keyframes icwv{to{transform:translateX(32px)}}
+CSS = '''.icdr{stroke-dasharray:200;animation:icdr 6s ease-in-out infinite}
+@keyframes icdr{0%,62%{stroke-dashoffset:0;opacity:1}70%{stroke-dashoffset:0;opacity:0}71%{stroke-dashoffset:200;opacity:0}72%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+.icpn{animation:icpn 6s ease-in-out infinite}@keyframes icpn{0%,70%,100%{transform:none}84%{transform:translate(-4px,3px)}92%{transform:translate(3px,-2px)}}
+.icpg{transform-origin:100px 118px;animation:icpg 7s ease-in-out infinite alternate}@keyframes icpg{0%,35%{transform:scaleX(1)}65%,100%{transform:scaleX(-1)}}
+.icfl{animation:icfl 4.6s ease-in-out infinite alternate}@keyframes icfl{from{transform:translateY(3px)}to{transform:translateY(-5px)}}
 .ictw{transform-origin:86px 90px;animation:ictw 3.2s ease-in-out infinite alternate}@keyframes ictw{from{transform:scale(.86) rotate(-8deg)}to{transform:scale(1.06) rotate(8deg)}}
 .icpl{animation:icpl 2.6s ease-in-out infinite alternate}@keyframes icpl{from{opacity:.45}to{opacity:1}}
 .icpz{transform-origin:100px 100px;animation:icpz 4.8s ease-in-out infinite alternate}@keyframes icpz{from{transform:translate(7px,7px) rotate(0deg)}to{transform:translate(-2px,-3px) rotate(-7deg)}}

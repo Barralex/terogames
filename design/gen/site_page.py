@@ -6,10 +6,11 @@ import re
 import struct
 import subprocess
 import pg
+import lang as LG
 
 ROOT = pg.HERE.parent.parent
 BASE = 'https://terogames.dev'
-HOME = {'W3-Mar.dc.html': '/'}   # game addresses come from games.route()
+HOME = {'W3-Mar.dc.html': LG.HOME}   # the board's link home, per language; game addresses come from games.route()
 BLOBS = {'9d471dd2493bf8aef5cc5e16e3563016': '/assets/img/grain.png'}
 OG_IMAGE = '/assets/img/og.png'
 FAVICON = '/assets/img/favicon.svg'
@@ -44,8 +45,8 @@ def site_year(env=None, now=None, warn=lambda m: print('warning:', m)):
     return clock
 
 
-def stamp_year(body, year):
-    return body.replace(pg.COPYRIGHT, pg.copyright(year))
+def stamp_year(body, year, lang='es'):
+    return body.replace(pg.copyright(pg.YEAR, lang), pg.copyright(year, lang))
 
 
 
@@ -53,9 +54,9 @@ def file_of(route):
     return route.strip('/') + '/index.html' if route != '/' else 'index.html'
 
 
-def links(html):
+def links(html, lang='es'):
     for board, route in HOME.items():
-        html = html.replace(f'href="{board}"', f'href="{route}"')
+        html = html.replace(f'href="{board}"', f'href="{route[LG.pick(lang)]}"')
     for blob, path in BLOBS.items():
         html = html.replace(f'/_blob/{blob}', path)
     return html
@@ -80,25 +81,30 @@ def esc(s):
     return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
 
 
-def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, year=None):
-    """Returns True when the file on disk changed. script loads carousel.js without a carousel, for a trailer."""
+def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, year=None, lang='es', alt=None):
+    """Returns True when the file on disk changed. alt maps every language to this page in it, for hreflang."""
+    lang = LG.pick(lang)
     url = BASE + route
-    body = stamp_year(body, site_year() if year is None else year)
+    alt = {k: v for k, v in (alt or {}).items() if k in LG.LANGS and v} or {lang: route}
+    alt[lang] = route
+    body = stamp_year(body, site_year() if year is None else year, lang)
     t, d = esc(title), esc(desc)
+    hreflang = ''.join(f'\n<link rel="alternate" hreflang="{k}" href="{BASE + alt[k]}">' for k in LG.LANGS if k in alt)
+    xdefault = BASE + alt.get(LG.DEFAULT, route)
+    locales = ''.join(f'\n<meta property="og:locale:alternate" content="{LG.OG_LOCALE[k]}">' for k in LG.LANGS if k in alt and k != lang)
     script = f'\n<script src="{CAROUSEL}" defer></script>' if carousel or script else ''
     html = f'''<!doctype html>
-<html lang="es-UY">
+<html lang="{LG.HTML_LANG[lang]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title>
 <meta name="description" content="{d}">
 <link rel="icon" href="{FAVICON}" type="image/svg+xml">
-<link rel="canonical" href="{url}">
-<link rel="alternate" hreflang="es" href="{url}">
-<link rel="alternate" hreflang="x-default" href="{url}">
+<link rel="canonical" href="{url}">{hreflang}
+<link rel="alternate" hreflang="x-default" href="{xdefault}">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="es_UY">
+<meta property="og:locale" content="{LG.OG_LOCALE[lang]}">{locales}
 <meta property="og:site_name" content="Tero Games">
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{t}">
@@ -112,13 +118,13 @@ def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, 
 <meta name="twitter:image" content="{BASE}{OG_IMAGE}">
 <link rel="stylesheet" href="{FONTS}">{script}
 <style>
-{links(css)}
+{links(css, lang)}
 {STILL}
 {GLIDE}
 </style>
 </head>
 <body>
-{unhole(links(body), carousel)}
+{unhole(links(body, lang), carousel)}
 </body>
 </html>
 '''

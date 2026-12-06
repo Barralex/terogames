@@ -5,19 +5,19 @@
   "status": "Próximamente",
   "genre": "Sopa de letras",
   "bottle_line": "Sopa de letras · un kiosco de Montevideo",
-  "tagline": "Sopas de letras con calma, para arreglar de a poco el kiosco de Don Néstor.",
+  "tagline": "Sopas de letras con calma, para arreglar poco a poco el kiosco de Don Néstor.",
   "play_url": "https://play.google.com/store/apps/details?id=com.terogames.donnestor",
   "bottle": {
     "capture": "kiosco-dia.webp",
     "focus": "50% 27%"
   },
   "captures": [
-    "kiosco-dia.webp",
+    "kiosco-decorado.webp",
     "sopa.webp",
-    "kiosco-noche.webp"
+    "escena-coleccion.webp"
   ],
   "description": [
-    "Don Néstor volvió a abrir su kiosco de Montevideo, cerrado durante años. Resolvés sopas de letras, una por vez, y cada una que terminás por primera vez te da tickets. Con ellos lo arreglás y lo decorás, y cada vez que volvés está un poco más lindo.",
+    "Don Néstor volvió a abrir su kiosco de Montevideo, cerrado durante años. Resuelves sopas de letras, una a la vez, y cada una que terminas por primera vez te da tickets. Con ellos lo arreglas y lo decoras, y cada vez que vuelves está un poco más bonito.",
     "Es para un rato tranquilo, con el mate al lado: no hay reloj, ni vidas, ni apuro. Se juega sin internet y ningún anuncio corta una sopa. De paso, las sopas van llenando un álbum del Uruguay, del mate y el tango a la murga y el Palacio Salvo."
   ],
   "ficha": {
@@ -29,17 +29,31 @@
   },
   "scenes": [
     {
-      "title": "Una palabra, y otra más",
-      "text": "Cada palabra que encontrás queda marcada con un tilde en la lista. Algunas sopas esconden un dibujo, y cuando das con él: ¡La encontraste!",
+      "title": "Juega",
+      "text": "Arrastra el dedo sobre las letras y encierra cada palabra. Algunas sopas esconden un dibujo, y cuando aparece: ¡La encontraste!",
       "capture": "escena-sopa.webp"
     },
     {
-      "title": "El kiosco, de a poco",
-      "text": "Con los tickets, en la Tienda reparás vidrios y persianas, y decorás a tu gusto: lucecitas, una Santa Rita, un perro en la vereda.",
-      "capture": "escena-tienda.webp"
+      "title": "Gana tickets",
+      "text": "Cada sopa que resuelves por primera vez te da tickets para la Tienda. Sin reloj y sin vidas: vas a tu ritmo.",
+      "capture": "resuelta.webp"
     },
     {
-      "title": "Un álbum del Uruguay",
+      "title": "Arregla y decora",
+      "text": "Con los tickets reparas vidrios y persianas, y decoras a tu gusto: guirnaldas, una Santa Rita, la bandera. Corre la cortina y compara.",
+      "capture": "kiosco-decorado.webp",
+      "compare": {
+        "before": "kiosco-antes.webp",
+        "after": "kiosco-decorado.webp"
+      }
+    },
+    {
+      "title": "Conversa con Néstor",
+      "text": "Pasa por el kiosco y Néstor te cuenta su vida: antes fue tipógrafo, y por eso le gustan tanto las letras.",
+      "capture": "kiosco-dia.webp"
+    },
+    {
+      "title": "Llena el álbum",
       "text": "Las sopas llenan la Colección: láminas, recortes y discos del mate, el tango, la murga o el Palacio Salvo, cada uno con su historia.",
       "capture": "escena-coleccion.webp"
     }
@@ -48,11 +62,10 @@
     "youtube": "https://youtu.be/wBIgM_iehDM",
     "cover": "trailer.webp"
   },
-  "closing": "Pasá, que Néstor te guarda las revistas.",
+  "closing": "Pasa, que Néstor te guarda las revistas.",
   "privacy": {
     "subtitle": "El Kiosco de Don Néstor, juego para Android de Tero Games.",
     "updated": "2026-12-01",
-    "english_url": "",
     "summary": [
       {
         "icon": "phone",
@@ -60,7 +73,7 @@
       },
       {
         "icon": "stats",
-        "text": "Si lo dejás encendido, el juego manda estadísticas anónimas de cómo se juega a nuestro propio servidor en Alemania. No llevan ningún identificador tuyo. Las podés apagar en Ajustes, en \"Ayudar a mejorar el juego\"."
+        "text": "Si lo dejas encendido, el juego envía estadísticas anónimas de cómo se juega a nuestro propio servidor en Alemania. No llevan ningún identificador tuyo. Puedes apagarlas en Ajustes, en \"Ayudar a mejorar el juego\"."
       },
       {
         "icon": "ads",
@@ -83,15 +96,15 @@
       {
         "title": "Lo que queda en tu teléfono",
         "html": [
-          "<p>Tu progreso (revistas, sopas resueltas, tickets, lo que compraste en la Tienda, la Colección) y tus ajustes se guardan solo en tu teléfono, junto con la hora de tu primera sopa de cada uno de tus últimos 7 días de juego y, si aceptaste los avisos de Don Néstor, la hora en que le dijiste que sí; con esas horas el teléfono elige cuándo avisarte. No los recibimos. Si desinstalás el juego, se borran.</p>",
-          "<p>Si tenés activada la copia de seguridad de Android, el sistema puede guardar una copia de esos datos en tu cuenta de Google, cifrada y en una carpeta privada. Esa copia la hace y la guarda Google, no nosotros, y no podemos verla.</p>"
+          "<p>Tu progreso (revistas, sopas resueltas, tickets, lo que compraste en la Tienda, la Colección) y tus ajustes se guardan solo en tu teléfono, junto con la hora de tu primera sopa de cada uno de tus últimos 7 días de juego y, si aceptaste los avisos de Don Néstor, la hora en que le dijiste que sí; con esas horas el teléfono elige cuándo avisarte. No los recibimos. Si desinstalas el juego, se borran.</p>",
+          "<p>Si tienes activada la copia de seguridad de Android, el sistema puede guardar una copia de esos datos en tu cuenta de Google, cifrada y en una carpeta privada. Esa copia la hace y la guarda Google, no nosotros, y no podemos verla.</p>"
         ]
       },
       {
         "title": "Las estadísticas anónimas: qué se envía",
         "html": [
-          "<p>Con el interruptor \"Ayudar a mejorar el juego\" encendido, el juego envía datos de uso que no dicen quién sos:</p>",
-          "<ul><li>Cómo se juega: sopas empezadas, resueltas o dejadas, su dificultad, el tiempo en rangos (por ejemplo \"entre 2 y 5 minutos\"), pistas pedidas, anuncios vistos y su duración, tickets ganados y gastados, lo que comprás en la Tienda, los temas que elegís, los coleccionables que recibís y las veces que el juego le pidió a Google Play que te muestre su ventana para calificarlo (como mucho dos).</li><li>Datos generales del uso: cuántos días pasaron desde que empezaste a jugar (en rangos), la semana en que empezaste, el momento del día (madrugada, mañana, tarde o noche), resúmenes del día, la semana y el mes.</li><li>Tus ajustes del juego: música, volumen, sonidos, vibración, tamaño de letra, movimiento reducido.</li><li>Fallas del juego: el tipo de error, en qué pantalla del juego y en qué parte de nuestro código pasó (un archivo y dos números). Nunca el texto del error ni lo que se ve en la pantalla.</li><li>La versión del juego y si es una versión de prueba o la de Google Play.</li><li>El idioma del teléfono y el tamaño de la pantalla.</li></ul>",
+          "<p>Con el interruptor \"Ayudar a mejorar el juego\" encendido, el juego envía datos de uso que no dicen quién eres:</p>",
+          "<ul><li>Cómo se juega: sopas empezadas, resueltas o dejadas, su dificultad, el tiempo en rangos (por ejemplo \"entre 2 y 5 minutos\"), pistas pedidas, anuncios vistos y su duración, tickets ganados y gastados, lo que compras en la Tienda, los temas que eliges, los coleccionables que recibes y las veces que el juego le pidió a Google Play que te muestre su ventana para calificarlo (como mucho dos).</li><li>Datos generales del uso: cuántos días pasaron desde que empezaste a jugar (en rangos), la semana en que empezaste, el momento del día (madrugada, mañana, tarde o noche), resúmenes del día, la semana y el mes.</li><li>Tus ajustes del juego: música, volumen, sonidos, vibración, tamaño de letra, movimiento reducido.</li><li>Fallas del juego: el tipo de error, en qué pantalla del juego y en qué parte de nuestro código pasó (un archivo y dos números). Nunca el texto del error ni lo que se ve en la pantalla.</li><li>La versión del juego y si es una versión de prueba o la de Google Play.</li><li>El idioma del teléfono y el tamaño de la pantalla.</li></ul>",
           "<p>Al recibir los datos, nuestro servidor también ve lo que cualquier conexión a internet lleva:</p>",
           "<ul><li>Tu dirección IP. La usa en el momento para deducir el país, la región y la ciudad aproximados, y para formar un código de sesión que cambia todos los días. La IP no se guarda.</li><li>El tipo de navegador, el sistema operativo y el tipo de aparato (teléfono o tableta).</li><li>La fecha y la hora en que llegan los datos.</li></ul>",
           "<p>La mayor parte se envía como un resumen por día. Hoy todos los teléfonos con el interruptor encendido envían también el detalle de cada sopa (tiempo, pistas, si la terminaste o la dejaste). Cuando haya más jugadores, ese detalle lo enviará solo una parte de los teléfonos, elegida al azar en el propio teléfono.</p>"
@@ -106,7 +119,7 @@
       {
         "title": "Para qué las usamos",
         "html": [
-          "<p>Solo para mejorar el juego: ver qué sopas cuestan demasiado, dónde la gente deja de jugar, si los precios de la Tienda son justos y qué falla. Nunca para publicidad, nunca para armar un perfil tuyo.</p>"
+          "<p>Solo para mejorar el juego: ver qué sopas cuestan demasiado, dónde la gente deja de jugar, si los precios de la Tienda son justos y qué falla. Nunca para publicidad, nunca para crear un perfil tuyo.</p>"
         ]
       },
       {
@@ -127,41 +140,41 @@
       {
         "title": "Tu elección: el interruptor",
         "html": [
-          "<p>En Ajustes, \"Ayudar a mejorar el juego\". Viene encendido, salvo en teléfonos con la zona horaria de un país de Europa, donde viene apagado hasta que lo elijas. Si lo apagás, el juego deja de enviar y borra lo que estaba esperando en el teléfono. El juego funciona igual con el interruptor apagado.</p>",
-          "<p>Este interruptor no cambia los anuncios. Lo que podés hacer con los anuncios está en el punto 9.</p>"
+          "<p>En Ajustes, \"Ayudar a mejorar el juego\". Viene encendido, salvo en teléfonos con la zona horaria de un país de Europa, donde viene apagado hasta que lo elijas. Si lo apagas, el juego deja de enviar y borra lo que estaba esperando en el teléfono. El juego funciona igual con el interruptor apagado.</p>",
+          "<p>Este interruptor no cambia los anuncios. Lo que puedes hacer con los anuncios está en el punto 9.</p>"
         ]
       },
       {
         "title": "Los anuncios de Google",
         "html": [
-          "<p>El juego es gratis y muestra anuncios de Google AdMob, por ejemplo cuando pedís una pista mirando un anuncio. Para eso incluye el SDK de anuncios de Google (Google Mobile Ads), que recoge, según Google:</p>",
-          "<ul><li>el ID de publicidad y el ID del conjunto de apps (app set ID) de tu teléfono;</li><li>tu dirección IP, que puede dar una ubicación aproximada;</li><li>cómo usás la app y los anuncios (por ejemplo, si tocás uno);</li><li>datos de diagnóstico y rendimiento.</li></ul>",
+          "<p>El juego es gratis y muestra anuncios de Google AdMob, por ejemplo cuando pides una pista mirando un anuncio. Para eso incluye el SDK de anuncios de Google (Google Mobile Ads), que recoge, según Google:</p>",
+          "<ul><li>el ID de publicidad y el ID del conjunto de apps (app set ID) de tu teléfono;</li><li>tu dirección IP, que puede dar una ubicación aproximada;</li><li>cómo usas la app y los anuncios (por ejemplo, si tocas uno);</li><li>datos de diagnóstico y rendimiento.</li></ul>",
           "<p>Google los usa para mostrar y medir anuncios, para estadísticas y para prevenir fraude, y los trata en Estados Unidos: es una transferencia internacional de datos. Estos datos los recoge Google, no nosotros: no los recibimos ni los mezclamos con nuestras estadísticas.</p>",
-          "<ul><li><strong>Anuncios no personalizados.</strong> Le pedimos a Google cada anuncio como no personalizado: no se elige según tus intereses. Aun así, Google usa el ID de publicidad para limitar cuántas veces ves el mismo anuncio, para medir y para prevenir fraude.</li><li><strong>Contenido filtrado.</strong> Los anuncios se piden con un límite de contenido: como máximo la calificación T de Google (apta para adolescentes y adultos), nunca los clasificados solo para adultos.</li><li><strong>Formulario de Google.</strong> Si Google exige tu consentimiento en tu región (por ejemplo en Europa), el juego te muestra su formulario antes de pedir anuncios, y no pide ninguno si no se puede.</li><li><strong>El ID de publicidad.</strong> Lo podés restablecer o borrar en los ajustes del teléfono (según el modelo: Privacidad &gt; Anuncios, o Google &gt; Anuncios). Más información en la <a href=\"https://support.google.com/googleplay/answer/3405269?hl=es-419\">ayuda de Google Play</a>.</li><li><strong>Sin conexión.</strong> El juego funciona entero sin internet. Sin conexión no se cargan anuncios, y como cada pista se pide mirando un anuncio, sin conexión tampoco hay pistas.</li></ul>",
+          "<ul><li><strong>Anuncios no personalizados.</strong> Le pedimos a Google cada anuncio como no personalizado: no se elige según tus intereses. Aun así, Google usa el ID de publicidad para limitar cuántas veces ves el mismo anuncio, para medir y para prevenir fraude.</li><li><strong>Contenido filtrado.</strong> Los anuncios se piden con un límite de contenido: como máximo la calificación T de Google (apta para adolescentes y adultos), nunca los clasificados solo para adultos.</li><li><strong>Formulario de Google.</strong> Si Google exige tu consentimiento en tu región (por ejemplo en Europa), el juego te muestra su formulario antes de pedir anuncios, y no pide ninguno si no se puede.</li><li><strong>El ID de publicidad.</strong> Puedes restablecerlo o borrarlo en los ajustes del teléfono (según el modelo: Privacidad &gt; Anuncios, o Google &gt; Anuncios). Más información en la <a href=\"https://support.google.com/googleplay/answer/3405269?hl=es-419\">ayuda de Google Play</a>.</li><li><strong>Sin conexión.</strong> El juego funciona entero sin internet. Sin conexión no se cargan anuncios, y como cada pista se pide mirando un anuncio, sin conexión tampoco hay pistas.</li></ul>",
           "<p>Cómo usa Google estos datos: <a href=\"https://policies.google.com/technologies/partner-sites?hl=es-419\">Cómo utiliza Google la información de sitios web o aplicaciones que utilizan sus servicios</a> y la <a href=\"https://policies.google.com/privacy?hl=es-419\">Política de privacidad de Google</a>.</p>"
         ]
       },
       {
         "title": "Permisos del teléfono",
         "html": [
-          "<p>El juego te pide un solo permiso con un aviso de Android: mostrarte notificaciones, para los avisos de Don Néstor. Nunca te lo pide al abrir el juego. Cuando ya jugaste un poco, Don Néstor te pregunta una sola vez si querés que te avise; Android te pide el permiso solo si le respondés \"Avisame\", o si más tarde activás \"Avisos de Don Néstor\" en Ajustes. En Android 12 o anterior no aparece ese aviso: alcanza con tu respuesta a Don Néstor.</p>",
-          "<p>Es como mucho un aviso por día, a la hora en que solés jugar, elegida siempre entre las 9 y las 21 (Android puede demorarlo un rato para cuidar la batería). Lo prepara y lo muestra tu propio teléfono: no lleva publicidad y no se envía nada a ningún lado. Si decís que no, el juego funciona igual, sin avisos. Los podés apagar cuando quieras en Ajustes o en los ajustes de notificaciones del teléfono. El juego no usa alarmas exactas y no hace nada al encender el teléfono: si lo reiniciás, los avisos vuelven la próxima vez que abrís el juego.</p>",
-          "<p>Además usa conexión a internet (para los anuncios y las estadísticas) y vibración (que podés apagar en Ajustes), que Android da al instalar, sin aviso. El SDK de anuncios de Google agrega los suyos: el ID de publicidad, saber si hay conexión, y los que usa para su trabajo en segundo plano y la medición de anuncios. El juego no usa tu ubicación, cámara, micrófono, contactos ni archivos.</p>"
+          "<p>El juego te pide un solo permiso con un aviso de Android: mostrarte notificaciones, para los avisos de Don Néstor. Nunca te lo pide al abrir el juego. Cuando ya jugaste un poco, Don Néstor te pregunta una sola vez si quieres que te avise; Android te pide el permiso solo si le respondes \"Avisame\", o si más tarde activas \"Avisos de Don Néstor\" en Ajustes. En Android 12 o anterior no aparece ese aviso: basta con tu respuesta a Don Néstor.</p>",
+          "<p>Es como mucho un aviso por día, a la hora en que sueles jugar, elegida siempre entre las 9 y las 21 (Android puede demorarlo un rato para cuidar la batería). Lo prepara y lo muestra tu propio teléfono: no lleva publicidad y no se envía nada a ningún lado. Si dices que no, el juego funciona igual, sin avisos. Puedes apagarlos cuando quieras en Ajustes o en los ajustes de notificaciones del teléfono. El juego no usa alarmas exactas y no hace nada al encender el teléfono: si lo reinicias, los avisos vuelven la próxima vez que abres el juego.</p>",
+          "<p>Además usa conexión a internet (para los anuncios y las estadísticas) y vibración (que puedes apagar en Ajustes), que Android da al instalar, sin aviso. El SDK de anuncios de Google agrega los suyos: el ID de publicidad, saber si hay conexión, y los que usa para su trabajo en segundo plano y la medición de anuncios. El juego no usa tu ubicación, cámara, micrófono, contactos ni archivos.</p>"
         ]
       },
       {
         "title": "Base legal",
         "html": [
-          "<p>Las estadísticas son datos disociados: no se pueden vincular con una persona (Ley 18.331 de Uruguay, artículo 4; Ley 25.326 de Argentina, artículo 2). Por eso no te pedimos consentimiento para ellas, y aun así podés apagarlas cuando quieras. Donde una ley las considere datos personales (por ejemplo en la Unión Europea o Brasil), las tratamos por nuestro interés legítimo en mejorar el juego, y podés oponerte con el mismo interruptor.</p>",
-          "<p>Darnos estos datos es voluntario: si apagás el interruptor no pasa nada en el juego. Los datos de los anuncios son parte de cómo el juego se mantiene gratis; si no querés que se recojan, podés jugar sin conexión.</p>"
+          "<p>Las estadísticas son datos disociados: no se pueden vincular con una persona (Ley 18.331 de Uruguay, artículo 4; Ley 25.326 de Argentina, artículo 2). Por eso no te pedimos consentimiento para ellas, y aun así puedes apagarlas cuando quieras. Donde una ley las considere datos personales (por ejemplo en la Unión Europea o Brasil), las tratamos por nuestro interés legítimo en mejorar el juego, y puedes oponerte con el mismo interruptor.</p>",
+          "<p>Darnos estos datos es voluntario: si apagas el interruptor no pasa nada en el juego. Los datos de los anuncios son parte de cómo el juego se mantiene gratis; si no quieres que se recojan, puedes jugar sin conexión.</p>"
         ]
       },
       {
         "title": "Tus derechos y dónde reclamar",
         "html": [
-          "<p>Tenés derecho a pedir acceso a tus datos, y su rectificación, actualización, inclusión o supresión (Uruguay: Ley 18.331, artículos 14 y 15; Argentina: Ley 25.326, artículos 14 y 16). El acceso es gratuito cada seis meses. Escribinos a <a href=\"mailto:terogamesuy@gmail.com\">terogamesuy@gmail.com</a>.</p>",
-          "<p>Como nuestras estadísticas no tienen nada que te identifique, no podemos encontrar cuáles son \"tuyas\", y si nos lo pedís te lo vamos a decir. Lo que sí podemos borrar son los correos que nos escribas: los usamos solo para responderte. Para los datos de los anuncios, dirigite a Google (punto 9).</p>",
-          "<p>Si creés que no cumplimos, podés reclamar ante:</p>",
+          "<p>Tienes derecho a pedir acceso a tus datos, y su rectificación, actualización, inclusión o supresión (Uruguay: Ley 18.331, artículos 14 y 15; Argentina: Ley 25.326, artículos 14 y 16). El acceso es gratuito cada seis meses. Escríbenos a <a href=\"mailto:terogamesuy@gmail.com\">terogamesuy@gmail.com</a>.</p>",
+          "<p>Como nuestras estadísticas no tienen nada que te identifique, no podemos encontrar cuáles son \"tuyas\", y si nos lo pides te lo vamos a decir. Lo que sí podemos borrar son los correos que nos escribas: los usamos solo para responderte. Para los datos de los anuncios, dirígete a Google (punto 9).</p>",
+          "<p>Si crees que no cumplimos, puedes reclamar ante:</p>",
           "<ul><li>Uruguay: la <a href=\"https://www.gub.uy/unidad-reguladora-control-datos-personales/\">Unidad Reguladora y de Control de Datos Personales (URCDP)</a>.</li><li>Argentina: la <a href=\"https://www.argentina.gob.ar/aaip\">Agencia de Acceso a la Información Pública (AAIP)</a>.</li><li>Otros países: la autoridad de protección de datos de tu país.</li></ul>",
           "<p>LA AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>"
         ]
@@ -185,5 +198,177 @@
         ]
       }
     ]
+  },
+  "en": {
+    "name": "El Kiosco de Don Néstor",
+    "status": "Coming soon",
+    "genre": "Word search",
+    "bottle_line": "Word search · a newsstand in Montevideo",
+    "tagline": "Calm word searches to fix up Don Néstor's newsstand, little by little.",
+    "description": [
+      "Don Néstor has reopened his newsstand in Montevideo, closed for years. You solve word searches, one at a time, and each one you finish for the first time gives you tickets. With them you fix it up and decorate it, and every time you come back it looks a little nicer.",
+      "It is made for a quiet moment, with a mate by your side: no clock, no lives, no rush. It plays without internet and no ad ever interrupts a puzzle. Along the way, the puzzles fill an album of Uruguay, from mate and tango to murga and the Palacio Salvo."
+    ],
+    "ficha": {
+      "genero": "Word search",
+      "plataforma": "Android",
+      "idioma": "Spanish",
+      "precio": "Free, with ads",
+      "edad": "12+"
+    },
+    "scenes": [
+      {
+        "title": "Play",
+        "text": "Drag your finger across the letters to circle each word. Some puzzles hide a picture, and when it appears: you found it!"
+      },
+      {
+        "title": "Earn tickets",
+        "text": "Each puzzle you solve for the first time earns you tickets for the Shop. No clock and no lives: you go at your own pace."
+      },
+      {
+        "title": "Fix and decorate",
+        "text": "With your tickets you mend windows and shutters, and decorate your way: garlands, a bougainvillea, the flag. Slide the curtain to compare."
+      },
+      {
+        "title": "Chat with Néstor",
+        "text": "Drop by the newsstand and Néstor tells you his story: he used to be a typesetter, which is why he loves letters so much."
+      },
+      {
+        "title": "Fill the album",
+        "text": "The puzzles fill the Collection: prints, clippings and records about mate, tango, murga or the Palacio Salvo, each with its story."
+      }
+    ],
+    "closing": "Come on in, Néstor is keeping your magazines.",
+    "privacy": {
+      "subtitle": "El Kiosco de Don Néstor, an Android game by Tero Games.",
+      "summary": [
+        {
+          "text": "The game does not ask you for an account, name, email or phone number. Your progress is saved on your phone."
+        },
+        {
+          "text": "If you leave it on, the game sends anonymous statistics about how it is played to our own server in Germany. They carry no identifier of yours. You can turn them off in Ajustes (Settings), under \"Ayudar a mejorar el juego\" (Help improve the game)."
+        },
+        {
+          "text": "The game shows Google ads. Google receives your phone's advertising ID and your IP address, and processes them in the United States. We ask for non-personalized ads."
+        },
+        {
+          "text": "The game is for adults."
+        }
+      ],
+      "sections": [
+        {
+          "title": "Who is responsible",
+          "html": [
+            "<p>The controller is Luis Barral, developer of the game under the name Tero Games, in Uruguay.</p>",
+            "<ul><li>Address: Orinoco 5298, apt. 401, 11400 Montevideo, Uruguay</li><li>Email: <a href=\"mailto:terogamesuy@gmail.com\">terogamesuy@gmail.com</a></li></ul>",
+            "<p>This policy covers the Android app \"El Kiosco de Don Néstor\", published on Google Play.</p>"
+          ]
+        },
+        {
+          "title": "What stays on your phone",
+          "html": [
+            "<p>Your progress (magazines, solved puzzles, tickets, what you bought in the Shop, the Collection) and your settings are stored only on your phone, together with the time of your first puzzle on each of your last 7 days of play and, if you accepted Don Néstor's reminders, the time you said yes; with those times the phone chooses when to remind you. We do not receive them. If you uninstall the game, they are deleted.</p>",
+            "<p>If you have Android backup turned on, the system may store a copy of that data in your Google account, encrypted and in a private folder. That copy is made and kept by Google, not by us, and we cannot see it.</p>"
+          ]
+        },
+        {
+          "title": "Anonymous statistics: what is sent",
+          "html": [
+            "<p>With the \"Ayudar a mejorar el juego\" (Help improve the game) switch on, the game sends usage data that does not say who you are:</p>",
+            "<ul><li>How the game is played: puzzles started, solved or abandoned, their difficulty, time in ranges (for example \"between 2 and 5 minutes\"), hints requested, ads watched and their length, tickets earned and spent, what you buy in the Shop, the themes you choose, the collectibles you receive and the times the game asked Google Play to show you its window to rate it (two at most).</li><li>General usage data: how many days have passed since you started playing (in ranges), the week you started, the time of day (early morning, morning, afternoon or night), and summaries of the day, the week and the month.</li><li>Your game settings: music, volume, sounds, vibration, text size, reduced motion.</li><li>Game errors: the type of error, on which screen of the game and in which part of our code it happened (a file and two numbers). Never the text of the error or what is on the screen.</li><li>The version of the game and whether it is a test version or the Google Play one.</li><li>The language of the phone and the size of the screen.</li></ul>",
+            "<p>When it receives the data, our server also sees what any internet connection carries:</p>",
+            "<ul><li>Your IP address. The server uses it at that moment to work out the approximate country, region and city, and to form a session code that changes every day. The IP is not stored.</li><li>The type of browser, the operating system and the type of device (phone or tablet).</li><li>The date and time the data arrives.</li></ul>",
+            "<p>Most of it is sent as one summary per day. Today every phone with the switch on also sends the details of each puzzle (time, hints, whether you finished or abandoned it). When there are more players, only a share of the phones will send those details, chosen at random on the phone itself.</p>"
+          ]
+        },
+        {
+          "title": "What our statistics never collect",
+          "html": [
+            "<p>Not your name, your email, your phone number or any account. No identifier: not the advertising ID, not the device ID, not one made up by us. Not your location from GPS or the network. Not contacts, photos or files. Not any text you type (the game has nowhere to type). Not a stored IP. Not whether you rated the game on Google Play, nor how many stars you chose: that window belongs to Google Play and the game never learns of it. Nothing is sold or shared.</p>"
+          ]
+        },
+        {
+          "title": "What we use them for",
+          "html": [
+            "<p>Only to improve the game: to see which puzzles are too hard, where people stop playing, whether the Shop prices are fair and what breaks. Never for advertising, never to build a profile of you.</p>"
+          ]
+        },
+        {
+          "title": "Where they are stored, and international transfer",
+          "html": [
+            "<p>The statistics travel encrypted (HTTPS) to our own statistics server (Umami) at kiosco.barral.dev. That server is rented from the company Hetzner in Falkenstein, Germany, which only hosts it: nobody but us reads or uses the data.</p>",
+            "<p>Sending them to Germany is an international data transfer. Germany is part of the European Union, which Uruguay (Unidad Reguladora y de Control de Datos Personales, Resolution 23/021) and Argentina (Disposition 60/2016 and Resolution 34/2019) consider to have an adequate level of protection.</p>",
+            "<p>The ad data is received by Google in the United States (section 9).</p>"
+          ]
+        },
+        {
+          "title": "How long",
+          "html": [
+            "<p>The data as it arrives is kept for 6 months and then deleted. All that remains of it are monthly totals (for example, \"how many puzzles were solved in March\"), which hold nothing per player or per session.</p>",
+            "<p>On the phone, whatever is waiting to be sent is deleted after 30 days if it could not be sent.</p>"
+          ]
+        },
+        {
+          "title": "Your choice: the switch",
+          "html": [
+            "<p>In Ajustes (Settings), \"Ayudar a mejorar el juego\" (Help improve the game). It comes on, except on phones set to the time zone of a European country, where it stays off until you choose. If you turn it off, the game stops sending and deletes whatever was waiting on the phone. The game works the same with the switch off.</p>",
+            "<p>This switch does not change the ads. What you can do about the ads is in section 9.</p>"
+          ]
+        },
+        {
+          "title": "Google's ads",
+          "html": [
+            "<p>The game is free and shows ads from Google AdMob, for example when you ask for a hint by watching an ad. For that it includes Google's ads SDK (Google Mobile Ads), which, according to Google, collects:</p>",
+            "<ul><li>your phone's advertising ID and app set ID;</li><li>your IP address, which may give an approximate location;</li><li>how you use the app and the ads (for example, whether you tap one);</li><li>diagnostic and performance data.</li></ul>",
+            "<p>Google uses them to show and measure ads, for analytics and to prevent fraud, and processes them in the United States: this is an international data transfer. This data is collected by Google, not by us: we do not receive it or mix it with our statistics.</p>",
+            "<ul><li><strong>Non-personalized ads.</strong> We ask Google for every ad as non-personalized: it is not chosen according to your interests. Even so, Google uses the advertising ID to limit how many times you see the same ad, for measurement and to prevent fraud.</li><li><strong>Filtered content.</strong> Ads are requested with a content limit: at most Google's T rating (suitable for teens and adults), never those rated for adults only.</li><li><strong>Google's form.</strong> If Google requires your consent in your region (for example in Europe), the game shows you its form before requesting ads, and requests none if that is not possible.</li><li><strong>The advertising ID.</strong> You can reset or delete it in your phone's settings (depending on the model: Privacy &gt; Ads, or Google &gt; Ads). More information in <a href=\"https://support.google.com/googleplay/answer/3405269?hl=en\">Google Play Help</a>.</li><li><strong>Offline.</strong> The game works fully without internet. Offline no ads load, and since every hint is requested by watching an ad, offline there are no hints either.</li></ul>",
+            "<p>How Google uses this data: <a href=\"https://policies.google.com/technologies/partner-sites?hl=en\">How Google uses information from sites or apps that use our services</a> and the <a href=\"https://policies.google.com/privacy?hl=en\">Google Privacy Policy</a>.</p>"
+          ]
+        },
+        {
+          "title": "Phone permissions",
+          "html": [
+            "<p>The game asks for a single permission with an Android prompt: to show you notifications, for Don Néstor's reminders. It never asks for it when you open the game. Once you have played a little, Don Néstor asks you, only once, whether you want him to remind you; Android asks you for the permission only if you answer \"Avisame\" (Remind me), or if you later turn on \"Avisos de Don Néstor\" (Don Néstor's reminders) in Ajustes (Settings). On Android 12 or earlier that prompt does not appear: your answer to Don Néstor is enough.</p>",
+            "<p>It is at most one reminder a day, at the time you usually play, always chosen between 9:00 and 21:00 (Android may delay it a little to save battery). Your own phone prepares and shows it: it carries no advertising and nothing is sent anywhere. If you say no, the game works the same, without reminders. You can turn them off whenever you like in Ajustes or in the phone's notification settings. The game does not use exact alarms and does nothing when the phone starts up: if you restart it, the reminders come back the next time you open the game.</p>",
+            "<p>It also uses the internet connection (for the ads and the statistics) and vibration (which you can turn off in Ajustes), which Android grants at install time, without a prompt. Google's ads SDK adds its own: the advertising ID, knowing whether there is a connection, and those it uses for its background work and for ad measurement. The game does not use your location, camera, microphone, contacts or files.</p>"
+          ]
+        },
+        {
+          "title": "Legal basis",
+          "html": [
+            "<p>The statistics are dissociated data: they cannot be linked to a person (Law 18.331 of Uruguay, article 4; Law 25.326 of Argentina, article 2). That is why we do not ask for your consent for them, and even so you can turn them off whenever you like. Where a law considers them personal data (for example in the European Union or Brazil), we process them on the basis of our legitimate interest in improving the game, and you can object with the same switch.</p>",
+            "<p>Giving us this data is voluntary: if you turn the switch off, nothing happens in the game. The ad data is part of how the game stays free; if you do not want it collected, you can play offline.</p>"
+          ]
+        },
+        {
+          "title": "Your rights and where to complain",
+          "html": [
+            "<p>You have the right to request access to your data, and its rectification, update, inclusion or deletion (Uruguay: Law 18.331, articles 14 and 15; Argentina: Law 25.326, articles 14 and 16). Access is free of charge every six months. Write to us at <a href=\"mailto:terogamesuy@gmail.com\">terogamesuy@gmail.com</a>.</p>",
+            "<p>Since our statistics hold nothing that identifies you, we cannot find which ones are \"yours\", and if you ask us we will tell you so. What we can delete are the emails you send us: we use them only to reply to you. For the ad data, contact Google (section 9).</p>",
+            "<p>If you believe we do not comply, you can file a complaint with:</p>",
+            "<ul><li>Uruguay: the <a href=\"https://www.gub.uy/unidad-reguladora-control-datos-personales/\">Unidad Reguladora y de Control de Datos Personales (URCDP)</a>.</li><li>Argentina: the <a href=\"https://www.argentina.gob.ar/aaip\">Agencia de Acceso a la Información Pública (AAIP)</a>.</li><li>Other countries: the data protection authority of your country.</li></ul>",
+            "<p>THE AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, in its capacity as the Supervisory Body of Law No. 25.326, has the power to handle the complaints and claims filed by those whose rights are affected by non-compliance with the rules in force on personal data protection.</p>"
+          ]
+        },
+        {
+          "title": "Minors",
+          "html": [
+            "<p>The game is for adults (18 or older) and is not directed at minors. We do not knowingly collect data from minors.</p>"
+          ]
+        },
+        {
+          "title": "This page",
+          "html": [
+            "<p>This page uses no cookies and no scripts. It is hosted on GitHub Pages; GitHub logs the IP address of visitors for security, according to its own <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\">privacy statement</a>.</p>"
+          ]
+        },
+        {
+          "title": "Changes",
+          "html": [
+            "<p>If this policy changes, we publish it at this same address with the new update date at the top. This English text is a translation of the Spanish policy; if the two differ, the Spanish version prevails.</p>"
+          ]
+        }
+      ]
+    }
   }
 }

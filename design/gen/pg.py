@@ -36,8 +36,9 @@ toggleMotion: function () { self.setState({ paused: !paused }); }
 }"""
 
 
-def logic_carousel(n, ms=3800):
-    return """class Component extends DCLogic {
+def logic_carousel(n, ms=3800, start=0):
+    """start only changes the board's first item; 0 keeps the bytes of every board as they were."""
+    js = """class Component extends DCLogic {
 componentDidMount() {
 var self = this; var rm = false;
 try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -70,6 +71,7 @@ for (var k = 0; k < N; k++) { v['c' + k] = 'p' + ((((k - i) %% N) + N) %% N); v[
 return v;
 }
 }""" % (ms, n)
+    return js.replace('(st.i || 0)', f'(st.i == null ? {start} : st.i)') if start else js
 
 
 ARROW_L = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.500 5L7.500 12L14.500 19" style="fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
@@ -131,11 +133,21 @@ HELM_CSS += '\n' + FLAG_CSS
 YEAR = 2026
 
 
-def copyright(year=YEAR):
-    return f'© {year} Tero Games · <span class="uy">Hecho en Uruguay{FLAG_UY}</span>'
+MADE_IN = {'es': 'Hecho en Uruguay', 'en': 'Made in Uruguay'}
+HELM_TEXT = {'es': ('Quién está al timón', 'Quién está al timón de Tero Games (se abre en otra pestaña)'),
+             'en': ("Who's at the helm", 'Who is at the helm of Tero Games (opens in a new tab)')}
+
+
+def copyright(year=YEAR, lang='es'):
+    return f'© {year} Tero Games · <span class="uy">{MADE_IN.get(lang, MADE_IN["es"])}{FLAG_UY}</span>'
 
 
 COPYRIGHT = copyright()
+
+
+def helm_link(lang='es'):
+    text, aria = HELM_TEXT.get(lang, HELM_TEXT['es'])
+    return f'<a class="tim" href="https://barral.dev/" target="_blank" rel="noopener" aria-label="{aria}">{text}{HELM}</a>'
 
 
 def page(title, fonts, css, body, h, logic=None):

@@ -54,7 +54,7 @@ BODY = f'''<div style="width: 1440px; height: 1000px; box-sizing: border-box; pa
 <div style="display: flex; flex-direction: column; gap: 10px">
 <h2 class="disp h2">Medidas y movimiento</h2>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px"><div style="border-bottom: 1px solid rgba(233,255,251,.16)">{spec_a}</div><div style="border-bottom: 1px solid rgba(233,255,251,.16)">{spec_b}</div></div>
-<span class="cap" style="margin-top: 6px">En Reproducir, pasá el mouse por las botellas para ver el movimiento.</span>
+<span class="cap" style="margin-top: 6px">En Reproducir, pasa el puntero por las botellas para ver el movimiento.</span>
 </div>
 </div>'''
 

@@ -1,11 +1,14 @@
 {
   "order": 1,
   "page": true,
+  "alternate_names": ["Don Néstor", "Kiosco de Don Néstor"],
   "name": "El Kiosco de Don Néstor",
   "status": "Próximamente",
   "genre": "Sopa de letras",
   "bottle_line": "Sopa de letras · un kiosco de Montevideo",
   "tagline": "Sopas de letras con calma, para arreglar poco a poco el kiosco de Don Néstor.",
+  "seo_title": "El Kiosco de Don Néstor · Sopa de letras para Android",
+  "seo_description": "Juego de sopas de letras para Android, de Tero Games: resuélvelas con calma y arregla poco a poco el kiosco de Don Néstor en Montevideo.",
   "play_url": "https://play.google.com/store/apps/details?id=com.terogames.donnestor",
   "bottle": {
     "capture": "kiosco-dia.webp",
@@ -205,6 +208,8 @@
     "genre": "Word search",
     "bottle_line": "Word search · a newsstand in Montevideo",
     "tagline": "Calm word searches to fix up Don Néstor's newsstand, little by little.",
+    "seo_title": "El Kiosco de Don Néstor · Word search for Android",
+    "seo_description": "A word search game for Android by Tero Games: solve them at your own pace and fix up Don Néstor's newsstand in Montevideo, little by little.",
     "description": [
       "Don Néstor has reopened his newsstand in Montevideo, closed for years. You solve word searches, one at a time, and each one you finish for the first time gives you tickets. With them you fix it up and decorate it, and every time you come back it looks a little nicer.",
       "It is made for a quiet moment, with a mate by your side: no clock, no lives, no rush. It plays without internet and no ad ever interrupts a puzzle. Along the way, the puzzles fill an album of Uruguay, from mate and tango to murga and the Palacio Salvo."

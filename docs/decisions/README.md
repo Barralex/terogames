@@ -18,6 +18,7 @@ Architectural, design-porting and publishing decisions for **terogames.dev**, re
 | [0009](0009-links-glide-and-the-scroll-stays-plain.md) | Links glide, and the scroll stays the browser's | accepted | 2026-12-01 |
 | [0010](0010-build-the-pages-at-deploy-and-keep-the-policy-in-the-json.md) | Build the pages at deploy time, and keep a game's policy inside its JSON | accepted | 2026-12-01 |
 | [0011](0011-two-languages-spanish-and-english.md) | Two languages: neutral Spanish by default, English under `/en/` | accepted | 2026-12-05 |
+| [0012](0012-structured-data-and-search-wording.md) | Structured data (JSON-LD) and search wording on the site pages | accepted | 2026-12-05 |
 
 ## Rules
 

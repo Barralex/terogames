@@ -151,7 +151,7 @@ class Loading(Case):
             self.assertEqual(GM.youtube_id(v), '', v)
 
     def test_trailer(self):
-        self.assertEqual(self.one({'trailer': {'youtube': 'https://youtu.be/dQw4w9WgXcQ'}})['trailer'], {'id': 'dQw4w9WgXcQ', 'img': ''})
+        self.assertEqual(self.one({'trailer': {'youtube': 'https://youtu.be/dQw4w9WgXcQ'}})['trailer'], {'id': 'dQw4w9WgXcQ', 'img': '', 'uploaded': ''})
         self.assertEqual(self.one({'trailer': 'dQw4w9WgXcQ'})['trailer']['id'], 'dQw4w9WgXcQ')
         self.assertIsNone(self.one({'trailer': {'youtube': ''}})['trailer'])
         self.assertIsNone(self.one({'trailer': None})['trailer'])
@@ -242,7 +242,7 @@ class Loading(Case):
         self.assertNotIn('english_url', p)
         body = priv.p1(p, back='/juegos/uno/', alt={'es': '/juegos/uno/privacidad/', 'en': '/en/games/uno/privacy/'})[1]
         self.assertNotIn('javascript:', body)
-        self.assertIn('<a class="lnk" href="/en/games/uno/privacy/" lang="en" hreflang="en">Read in English</a>', body)
+        self.assertNotIn('Read in English', body)
 
     def test_scene_counts(self):
         def scenes(n):
@@ -397,12 +397,62 @@ class GamePage(Case):
         self.assertIn('aria-label="Abrir"', body)
 
     def test_play_badge(self):
-        body, css = html_of(self.one({'play_url': 'https://play.google.com/store/apps/details?id=a.b'}))
+        body, css = html_of(self.one({'status': 'Publicado', 'play_url': 'https://play.google.com/store/apps/details?id=a.b'}))
         self.assertEqual(body.count('<a class="gp" href="https://play.google.com/store/apps/details?id=a.b"><img src="/assets/img/google-play-badge-es.png"'), 2)
         self.assertEqual(body.count('alt="Descargar en Google Play"'), 2)
         self.assertNotIn('class="btn"', body)
         self.assertEqual(body.count(gsite.TRADEMARK), 1)
         self.assertIn('.gp img{', css)
+
+    PLAY = 'https://play.google.com/store/apps/details?id=a.b'
+
+    def test_published_with_a_listing_gets_the_badge(self):
+        for status in ('Publicado', ' publicado ', 'PUBLICADO'):
+            body, css = html_of(self.one({'status': status, 'play_url': self.PLAY}))
+            self.assertEqual(body.count('class="gp"'), 2, status)
+            self.assertNotIn('class="soon"', body, status)
+            self.assertIn(gsite.TRADEMARK, body, status)
+            self.assertNotIn(gsite.TRADEMARKS_NAME['es'], body, status)
+            self.assertNotIn('.soon{', css, status)
+
+    def test_published_without_a_listing_shows_nothing(self):
+        for play in ('', 'https://example.com/x', 7):
+            body, css = html_of(self.one({'status': 'Publicado', 'play_url': play}))
+            for gone in ('class="gp"', 'class="soon"', 'class="tm"', 'class="btn"'):
+                self.assertNotIn(gone, body, play)
+
+    def test_not_published_shows_coming_soon(self):
+        """Unknown, missing or broken statuses count as not published, so no badge promises a download."""
+        for obj in ({'status': 'Próximamente'}, {'status': 'En desarrollo'}, {'status': 'Casi listo'}, {'status': 3}, {}, {'status': None}):
+            for play in (None, self.PLAY):
+                o = dict(obj, play_url=play) if play else obj
+                g = self.one(o)
+                self.assertFalse(g['published'], o)
+                body, css = html_of(g)
+                self.assertNotIn('class="gp"', body, o)
+                self.assertNotIn('google-play-badge', body, o)
+                self.assertEqual(body.count('<p class="soon"><span class="soonk">Próximamente</span> <span class="soonl">en Google Play</span></p>'), 2, o)
+                self.assertNotIn('<a class="soon', body, o)
+                self.assertEqual(body.count(gsite.TRADEMARKS_NAME['es']), 1, o)
+                self.assertNotIn(gsite.TRADEMARK, body, o)
+                self.assertIn('.soon{', css, o)
+                self.assertNotIn('.gp img{', css, o)
+
+    def test_coming_soon_has_a_still_pose(self):
+        """Reduced motion pauses the shimmer at its first frame, where the highlight is off the text."""
+        self.assertIn('@keyframes soonsh{0%,58%{background-position:100% 0}', gsite.SOON_CSS)
+        self.assertIn('100% 0 / 260% 100%', gsite.SOON_CSS)
+
+    def test_header_has_no_download_button(self):
+        for lang in ('es', 'en'):
+            head = gsite.header(lang=lang)
+            self.assertNotIn('hcta', head, lang)
+            self.assertNotIn('Descargar', head)
+            self.assertNotIn('Download', head)
+            self.assertIn('class="lsw"', head)
+        body, _ = html_of(self.one({'status': 'Publicado', 'play_url': self.PLAY}))
+        self.assertNotIn('class="hcta"', body)
+        self.assertNotIn('class="hcta"', g3.page()[1])
 
     def test_no_play_url_no_badge_no_trademark(self):
         for obj in ({}, {'play_url': 'https://example.com/x'}, {'play_url': 7}):
@@ -417,11 +467,50 @@ class GamePage(Case):
         for href in (None, '', 5, 'javascript:alert(1)', 'http://play.google.com/x'):
             self.assertEqual(gsite.stores(href=href), '', href)
 
-    def test_the_board_keeps_its_stand_in_button(self):
-        _, body = g3.page()
-        self.assertEqual(body.count('class="btn" href="#"'), 2)
+    def test_the_board_shows_coming_soon_like_the_site(self):
+        css, body = g3.page()
+        self.assertEqual(body.count('<p class="soon">'), 2)
+        self.assertNotIn('class="btn"', body)
         self.assertNotIn('class="gp"', body)
         self.assertNotIn(gsite.TRADEMARK, body)
+        self.assertEqual(body.count(gsite.TRADEMARKS_NAME['es']), 1)
+        self.assertIn('.soon{', css)
+
+    def test_no_status_chip_whatever_the_status(self):
+        """The store line says whether the game is out, so the hero never repeats it in a chip."""
+        cases = [({'status': 'Próximamente'}, 'Próximamente'), ({'status': 'En desarrollo'}, 'En desarrollo'),
+                 ({'status': 'Publicado', 'play_url': self.PLAY}, 'Publicado'), ({'status': 'Publicado'}, 'Publicado'),
+                 ({}, 'Próximamente'), ({'status': 7}, 'Próximamente')]
+        for obj, word in cases:
+            body, css = html_of(self.one(dict(obj, genre='Sopa de letras')))
+            hero = body.split('<h1', 1)[0]
+            self.assertNotIn('chipa', body, obj)
+            self.assertNotIn('chipa', css, obj)
+            self.assertNotIn(f'>{word}</span>', hero, obj)
+            self.assertEqual(hero.count('<span class="chip">Sopa de letras</span>'), 1, obj)
+        self.assertNotIn('chipa', g3.page()[1])
+        self.assertIn('<span class="chip">[Género]</span>', g3.page()[1])
+
+    def test_no_genre_no_chip_row(self):
+        for genre in (None, '', '   ', 5, ['x']):
+            self.assertEqual(gsite.chips(genre=genre), '', genre)
+        body, _ = html_of(self.one({'status': 'Próximamente'}))
+        self.assertNotIn('class="chip', body.split('<h1', 1)[0])
+
+    def test_chips_match_across_languages(self):
+        doc = load_check().Doc
+        for obj in ({'status': 'Próximamente', 'genre': 'Sopa', 'en': {'genre': 'Word search'}},
+                    {'status': 'Publicado', 'play_url': self.PLAY, 'genre': 'Sopa', 'en': {}},
+                    {'status': 'En desarrollo', 'en': {'status': 'Soon'}}):
+            self.t.game('uno', obj)
+            self.t.build()
+            sk = []
+            for page in ('juegos/uno/index.html', 'en/games/uno/index.html'):
+                d = doc()
+                d.feed(self.t.read(page))
+                sk.append([e[:3] for e in d.skeleton])
+                self.assertNotIn('chipa', self.t.read(page), obj)
+            self.assertEqual(sk[0], sk[1], obj)
 
     def test_badge_file_is_googles_png(self):
         png = (pg.HERE.parent.parent / gsite.BADGE.lstrip('/')).read_bytes()
@@ -469,7 +558,8 @@ class Policy(Case):
     def test_the_board_keeps_its_sample(self):
         css, body = priv.p1()
         self.assertEqual(body.count('<section id="s'), 15)
-        self.assertIn('Read in English', body)
+        self.assertNotIn('Read in English', body)
+        self.assertNotIn('class="lnk"', body)
 
 
 class Landing(Case):
@@ -596,7 +686,9 @@ class Build(Case):
         self.t.game('video', {'trailer': 'dQw4w9WgXcQ'})
         self.t.game('escenas', {'scenes': [{'title': 'a'}, {'title': 'b'}]})
         self.t.build()
-        self.assertNotIn('<script', self.t.read('juegos/quieto/index.html'))
+        quiet = self.t.read('juegos/quieto/index.html')
+        self.assertNotIn('carousel.js', quiet)
+        self.assertEqual(re.findall(r'<script[^>]*>', quiet), ['<script type="application/ld+json">'])
         self.assertNotIn('<script', self.t.read('juegos/quieto/privacidad/index.html'))
         self.assertIn('carousel.js', self.t.read('juegos/video/index.html'))
         self.assertIn('carousel.js', self.t.read('juegos/escenas/index.html'))
@@ -902,11 +994,12 @@ class Languages(Case):
         self.en({'en': {'privacy': {'sections': [{'title': 'Only', 'html': '<p>x</p>'}]}}})
         self.assertTrue(self.warned('the policy has 1 section(s) and the Spanish 2'))
 
-    def test_english_policy_page_says_the_spanish_prevails(self):
+    def test_policy_pages_carry_no_language_note(self):
         g = self.en(FULL)
         alt = {'es': '/juegos/uno/privacidad/', 'en': '/en/games/uno/privacy/'}
         body = priv.p1(g['privacy'], back='/en/games/uno/', lang='en', alt=alt)[1]
-        self.assertIn('Translated from the <a class="lnk" href="/juegos/uno/privacidad/" lang="es" hreflang="es">Spanish version</a>, which prevails if the two differ.', body)
+        for gone in ('Translated from', 'prevails', 'Spanish version', 'class="lnk"'):
+            self.assertNotIn(gone, body)
         for part in ('Privacy policy', 'In a nutshell', 'Contents', 'Back to the game', 'All games', '>W</text>'):
             self.assertIn(part, body)
         es = priv.p1(self.one(FULL, POLICY)['privacy'], back='/juegos/uno/', alt=alt)[1]
@@ -914,22 +1007,56 @@ class Languages(Case):
 
     def test_switch(self):
         sw = LG.switch('en', {'es': '/juegos/uno/', 'en': '/en/games/uno/'})
-        self.assertIn('<a href="/juegos/uno/" hreflang="es" lang="es" aria-label="Español">ES</a>', sw)
-        self.assertIn('<a href="/en/games/uno/" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a>', sw)
+        self.assertIn(f'<a href="/juegos/uno/" hreflang="es" lang="es" aria-label="Español">{LG.FLAGS["es"]}<span>ES</span></a>', sw)
+        self.assertIn(f'<a href="/en/games/uno/" hreflang="en" lang="en" aria-label="English" aria-current="page">{LG.FLAGS["en"]}<span>EN</span></a>', sw)
         self.assertEqual(sw.count('aria-current'), 1)
         self.assertIn('aria-label="Language"', sw)
         for bad in (None, 'x', {'es': None}, {'fr': '/fr/'}):
             out = LG.switch('es', bad)
             self.assertEqual(out.count('href="#"'), 2, bad)
             self.assertIn('lang="es" aria-label="Español" aria-current="page"', out)
-        self.assertIn('aria-current="page">ES', LG.switch('klingon'))
+        self.assertIn('aria-current="page"><svg class="lsf" viewBox="0 0 270 180"', LG.switch('klingon'))
         self.assertIn('.lsw', LG.CSS)
         self.assertIn(':focus-visible', LG.CSS)
+
+    def test_english_coming_soon_follows_the_spanish_status(self):
+        play = 'https://play.google.com/store/apps/details?id=x'
+        self.t.game('uno', {'status': 'Próximamente', 'play_url': play, 'en': {'status': 'Out now'}})
+        self.t.game('dos', {'status': 'Publicado', 'play_url': play, 'en': {'status': 'Soon'}})
+        self.t.build()
+        uno = self.t.read('en/games/uno/index.html')
+        self.assertIn('<p class="soon"><span class="soonk">Coming soon</span> <span class="soonl">to Google Play</span></p>', uno)
+        self.assertIn('Google Play is a trademark of Google LLC.', uno)
+        self.assertNotIn('google-play-badge', uno)
+        dos = self.t.read('en/games/dos/index.html')
+        self.assertIn('google-play-badge-en.png', dos)
+        self.assertNotIn('class="soon"', dos)
+        for slug, en in (('uno', 'en/games/uno/index.html'), ('dos', 'en/games/dos/index.html')):
+            self.assertEqual(Skeleton(self.t.read(f'juegos/{slug}/index.html')).tags, Skeleton(self.t.read(en)).tags, slug)
+
+    def test_flags(self):
+        uy, us = LG.FLAGS['es'], LG.FLAGS['en']
+        for flag in (uy, us):
+            self.assertIn('viewBox="0 0 270 180" width="27" height="18"', flag)
+            self.assertIn('rx="25" style="fill: none; stroke: currentColor; stroke-width: 10"', flag)
+            self.assertNotIn('preserveAspectRatio', flag)
+            self.assertIn('aria-hidden="true"', flag)
+            self.assertNotIn(' id=', flag)
+        self.assertEqual(re.search(r'<path d="([^"]*)" style="fill: #0038A8"', uy).group(1).count('Z'), 4)
+        sun = re.search(r'<path d="([^"]*)" style="fill: #FCD116', uy).group(1)
+        self.assertEqual(sun.count('Z'), 16)
+        self.assertEqual(re.search(r'<path d="([^"]*)" style="fill: #B22234"', us).group(1).count('Z'), 7)
+        self.assertEqual(re.search(r'<path d="([^"]*)" style="fill: #FFFFFF"', us).group(1).count('Z'), 50)
+        self.assertIn('<rect width="108" height="96.92" style="fill: #3C3B6E">', us)
+        sw = LG.switch('es')
+        self.assertEqual(sw.count('class="lsf"'), 2)
+        self.assertIn('.lsf{', LG.CSS)
 
     def test_the_boards_draw_the_switch(self):
         for body in (w3.BODY, g3.page()[1], priv.p1()[1]):
             self.assertIn('class="lsw"', body)
-            self.assertIn('aria-current="page">ES</a>', body)
+            self.assertIn('aria-current="page"><svg class="lsf" viewBox="0 0 270 180"', body)
+            self.assertIn('<span>ES</span></a>', body)
 
     def test_built_pages_in_both_languages(self):
         self.t.game('uno', FULL, POLICY)
@@ -959,7 +1086,7 @@ class Languages(Case):
         game = self.t.read('en/games/uno/index.html')
         self.assertIn('href="/en/games/uno/privacy/">Read the policy', game)
         self.assertIn('<a href="/en/">All games</a>', game)
-        self.assertIn('Read in English', self.t.read('juegos/uno/privacidad/index.html'))
+        self.assertNotIn('Read in English', self.t.read('juegos/uno/privacidad/index.html'))
 
     def test_a_partial_translation_keeps_the_markup_the_same(self):
         self.t.game('uno', dict(FULL, en={'genre': 'Word search'}), POLICY)
@@ -973,7 +1100,7 @@ class Languages(Case):
         self.assertEqual(sum('missing.png' in w for w in self.t.warnings), 1)
 
     def test_english_badge(self):
-        self.t.game('uno', {'play_url': 'https://play.google.com/store/apps/details?id=x'})
+        self.t.game('uno', {'status': 'Publicado', 'play_url': 'https://play.google.com/store/apps/details?id=x'})
         self.t.build()
         es, en = self.t.read('juegos/uno/index.html'), self.t.read('en/games/uno/index.html')
         self.assertIn('<img src="/assets/img/google-play-badge-en.png" width="230" height="89" alt="Get it on Google Play">', en)
@@ -1017,6 +1144,327 @@ class Copy(Case):
         """Animations are paused under reduced motion, so the first frame must show the whole drawing."""
         self.assertIn('@keyframes icdr{0%,62%{stroke-dashoffset:0;opacity:1}', icons.CSS)
         self.assertIn('@keyframes icpg{0%,35%{transform:scaleX(1)}', icons.CSS)
+
+
+def ld_of(page):
+    """The JSON-LD blocks of a built page, parsed."""
+    return [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
+
+
+def node(data, kind):
+    return next(n for n in data['@graph'] if kind in (n['@type'] if isinstance(n['@type'], list) else [n['@type']]))
+
+
+class StructuredData(Case):
+    def game_ld(self, obj, lang='es', policy=None):
+        self.t.game('uno', obj, policy)
+        self.t.build()
+        page = self.t.read('juegos/uno/index.html' if lang == 'es' else 'en/games/uno/index.html')
+        blocks = ld_of(page)
+        self.assertEqual(len(blocks), 1)
+        return node(blocks[0], 'VideoGame'), blocks[0], page
+
+    def test_landing_has_the_studio_and_the_site(self):
+        self.t.build()
+        for rel, home, lang in (('index.html', 'https://terogames.dev/', 'es'), ('en/index.html', 'https://terogames.dev/en/', 'en')):
+            data, = ld_of(self.t.read(rel))
+            self.assertEqual(data['@context'], 'https://schema.org')
+            site, org = node(data, 'WebSite'), node(data, 'Organization')
+            self.assertEqual(data['@graph'][0], site)
+            self.assertEqual((site['url'], site['inLanguage'], site['publisher']), (home, lang, {'@id': 'https://terogames.dev/#org'}))
+            self.assertEqual((org['name'], org['url'], org['email']), ('Tero Games', 'https://terogames.dev/', 'hello@terogames.dev'))
+            self.assertIn('terogames', org['alternateName'])
+            self.assertEqual(org['logo']['url'], 'https://terogames.dev/assets/img/logo.png')
+            self.assertEqual(org['address']['addressCountry'], 'UY')
+            self.assertIn('Uruguay', org['description'])
+        self.assertIn('Estudio', node(ld_of(self.t.read('index.html'))[0], 'Organization')['description'])
+        self.assertIn('studio', node(ld_of(self.t.read('en/index.html'))[0], 'Organization')['description'])
+
+    def test_the_logo_is_a_square_png_of_112_or_more(self):
+        import struct
+        data = (site_page.ROOT / 'assets' / 'img' / 'logo.png').read_bytes()
+        w, h = struct.unpack('>II', data[16:24])
+        self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual(w, h)
+        self.assertGreaterEqual(w, 112)
+
+    def test_boards_carry_no_json_ld(self):
+        for board in ('W3-Mar.dc.html', 'G3-Vitrina.dc.html', 'P1-Carta.dc.html'):
+            self.assertNotIn('ld+json', (pg.HERE.parent / 'canvas' / 'project' / board).read_text(encoding='utf-8'))
+
+    def test_a_full_game(self):
+        for n in ('a.webp', 'c.webp'):
+            self.t.image('uno', n)
+        game, data, _ = self.game_ld(dict(FULL, alternate_names=['Unito', 'Uno', ' Unito ', 7], captures=['a.webp'],
+                                          ficha={'plataforma': 'Android', 'idioma': 'Español', 'precio': 'Gratis, con anuncios'},
+                                          play_url='https://play.google.com/store/apps/details?id=dev.terogames.uno',
+                                          trailer={'youtube': 'dQw4w9WgXcQ', 'cover': 'c.webp', 'uploaded': '2026-11-30'}))
+        url = 'https://terogames.dev/juegos/uno/'
+        self.assertEqual(data['@graph'][0]['url'], url)
+        self.assertEqual(game['@type'], ['VideoGame', 'MobileApplication'])
+        self.assertEqual((game['name'], game['url'], game['alternateName']), ('Uno', url, ['Unito']))
+        self.assertEqual((game['operatingSystem'], game['gamePlatform'], game['applicationCategory']), ('Android', 'Android', 'GameApplication'))
+        self.assertEqual((game['genre'], game['inLanguage'], game['description']), ('Sopa', ['es'], 'Uno.'))
+        self.assertEqual(game['image'], 'https://terogames.dev/assets/games/uno/a.webp')
+        self.assertEqual(game['author'], {'@id': 'https://terogames.dev/#org'})
+        self.assertEqual(game['offers'], {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'})
+        self.assertEqual(game['installUrl'], 'https://play.google.com/store/apps/details?id=dev.terogames.uno')
+        tr = game['trailer']
+        self.assertEqual((tr['@type'], tr['uploadDate'], tr['thumbnailUrl']), ('VideoObject', '2026-11-30', 'https://terogames.dev/assets/games/uno/c.webp'))
+        self.assertTrue(tr['name'] and tr['description'])
+        self.assertEqual(node(data, 'Organization')['@id'], 'https://terogames.dev/#org')
+        self.assertTrue(self.warned('alternate name 4 is not text'))
+
+    def test_missing_fields_are_left_out(self):
+        game, data, _ = self.game_ld({})
+        self.assertEqual(game['name'], 'uno')
+        for key in ('alternateName', 'description', 'genre', 'gamePlatform', 'operatingSystem', 'inLanguage', 'image',
+                    'offers', 'installUrl', 'sameAs', 'trailer'):
+            self.assertNotIn(key, game, key)
+        self.assertEqual(data['@graph'][0]['url'], 'https://terogames.dev/juegos/uno/')
+
+    def test_wrong_fields_never_crash(self):
+        game, _, _ = self.game_ld({'alternate_names': {'x': 1}, 'ficha': {'precio': 0, 'idioma': ['es']}, 'status': 3,
+                                   'trailer': {'youtube': 'dQw4w9WgXcQ', 'uploaded': 'ayer'}, 'play_url': 5})
+        for key in ('alternateName', 'offers', 'inLanguage', 'installUrl', 'trailer'):
+            self.assertNotIn(key, game, key)
+        self.assertTrue(self.warned('"alternate_names" is not a list'))
+        self.assertTrue(self.warned('trailer "uploaded": not a date'))
+
+    def test_play_link_only_once_published(self):
+        play = 'https://play.google.com/store/apps/details?id=dev.terogames.uno'
+        for status, there in (('Próximamente', False), ('En desarrollo', False), (None, False), ('Publicado', True), (' publicado ', True)):
+            obj = {'play_url': play} if status is None else {'play_url': play, 'status': status}
+            game, _, _ = self.game_ld(obj)
+            self.assertEqual('installUrl' in game, there, status)
+            self.assertEqual('sameAs' in game, there, status)
+            self.assertEqual('operatingSystem' in game, True)
+
+    def test_the_english_status_does_not_publish(self):
+        play = 'https://play.google.com/store/apps/details?id=dev.terogames.uno'
+        game, _, _ = self.game_ld({'play_url': play, 'status': 'Próximamente', 'en': {'status': 'Out now'}}, lang='en')
+        self.assertNotIn('installUrl', game)
+
+    def test_no_upload_date_no_video(self):
+        game, _, _ = self.game_ld({'trailer': {'youtube': 'dQw4w9WgXcQ'}})
+        self.assertNotIn('trailer', game)
+        self.assertFalse(self.warned('uploaded'))
+        game, _, _ = self.game_ld({'trailer': {'youtube': 'dQw4w9WgXcQ', 'uploaded': '2026-11-30'}})
+        self.assertEqual(game['trailer']['thumbnailUrl'], 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg')
+
+    def test_free_only_when_the_data_says_so(self):
+        for price, free in (('Gratis, con anuncios', True), ('gratuito', True), ('US$ 2', False), ('', False), ('Gratisimo', False)):
+            game, _, _ = self.game_ld({'ficha': {'precio': price}})
+            self.assertEqual('offers' in game, free, price)
+
+    def test_languages(self):
+        self.assertEqual(GM.languages('Español e inglés'), ['es', 'en'])
+        self.assertEqual(GM.languages('Klingon'), [])
+        self.assertEqual(GM.languages(None), [])
+
+    def test_escaping_can_never_close_the_script(self):
+        evil = '</script><script>alert(1)</script><!-- & "x"'
+        _, data, page = self.game_ld({'name': evil, 'tagline': evil, 'description': [evil], 'alternate_names': [evil + '2']})
+        head = page.split('</head>')[0]
+        self.assertEqual(head.count('</script>'), 1)
+        self.assertNotIn('<!--', head)
+        game = node(data, 'VideoGame')
+        self.assertEqual(game['name'], evil)
+        self.assertEqual(game['alternateName'], [evil + '2'])
+        self.assertIn('\\u003c/script\\u003e', head)
+        import ld
+        self.assertEqual(json.loads(ld.dumps({'a': evil})), {'a': evil})
+
+    def test_non_breaking_spaces_become_plain(self):
+        game, _, _ = self.game_ld({'name': 'Don\u00a0Néstor', 'alternate_names': ['El\u00a0Don']})
+        self.assertEqual((game['name'], game['alternateName']), ('Don Néstor', ['El Don']))
+
+    def test_english_values(self):
+        game, data, _ = self.game_ld(FULL, lang='en')
+        url = 'https://terogames.dev/en/games/uno/'
+        self.assertEqual((game['url'], game['genre'], game['description']), (url, 'Word search', 'One.'))
+        self.assertEqual(game['inLanguage'], ['es'])
+        page = data['@graph'][0]
+        self.assertEqual((page['url'], page['inLanguage'], page['isPartOf']), (url, 'en', {'@id': 'https://terogames.dev/en/#website'}))
+
+    def test_alternate_names_in_english(self):
+        self.t.game('uno', {'alternate_names': ['Unito'], 'en': {'alternate_names': ['Little One']}})
+        es = next(g for g in GM.load(self.t.data, self.t.assets, self.t.warnings.append, 'es'))
+        en = next(g for g in GM.load(self.t.data, self.t.assets, self.t.warnings.append, 'en'))
+        self.assertEqual((es['facts']['alternate_names'], en['facts']['alternate_names']), (['Unito'], ['Little One']))
+        self.t.game('uno', {'alternate_names': ['Unito'], 'en': {}})
+        en = next(g for g in GM.load(self.t.data, self.t.assets, self.t.warnings.append, 'en'))
+        self.assertEqual(en['facts']['alternate_names'], ['Unito'])
+
+    def test_page_false_has_no_data(self):
+        self.t.game('uno', {'page': False, 'play_url': 'https://play.google.com/store/apps/details?id=x', 'status': 'Publicado'})
+        g = self.t.load()[0]
+        self.assertIsNone(g['facts'])
+        self.t.build()
+        self.assertFalse((self.t.root / 'juegos' / 'uno').exists())
+        self.assertNotIn('VideoGame', self.t.read('index.html'))
+
+    def test_policy_pages_carry_none(self):
+        self.game_ld(FULL, policy=POLICY)
+        for rel in ('juegos/uno/privacidad/index.html', 'en/games/uno/privacy/index.html'):
+            self.assertNotIn('<script', self.t.read(rel))
+
+    def test_both_languages_keep_the_same_markup(self):
+        self.t.game('uno', FULL, POLICY)
+        self.t.build()
+        self.assertEqual(Skeleton(self.t.read('juegos/uno/index.html')).tags, Skeleton(self.t.read('en/games/uno/index.html')).tags)
+        self.assertEqual(Skeleton(self.t.read('index.html')).tags, Skeleton(self.t.read('en/index.html')).tags)
+
+
+class Seo(Case):
+    def test_landing_titles_and_descriptions(self):
+        self.t.build()
+        es, en = self.t.read('index.html'), self.t.read('en/index.html')
+        self.assertIn('<title>Tero Games · Juegos de ingenio hechos en Uruguay</title>', es)
+        self.assertIn('<title>Tero Games · Puzzle games made in Uruguay</title>', en)
+        self.assertIn('<meta name="description" content="Tero Games es un estudio independiente de Uruguay.', es)
+        self.assertIn('<meta name="description" content="Tero Games is an independent studio from Uruguay.', en)
+        for page in (es, en):
+            self.assertIn('<meta property="og:site_name" content="Tero Games">', page)
+            title = re.search(r'<title>(.*?)</title>', page).group(1)
+            self.assertIn(f'<meta property="og:title" content="{title}">', page)
+            self.assertIn(f'<meta name="twitter:title" content="{title}">', page)
+            self.assertLessEqual(len(title), 60)
+
+    def test_the_visible_landing_is_untouched(self):
+        body = w3.landing([], 'es', {k: LG.home(k) for k in LG.LANGS})[1]
+        self.assertNotIn('Juegos de ingenio hechos en Uruguay', body)
+        self.assertNotIn('estudio independiente de Uruguay. Hacemos juegos de ingenio con historias, hechos', body)
+
+    def test_game_seo_fields(self):
+        self.t.game('uno', {'name': 'Uno', 'tagline': 'Línea visible.', 'seo_title': 'Uno · Sopa para Android',
+                            'seo_description': 'Una sopa de letras para Android, de Tero Games.',
+                            'en': {'seo_title': 'Uno · Word search for Android', 'seo_description': 'A word search for Android by Tero Games.'}})
+        self.t.build()
+        es, en = self.t.read('juegos/uno/index.html'), self.t.read('en/games/uno/index.html')
+        self.assertIn('<title>Uno · Sopa para Android</title>', es)
+        self.assertIn('<meta property="og:title" content="Uno · Sopa para Android">', es)
+        self.assertIn('<meta name="description" content="Una sopa de letras para Android, de Tero Games.">', es)
+        self.assertIn('<meta name="twitter:description" content="Una sopa de letras para Android, de Tero Games.">', es)
+        self.assertIn('Línea visible.', es.split('</head>')[1])
+        self.assertIn('<title>Uno · Word search for Android</title>', en)
+        self.assertIn('<meta name="description" content="A word search for Android by Tero Games.">', en)
+        self.assertEqual(node(ld_of(es)[0], 'VideoGame')['description'], 'Una sopa de letras para Android, de Tero Games.')
+        self.assertEqual(ld_of(es)[0]['@graph'][0]['name'], 'Uno · Sopa para Android')
+
+    def test_missing_seo_fields_fall_back_quietly(self):
+        g = self.one({'name': 'Uno', 'tagline': 'Línea.'})
+        self.assertEqual((g['page_title'], g['desc']), ('Uno · Tero Games', 'Línea.'))
+        self.assertEqual(self.t.warnings, [])
+
+    def test_wrong_or_empty_seo_fields_fall_back_with_a_warning(self):
+        for bad in (7, ['x'], '', '   '):
+            self.t.warnings.clear()
+            g = self.one({'name': 'Uno', 'tagline': 'Línea.', 'seo_title': bad, 'seo_description': bad})
+            self.assertEqual((g['page_title'], g['desc']), ('Uno · Tero Games', 'Línea.'), bad)
+            self.assertTrue(self.warned('"seo_title"'), bad)
+            self.assertTrue(self.warned('"seo_description"'), bad)
+
+    def test_seo_fields_are_cleaned_and_escaped_once(self):
+        g = self.one({'seo_title': 'A \u2014 "B" <i>', 'seo_description': 'x' * 170})
+        self.assertEqual(g['page_title'], 'A, "B" <i>')
+        self.assertTrue(self.warned('"seo_description" has 170 characters'))
+        self.t.build()
+        self.assertIn('<title>A, &quot;B&quot; &lt;i&gt;</title>', self.t.read('juegos/uno/index.html'))
+
+    def test_english_seo_falls_back_to_the_spanish_with_a_warning(self):
+        self.t.game('uno', {'seo_title': 'Uno · Sopa', 'en': {'name': 'Uno'}})
+        en = next(g for g in GM.load(self.t.data, self.t.assets, self.t.warnings.append, 'en'))
+        self.assertEqual(en['page_title'], 'Uno · Sopa')
+        self.assertTrue(self.warned('[en]: no "seo_title"'))
+
+    def test_don_nestor_titles_fit(self):
+        for lang in LG.LANGS:
+            for g in GM.load(lang=lang, warn=lambda m: None):
+                if g['page']:
+                    self.assertLessEqual(len(g['page_title']), 60, g['slug'])
+                    self.assertLessEqual(len(g['desc']), 160, g['slug'])
+
+
+def load_check():
+    import importlib.util
+    path = site_page.ROOT / '.github' / 'scripts' / 'check.py'
+    spec = importlib.util.spec_from_file_location('check_gate', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Gate(unittest.TestCase):
+    """The JSON-LD and head rules of .github/scripts/check.py, on pages written here."""
+
+    def setUp(self):
+        self.c = load_check()
+        self.c.expected_base = lambda: 'https://terogames.dev/'
+
+    def doc(self, title='Tero Games', desc='Una línea.', ld=None, canonical='https://terogames.dev/'):
+        block = f'<script type="application/ld+json">{ld}</script>' if ld is not None else ''
+        d = self.c.Doc()
+        d.feed(f'<!doctype html><html lang="es"><head><title>{title}</title><meta name="description" content="{desc}">'
+               f'<link rel="canonical" href="{canonical}">{block}</head><body></body></html>')
+        d.close()
+        return d
+
+    def run_gate(self, fn, *args):
+        self.c.problems.clear()
+        self.c.warnings.clear()
+        fn(*args)
+        return list(self.c.problems), list(self.c.warnings)
+
+    def good_ld(self, url='https://terogames.dev/'):
+        import ld
+        return ld.dumps({'@context': 'https://schema.org', '@graph': [{'@type': 'WebSite', 'url': url}]})
+
+    def test_good_page_passes(self):
+        self.assertEqual(self.run_gate(self.c.check_structured, 'index.html', self.doc(ld=self.good_ld()), 'home'), ([], []))
+        self.assertEqual(self.run_gate(self.c.check_head, 'index.html', self.doc()), ([], []))
+
+    def test_json_ld_that_does_not_parse(self):
+        problems, _ = self.run_gate(self.c.check_structured, 'index.html', self.doc(ld='{"@context": '), 'home')
+        self.assertTrue(any('does not parse' in p for p in problems))
+
+    def test_main_url_must_be_the_canonical(self):
+        problems, _ = self.run_gate(self.c.check_structured, 'index.html', self.doc(ld=self.good_ld('https://terogames.dev/en/')), 'home')
+        self.assertTrue(any('main url' in p for p in problems))
+
+    def test_a_policy_page_carries_none(self):
+        problems, _ = self.run_gate(self.c.check_structured, 'p.html', self.doc(ld=self.good_ld()), 'privacy')
+        self.assertTrue(any('policy page' in p for p in problems))
+        self.assertEqual(self.run_gate(self.c.check_structured, 'p.html', self.doc(), 'privacy'), ([], []))
+
+    def test_a_game_page_needs_one(self):
+        problems, _ = self.run_gate(self.c.check_structured, 'g.html', self.doc(), 'game')
+        self.assertTrue(any('no JSON-LD' in p for p in problems))
+
+    def test_a_missing_local_image_fails(self):
+        import ld
+        data = ld.dumps({'@context': 'https://schema.org', '@graph': [{'url': 'https://terogames.dev/', 'image': 'https://terogames.dev/assets/nope.png'}]})
+        problems, _ = self.run_gate(self.c.check_structured, 'index.html', self.doc(ld=data), 'home')
+        self.assertTrue(any('assets/nope.png' in p for p in problems))
+
+    def test_title_and_description_lengths(self):
+        problems, warnings = self.run_gate(self.c.check_head, 'x.html', self.doc(title='x' * 65, desc='y' * 170))
+        self.assertEqual(problems, [])
+        self.assertEqual(len(warnings), 2)
+        problems, _ = self.run_gate(self.c.check_head, 'x.html', self.doc(title='x' * 71))
+        self.assertTrue(any('over 70' in p for p in problems))
+        problems, _ = self.run_gate(self.c.check_head, 'x.html', self.doc(title='', desc=''))
+        self.assertEqual(len(problems), 2)
+        problems, _ = self.run_gate(self.c.check_head, 'x.html', self.doc(title='A — B'))
+        self.assertTrue(any('em dash' in p for p in problems))
+
+    def test_missing_seo_fields_only_warn(self):
+        problems, warnings = self.run_gate(self.c.check_seo_fields, 'data/games/uno.json', {'seo_title': 'Uno', 'en': {'seo_description': ' '}})
+        self.assertEqual(problems, [])
+        self.assertEqual(sorted(warnings), sorted(['data/games/uno.json: no seo_description, the page falls back to its name or tagline',
+                                                   'data/games/uno.json: no en.seo_title, the page falls back to its name or tagline',
+                                                   'data/games/uno.json: no en.seo_description, the page falls back to its name or tagline']))
+        self.assertEqual(self.run_gate(self.c.check_seo_fields, 'x', {'seo_title': 'a', 'seo_description': 'b', 'en': {'seo_title': 'c', 'seo_description': 'd'}}), ([], []))
 
 
 if __name__ == '__main__':

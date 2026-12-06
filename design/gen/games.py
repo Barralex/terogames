@@ -21,7 +21,8 @@ MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 # From board G0-Campos. Going over only warns.
-LIMITS = {'name': 24, 'tagline': 80, 'description': 300, 'scene title': 32, 'scene text': 140, 'closing': 48}
+LIMITS = {'name': 24, 'tagline': 80, 'description': 300, 'scene title': 32, 'scene text': 140, 'closing': 48,
+          'seo_title': 60, 'seo_description': 160}
 MAX_SCENES = 6
 DEFAULT_ORDER = 1000
 DEFAULT_STATUS = 'Próximamente'
@@ -31,9 +32,15 @@ STATUS_EN = {'Publicado': 'Out now', 'Próximamente': 'Coming soon', 'En desarro
 DEFAULT_FOCUS = '50% 30%'
 FICHA = [('genero', 'Género'), ('plataforma', 'Plataforma'), ('idioma', 'Idioma'), ('precio', 'Precio'), ('edad', 'Edad')]
 FICHA_EN = dict(zip([k for k, _ in FICHA], ('Genre', 'Platform', 'Language', 'Price', 'Age')))
-TRANSLATED = ('name', 'status', 'genre', 'bottle_line', 'tagline', 'closing')
+TRANSLATED = ('name', 'status', 'genre', 'bottle_line', 'tagline', 'closing', 'seo_title', 'seo_description')
 ICONS = ('phone', 'stats', 'ads', 'adult')
 SCENES = ('dia', 'tarde', 'noche')
+PUBLISHED = 'publicado'
+FREE = re.compile(r'^\s*(gratis|gratuito|gratuita|free)\b', re.I)
+# The language names a ficha may use, read from its Spanish line.
+LANG_CODES = {'español': 'es', 'castellano': 'es', 'spanish': 'es', 'inglés': 'en', 'ingles': 'en', 'english': 'en',
+              'portugués': 'pt', 'portugues': 'pt', 'portuguese': 'pt'}
+MAX_NAMES = 5
 
 
 def _say(msg):
@@ -139,6 +146,8 @@ def translated(raw, lang, slug, warn=_say):
     say = warn if block is not None else (lambda m: None)
     block = block or {}
     out = {k: v for k, v in raw.items() if k not in LG.LANGS}
+    if block.get('alternate_names') is not None:
+        out['alternate_names'] = block['alternate_names']   # names rarely change with the language, so no warning
 
     for key in TRANSLATED:
         es, other = raw.get(key), block.get(key)
@@ -287,6 +296,61 @@ def _privacy(raw, name, where, warn, lang='es'):
             'fallback': p.get('_fallback') is True}
 
 
+def _flat(s):
+    """The page keeps its non-breaking spaces; structured data wants plain ones."""
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def alternate_names(v, name, where, warn):
+    if v is None:
+        return []
+    if isinstance(v, str):
+        v = [v]
+    if not isinstance(v, list):
+        warn(f'{where}: "alternate_names" is not a list, ignored')
+        return []
+    out = []
+    for k, it in enumerate(v):
+        if not isinstance(it, str):
+            warn(f'{where}: alternate name {k + 1} is not text, skipped')
+            continue
+        it = _flat(_clean(it, f'{where}: alternate name {k + 1}', warn))
+        if it and it != name and it not in out:
+            out.append(it)
+    if len(out) > MAX_NAMES:
+        warn(f'{where}: {len(out)} alternate names, only the first {MAX_NAMES} are used')
+    return out[:MAX_NAMES]
+
+
+def iso_date(v, where, warn):
+    if v is None or v == '':
+        return ''
+    try:
+        return datetime.date.fromisoformat(v.strip()).isoformat()
+    except (AttributeError, ValueError):
+        warn(f'{where}: not a date like 2026-11-27, left out')
+        return ''
+
+
+def languages(v):
+    if not isinstance(v, str):
+        return []
+    out = []
+    for word in re.findall(r'[^\W\d_]+', v.lower()):
+        code = LANG_CODES.get(word)
+        if code and code not in out:
+            out.append(code)
+    return out
+
+
+def _seo(raw, key, where, warn, default):
+    """Search wording, kept apart from the visible copy; an empty one is a mistake worth a warning."""
+    v = raw.get(key)
+    if isinstance(v, str) and not v.strip():
+        warn(f'{where}: "{key}" is empty, the default is used')
+    return _text(raw, key, where, warn, default=default, limit=LIMITS[key])
+
+
 def normalize(slug, raw, assets=ASSETS, warn=_say, lang='es'):
     """Text comes back escaped, except 'title' and 'desc', which site_page.emit() escapes."""
     lang = LG.pick(lang)
@@ -294,6 +358,7 @@ def normalize(slug, raw, assets=ASSETS, warn=_say, lang='es'):
     if not isinstance(raw, dict):
         warn(f'{slug}: the file does not hold an object, defaults are used')
         raw = {}
+    es = raw
     raw = translated(raw, lang, slug, warn)
 
     order = raw.get('order')
@@ -315,6 +380,9 @@ def normalize(slug, raw, assets=ASSETS, warn=_say, lang='es'):
     tagline = _text(raw, 'tagline', where, warn, limit=LIMITS['tagline'])
     bottle_line = _text(raw, 'bottle_line', where, warn, default=genre)
     closing = _text(raw, 'closing', where, warn, default=name, limit=LIMITS['closing'])
+    page_title = _seo(raw, 'seo_title', where, warn, f'{name} · Tero Games')
+    seo_desc = _seo(raw, 'seo_description', where, warn, '')
+    page_desc = seo_desc or tagline
 
     play = raw.get('play_url')
     if play in (None, ''):
@@ -370,10 +438,11 @@ def normalize(slug, raw, assets=ASSETS, warn=_say, lang='es'):
         warn(f'{where}: "ficha" is not an object, ignored')
     if not isinstance(fic, dict):
         fic = {}
-    ficha = []
+    ficha, plain = [], {}
     for key, label in FICHA:
         v = _text(fic, key, f'{where} ficha', warn, default=genre if key == 'genero' else '')
         if v:
+            plain[key] = v
             ficha.append((FICHA_EN[key] if lang == 'en' else label, html.escape(v)))
 
     items = raw.get('scenes')
@@ -405,15 +474,33 @@ def normalize(slug, raw, assets=ASSETS, warn=_say, lang='es'):
     if isinstance(tr, dict) and tr.get('youtube') not in (None, ''):
         yid = youtube_id(tr.get('youtube'))
         if yid:
-            trailer = {'id': yid, 'img': _image(tr.get('cover'), slug, assets, f'{where} trailer cover', warn)}
+            trailer = {'id': yid, 'img': _image(tr.get('cover'), slug, assets, f'{where} trailer cover', warn),
+                       'uploaded': iso_date(tr.get('uploaded'), f'{where} trailer "uploaded"', warn)}
         else:
             warn(f'{where}: trailer "youtube" is not a YouTube link or id, no trailer is shown')
 
+    # Decided on the Spanish data, so both languages say the same about the game.
+    es_ficha = es.get('ficha') if isinstance(es.get('ficha'), dict) else {}
+    es_status = es.get('status')
+    published = isinstance(es_status, str) and es_status.strip().lower() == PUBLISHED
+    paras_plain = [_clean(p, where, lambda m: None) for p in (paras or []) if isinstance(p, str) and p.strip()]
+    facts = {
+        'name': _flat(name), 'alternate_names': alternate_names(raw.get('alternate_names'), _flat(name), where, warn),
+        'title': _flat(page_title), 'tagline': _flat(tagline),
+        'description': _flat(seo_desc or (paras_plain[0] if paras_plain else tagline)), 'genre': _flat(genre),
+        'platform': _flat(plain.get('plataforma', '')),
+        'android': bool(play) or 'android' in plain.get('plataforma', '').lower(),
+        'languages': languages(es_ficha.get('idioma')),
+        'free': isinstance(es_ficha.get('precio'), str) and bool(FREE.match(es_ficha['precio'])),
+        'published': published,
+        'play_url': play, 'image': captures[0], 'trailer': trailer,
+    } if page else None
+
     return {
-        'slug': slug, 'lang': lang, 'order': order, 'page': page,
+        'slug': slug, 'lang': lang, 'order': order, 'page': page, 'facts': facts, 'published': published,
         'name': html.escape(name), 'status': html.escape(status), 'genre': html.escape(genre),
         'tagline': html.escape(tagline), 'bottle_line': html.escape(bottle_line), 'closing': html.escape(closing),
-        'title': name, 'desc': tagline,
+        'title': name, 'page_title': page_title, 'desc': page_desc,
         'play_url': html.escape(play), 'bottle': bottle, 'captures': captures, 'description': description,
         'ficha': ficha, 'scenes': scenes, 'trailer': trailer,
         'privacy': _privacy(raw, name, where, warn, lang) if page else None,

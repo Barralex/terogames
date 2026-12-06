@@ -6,6 +6,7 @@ import re
 import games as GM
 import lang as LG
 import gsite as G
+import ld as LD
 import site_page
 import w3
 import g3
@@ -79,17 +80,17 @@ def build(data=GM.DATA, assets=GM.ASSETS, root=site_page.ROOT, today=None, warn=
         home = {k: LG.home(k) for k in LG.LANGS}
 
         css, body = w3.landing(games, lang, home)
-        entries.append((home[lang], PRIORITY['landing'], site_page.emit(home[lang], 'Tero Games', w3.COPY[lang]['lead'], css, body, carousel=w3.CAR_MS,
-                                                                       root=root, year=year, lang=lang, alt=home)))
+        entries.append((home[lang], PRIORITY['landing'], site_page.emit(home[lang], w3.COPY[lang]['seo_title'], w3.COPY[lang]['seo_desc'], css, body, carousel=w3.CAR_MS,
+                                                                       root=root, year=year, lang=lang, alt=home, data=LD.landing(lang))))
         for g in paged:
             policy = g['privacy']
             here = {k: GM.route(g, k) for k in LG.LANGS}
             more = [{'href': o['href'], 'name': o['name'], 'img': o['bottle']['img'], 'focus': o['bottle']['focus']} for o in paged if o is not g]
             css, body = g3.page(g, privacy=GM.privacy_route(g) if policy else None, more=more, lang=lang, alt=here)
             ms = g3.carousel(g)
-            changed = site_page.emit(here[lang], f'{g["title"]} · Tero Games', g['desc'] or w3.COPY[lang]['lead'], G.all_css(css), body,
+            changed = site_page.emit(here[lang], g['page_title'], g['desc'] or w3.COPY[lang]['lead'], G.all_css(css), body,
                                      carousel=ms, script=bool(g['trailer']) or any(s.get('compare') for s in g['scenes']),
-                                     root=root, year=year, lang=lang, alt=here)
+                                     root=root, year=year, lang=lang, alt=here, data=LD.game(g['facts'], here[lang], lang))
             entries.append((here[lang], PRIORITY['game'], changed))
             if policy:
                 there = {k: GM.privacy_route(g, k) for k in LG.LANGS}

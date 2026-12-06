@@ -9,7 +9,7 @@ see "From boards to pages" in [`../CLAUDE.md`](../CLAUDE.md).
 
 | Path | What it is |
 |---|---|
-| [`canvas/project/`](canvas/project/) | Mirror of the canvas: `canvas.json` (pages, boards, sizes) plus one `.dc.html` per board. In step with canvas version `1796087142-9447` (2026-11-30) |
+| [`canvas/project/`](canvas/project/) | Mirror of the canvas: `canvas.json` (pages, boards, sizes) plus one `.dc.html` per board. In step with canvas version `1796524524-765d` (2026-12-05) |
 | [`canvas/_blob/`](canvas/_blob/) | The uploaded images the boards use, saved under the id their `/_blob/<id>` refers to |
 | [`canvas/shot.py`](canvas/shot.py) | Shoots a board to PNG without the canvas runtime, at any second of its motion |
 | [`gen/`](gen/) | The generators. Every board is written by one of them, and so is every site page, from the games in [`../data/games/`](../data/README.md): edit the generator or the data, never the board or the HTML page |

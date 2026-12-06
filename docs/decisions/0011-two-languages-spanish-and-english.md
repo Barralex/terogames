@@ -57,9 +57,13 @@ How it is built:
 - **Pages.** `html lang` is `es` (no longer `es-UY`: the copy is neutral now) or `en`;
   `og:locale` is `es_LA` or `en_US` with the other as `og:locale:alternate`; every page lists
   `hreflang` for both and `x-default` for the Spanish. The English game page uses Google's English
-  badge, `assets/img/google-play-badge-en.png`, and the English trademark line. The English policy
-  says under its date that it is a translation and the Spanish version prevails, with a link to
-  it; its last section says it too. The Spanish policy's "Read in English" goes to the English page.
+  badge, `assets/img/google-play-badge-en.png`, and the English trademark line. The policy pages
+  first carried a link to the other language under the date ("Read in English", and on the English
+  page a note that the Spanish version prevails); both went on 2026-12-05 at the owner's request,
+  so the switch is the only way across. The policy text's own last section still says which
+  version prevails.
+- **The flags** (2026-12-05). Each code of the switch follows its flag, Uruguay for "ES" and the
+  United States for "EN", inline SVG from `lang.FLAGS`, `aria-hidden`.
 - **The switch.** "ES · EN" at the end of the nav, inside the header pill, on every page and on the
   three boards. Two plain links with `hreflang` and `lang`, `aria-label` "Español" and "English",
   `aria-current="page"` on the current one, a visible focus ring, inside a `role="group"` labelled

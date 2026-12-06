@@ -22,6 +22,9 @@ SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 UTILITY_PAGES = []
 # Inline SVG is heavy as text but gzips well (landing 540 KB, 102 KB gzipped).
 MAX_PAGE_BYTES = 600 * 1024
+# Search results cut a title near 60 characters and a description near 160 (CLAUDE.md, "SEO").
+TITLE_SOFT, TITLE_HARD = 60, 70
+DESC_SOFT = 160
 
 # Pages ignores CNAME on an artifact deploy, but it still wins here.
 SITE_BASE = "https://terogames.dev/"
@@ -33,6 +36,7 @@ VOID = {
 
 problems = []
 notes = []
+warnings = []
 
 
 def fail(msg):
@@ -41,6 +45,10 @@ def fail(msg):
 
 def note(msg):
     notes.append(msg)
+
+
+def warn(msg):
+    warnings.append(msg)
 
 
 class Doc(HTMLParser):
@@ -56,16 +64,33 @@ class Doc(HTMLParser):
         self.canonical = ""
         self.alternates = {}
         self.skeleton = []
+        self.ld = []
+        self.in_ld = False
+        self.title = None
 
     def handle_startendtag(self, tag, attrs):
         self.collect(tag, attrs)
 
     def handle_starttag(self, tag, attrs):
         self.collect(tag, attrs)
+        if tag == "title" and self.title is None:
+            self.title = ""
+        if tag == "script" and dict(attrs).get("type") == "application/ld+json":
+            self.in_ld = True
+            self.ld.append(("", self.getpos()[0]))
         if tag not in VOID:
             self.stack.append((tag, self.getpos()[0]))
 
+    def handle_data(self, data):
+        if self.stack and self.stack[-1][0] == "title":
+            self.title += data
+        if self.in_ld:
+            text, line = self.ld[-1]
+            self.ld[-1] = (text + data, line)
+
     def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_ld = False
         if tag in VOID:
             return
         if self.stack and self.stack[-1][0] == tag:
@@ -145,7 +170,7 @@ def discover_pages():
         for kind in ("game", "privacy"):
             if os.path.isfile(counterpart(kind, slug, "")):
                 found.append((kind, slug))
-    return [{counterpart(kind, slug, prefix): lang for prefix, lang in LANGS.items()} for kind, slug in found]
+    return [(kind, {counterpart(kind, slug, prefix): lang for prefix, lang in LANGS.items()}) for kind, slug in found]
 
 
 def check_games():
@@ -170,6 +195,8 @@ def check_games_in(prefix):
         if isinstance(data, dict) and data.get("page") is False:
             continue
         with_page.add(slug)
+        if prefix == "" and isinstance(data, dict):
+            check_seo_fields(path.replace("\\", "/"), data)
         if not os.path.isfile("%s/%s/index.html" % (folder, slug)):
             fail("%s/%s.json has no built page in %s/: run python design/gen/build.py" % (GAMES_DATA, slug, folder))
     built = set(os.listdir(folder)) if os.path.isdir(folder) else set()
@@ -178,14 +205,43 @@ def check_games_in(prefix):
     note("%s: %d game page(s) match %s" % (folder, len(with_page & built), GAMES_DATA))
 
 
+def check_seo_fields(path, data):
+    """Not fatal: the page falls back to its name and tagline, but search deserves the real wording."""
+    en = data.get("en") if isinstance(data.get("en"), dict) else {}
+    for key in ("seo_title", "seo_description"):
+        for where, block in (("", data), ("en.", en)):
+            v = block.get(key)
+            if not isinstance(v, str) or not v.strip():
+                warn("%s: no %s%s, the page falls back to its name or tagline" % (path, where, key))
+
+
+def check_head(page, doc):
+    title = (doc.title or "").strip()
+    desc = doc.meta.get("description", "").strip()
+    if not title:
+        fail("%s: no <title>" % page)
+    elif len(title) > TITLE_HARD:
+        fail("%s: the title has %d characters, over %d: \"%s\"" % (page, len(title), TITLE_HARD, title))
+    elif len(title) > TITLE_SOFT:
+        warn("%s: the title has %d characters, search shows about %d" % (page, len(title), TITLE_SOFT))
+    if not desc:
+        fail("%s: no meta description" % page)
+    elif len(desc) > DESC_SOFT:
+        warn("%s: the description has %d characters, search shows about %d" % (page, len(desc), DESC_SOFT))
+    if "\u2014" in title + desc:
+        fail("%s: an em dash in the title or description" % page)
+
+
 def main():
     check_games()
-    for group in discover_pages():
+    for kind, group in discover_pages():
         docs = {}
         for page in group:
             doc = check_page(page)
             if doc:
                 docs[page] = doc
+                check_structured(page, doc, kind)
+                check_head(page, doc)
         check_languages(docs, group)
         check_parity(docs, group)
     for page in UTILITY_PAGES:
@@ -237,6 +293,47 @@ def check_languages(docs, group):
         if "<loc>%s</loc>" % url not in sitemap:
             fail("sitemap.xml does not list %s" % url)
     note("%s: %d language(s) verified (%s)" % (default, len(docs), ", ".join(sorted(expected))))
+
+
+def ld_urls(value):
+    if isinstance(value, dict):
+        for v in value.values():
+            yield from ld_urls(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from ld_urls(v)
+    elif isinstance(value, str) and value.startswith("https://"):
+        yield value
+
+
+def check_structured(page, doc, kind):
+    """JSON-LD (MADR 0012): the policy pages promise no scripts, the others describe themselves at their own address."""
+    if kind == "privacy":
+        if doc.ld:
+            fail("%s: a policy page carries JSON-LD, and it promises no scripts" % page)
+        return
+    if not doc.ld:
+        fail("%s: no JSON-LD. Run python design/gen/build.py" % page)
+        return
+    base = expected_base()
+    for text, line in doc.ld:
+        try:
+            data = json.loads(text)
+        except ValueError as e:
+            fail("%s line %d: JSON-LD does not parse (%s)" % (page, line, e))
+            continue
+        nodes = data.get("@graph") if isinstance(data, dict) else None
+        main = nodes[0] if isinstance(nodes, list) and nodes else data
+        url = main.get("url") if isinstance(main, dict) else None
+        if not isinstance(data, dict) or data.get("@context") != "https://schema.org":
+            fail("%s line %d: JSON-LD has no https://schema.org @context" % (page, line))
+        if url != doc.canonical:
+            fail("%s line %d: the JSON-LD main url is \"%s\", the canonical is %s" % (page, line, url, doc.canonical))
+        for u in ld_urls(data):
+            rel = local_path(u, base) if base and u.startswith(base + "assets/") else ""
+            if rel and not os.path.exists(rel):
+                fail("%s line %d: JSON-LD points at %s, and %s is not in the repo" % (page, line, u, rel))
+    note("%s: %d JSON-LD block(s) parse and match the canonical" % (page, len(doc.ld)))
 
 
 def check_parity(docs, group):
@@ -349,6 +446,8 @@ def check_page(page, social=True):
 def report():
     for n in notes:
         print("ok    %s" % n)
+    for w in warnings:
+        print("warn  %s" % w)
     if not problems:
         print("\nAll checks passed. Publishing.")
         return
@@ -359,4 +458,5 @@ def report():
     sys.exit(1)
 
 
-main()
+if __name__ == "__main__":
+    main()

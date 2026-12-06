@@ -17,6 +17,8 @@ GRAINL = '/_blob/9d471dd2493bf8aef5cc5e16e3563016'
 EMAIL = 'hello@terogames.dev'
 COPY = {
     'es': {'lead': 'Juegos de ingenio con historias, hechos a mano para mantener la mente despierta.',
+           'seo_title': 'Tero Games · Juegos de ingenio hechos en Uruguay',
+           'seo_desc': 'Tero Games es un estudio independiente de Uruguay. Hacemos juegos de ingenio con historias, hechos a mano para mantener la mente despierta.',
            'home': 'Tero Games, inicio', 'main': 'Principal', 'games': 'Juegos', 'contact': 'Contacto', 'see': 'Ver juegos',
            'h1': ('Sumérgete', 'un rato.'), 'ours': 'Nuestros juegos', 'ours_line': 'Historias grandes que entran en la palma de la mano.',
            'studio': ('Juegos hechos a mano,', 'con cariño.'),
@@ -24,6 +26,8 @@ COPY = {
            'values': 'Lo que vas a encontrar en cada juego', 'carousel': 'carrusel', 'prev': 'Anterior', 'next': 'Siguiente', 'show': 'Ver {t}', 'go': 'Ir a {t}',
            'bottle': '¿Nos envías un mensaje en una botella?', 'bottle_line': 'Ideas, saludos o lo que quieras contarnos. Leemos todo.', 'write': 'Escríbenos'},
     'en': {'lead': 'Handcrafted puzzle games with stories, made to keep your mind awake.',
+           'seo_title': 'Tero Games · Puzzle games made in Uruguay',
+           'seo_desc': 'Tero Games is an independent studio from Uruguay. We make handcrafted puzzle games with stories, made to keep your mind awake.',
            'home': 'Tero Games, home', 'main': 'Main', 'games': 'Games', 'contact': 'Contact', 'see': 'See our games',
            'h1': ('Dive in', 'for a while.'), 'ours': 'Our games', 'ours_line': 'Big stories that fit in the palm of your hand.',
            'studio': ('Games made by hand,', 'with care.'),

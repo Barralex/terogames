@@ -16,7 +16,7 @@ CAR_MS = 4600
 PRIVACY = 'P1-Carta.dc.html'
 
 TEMPLATE = {
-    'name': '[Nombre del juego]', 'status': '[Estado: Próximamente]', 'genre': '[Género]', 'tagline': LEAD, 'play_url': '#',
+    'name': '[Nombre del juego]', 'genre': '[Género]', 'tagline': LEAD,
     'captures': ['', '', ''],
     'description': ['[Primer párrafo: qué haces en el juego, contado simple. Dos o tres oraciones.]',
                     '[Segundo párrafo: para quién es y qué lo hace distinto.]'],
@@ -183,13 +183,19 @@ def page(game=None, privacy=PRIVACY, more=(), lang='es', alt=None):
     jel2 = (f'<svg viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none">'
             f'{M.jelly("g3jD", 110, 200, .8, "#C9B6FF", 1)}{M.jelly("g3jE", 1340, 480, 1.0, "#7FF5E4", 2)}{G.bubbles(10, 1440, 80, 660, rng)}</svg>')
 
-    store = G.stores(center=True, href=game.get('play_url'), lang=lang)
-    badge = G.is_store(game.get('play_url'))
+    play_url = game.get('play_url')
+    # The badge says "get it", so only a published game with a real listing carries it. The board is unpublished.
+    badge = game.get('published') is True and G.is_store(play_url)
+    coming = game.get('published') is not True
+    if badge:
+        store = G.stores(center=True, href=play_url, lang=lang)
+    else:
+        store = G.soon(center=True, lang=lang) if coming else ''
     cap = game['captures']
     lead = (f'<p style="margin: 22px 0 30px; font-size: 1.36rem; font-weight: 500; max-width: 34ch; color: #E4F2FF">{game["tagline"]}</p>'
             if game['tagline'] else '<div style="height: 30px"></div>')
     hero = f'''<section style="position: relative; z-index: 3; max-width: 980px; margin: 0 auto; box-sizing: border-box; padding: 80px clamp(20px, 4vw, 40px) 40px; text-align: center; display: flex; flex-direction: column; align-items: center">
-{G.chips(center=True, genre=game['genre'], status=game['status'])}
+{G.chips(center=True, genre=game.get('genre'))}
 <h1 class="disp" style="margin: 22px 0 0; font-size: clamp(3rem, 7vw, 6.4rem); line-height: 0.94; text-shadow: 0 0 60px rgba(127, 245, 228, 0.35)">{name}</h1>
 {lead}
 {store}
@@ -277,11 +283,11 @@ def page(game=None, privacy=PRIVACY, more=(), lang='es', alt=None):
 <h2 class="disp rv" style="margin: 0; font-size: clamp(2.4rem, 4.8vw, 4.2rem); line-height: 1; text-shadow: 0 0 60px rgba(127, 245, 228, 0.3)">{game['closing']}</h2>
 {f'<div class="rv" style="margin-top: 10px">{store}</div>' if store else ''}
 </div>{others}
-{G.footline(legal=G.trademark(lang) if badge else '', lang=lang)}
+{G.footline(legal=G.trademark(lang) if badge else (G.trademark(lang, logo=False) if coming else ''), lang=lang)}
 </footer>
 </div>
 </div>'''
-    return css(n, len(rows)) + pg.CAR_CSS + (G.badge_css(lang) if badge else ''), body
+    return css(n, len(rows)) + pg.CAR_CSS + (G.badge_css(lang) if badge else '') + (G.SOON_CSS if coming else ''), body
 
 
 def carousel(game):

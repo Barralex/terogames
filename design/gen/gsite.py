@@ -77,9 +77,6 @@ def wide(pid, pal, label, seed=51, img=None, yt_id=None, lang='es'):
     return f'<span class="wide">{svg}</span>'
 
 
-ICON_DL = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4V15M7 10.500L12 15.500L17 10.500M5 20H19" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"></path></svg>'
-
-
 # Google's files, unchanged, both 646 x 250. The Spanish one has 29 px of transparent rows above and
 # below the badge; the English one 41 px on every side.
 BADGES = {'es': '/assets/img/google-play-badge-es.png', 'en': '/assets/img/google-play-badge-en.png'}
@@ -110,11 +107,9 @@ def is_store(href):
     return isinstance(href, str) and href.startswith('https://play.google.com/')
 
 
-def stores(dark=False, center=False, href='#', lang='es'):
-    """The board passes '#' and keeps its stand-in button; a page gets the badge, or nothing without a Play address."""
+def stores(dark=False, center=False, href=None, lang='es'):
+    """Google's badge, or nothing without a Play address."""
     box = f'<div style="display: flex; flex-wrap: wrap; gap: 14px; {"justify-content: center; " if center else ""}">'
-    if href == '#':
-        return box + f'<a class="btn" href="#">{ICON_DL}<span>Google Play</span></a></div>'
     if not is_store(href):
         return ''
     lang = LG.pick(lang)
@@ -122,25 +117,51 @@ def stores(dark=False, center=False, href='#', lang='es'):
     return box + f'<a class="gp" href="{href}"><img src="{BADGES[lang]}" width="{w}" height="{h}" alt="{BADGE_ALT[lang]}"></a></div>'
 
 
-def trademark(lang='es'):
-    return f'<p class="tm">{TRADEMARKS[LG.pick(lang)]}</p>'
+def trademark(lang='es', logo=True):
+    return f'<p class="tm">{(TRADEMARKS if logo else TRADEMARKS_NAME)[LG.pick(lang)]}</p>'
 
 
-def chips(dark=False, center=False, genre='[Género]', status='[Estado: Próximamente]'):
+# Our own mark for a game not yet on Play: Google's badges may not be altered and promise a download.
+SOON = {'es': ('Próximamente', 'en Google Play'), 'en': ('Coming soon', 'to Google Play')}
+TRADEMARKS_NAME = {'es': 'Google Play es una marca comercial de Google LLC.', 'en': 'Google Play is a trademark of Google LLC.'}
+
+
+def soon(center=False, lang='es'):
+    kick, line = SOON[LG.pick(lang)]
+    box = f'<div style="display: flex; flex-wrap: wrap; gap: 14px; {"justify-content: center; " if center else ""}">'
+    return box + f'<p class="soon"><span class="soonk">{kick}</span> <span class="soonl">{line}</span></p></div>'
+
+
+# An editorial lockup, not a box, so it never reads as a button. 90 px tall, the badge's footprint.
+SOON_CSS = ('.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:90px;margin:0;cursor:default}'
+            '.soonk{display:flex;align-items:center;gap:16px;font-size:.84rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#FFD66B}'
+            '.soonk::before,.soonk::after{content:"";width:54px;height:1.5px;border-radius:1px;background:linear-gradient(90deg,rgba(255,214,107,0),rgba(255,214,107,.85))}'
+            '.soonk::after{margin-left:-.3em;transform:scaleX(-1)}'
+            '.soonl{font-weight:800;font-size:clamp(1.8rem,3.2vw,2.3rem);line-height:1;letter-spacing:-.02em;color:#F3FFFB;filter:drop-shadow(0 0 26px rgba(127,245,228,.32))}'
+            '@supports ((-webkit-background-clip:text) or (background-clip:text)){.soonl{color:transparent;'
+            'background:linear-gradient(100deg,#F3FFFB 0%,#F3FFFB 42%,#FFE29A 50%,#F3FFFB 58%,#F3FFFB 100%) 100% 0 / 260% 100% no-repeat;'
+            '-webkit-background-clip:text;background-clip:text;animation:soonsh 8s ease-in-out 1s infinite}}'
+            '@keyframes soonsh{0%,58%{background-position:100% 0}100%{background-position:0 0}}'
+            '.tm{flex-basis:100%;margin:0;font-size:.8rem;color:#8FB0CC}')
+
+
+# No status chip: the store line under the title already says whether the game is out.
+def chips(dark=False, center=False, genre='[Género]'):
+    if not isinstance(genre, str) or not genre.strip():
+        return ''
     c = 'chip chipd' if dark else 'chip'
-    return (f'<div style="display: flex; flex-wrap: wrap; gap: 10px; {"justify-content: center; " if center else ""}">' + (f'<span class="{c}">{genre}</span>' if genre else '')
-            + f'<span class="{c} chipa">{status}</span></div>')
+    return f'<div style="display: flex; flex-wrap: wrap; gap: 10px; {"justify-content: center; " if center else ""}"><span class="{c}">{genre}</span></div>'
 
 
-HEAD = {'es': ('Tero Games, volver al inicio', 'Principal', 'Juegos', 'Contacto', 'Descargar'),
-        'en': ('Tero Games, back to home', 'Main', 'Games', 'Contact', 'Download')}
+HEAD = {'es': ('Tero Games, volver al inicio', 'Principal', 'Juegos', 'Contacto'),
+        'en': ('Tero Games, back to home', 'Main', 'Games', 'Contact')}
 
 
-def header(cta=None, lang='es', alt=None):
-    back, main, games, contact, dl = HEAD[LG.pick(lang)]
+def header(lang='es', alt=None):
+    back, main, games, contact = HEAD[LG.pick(lang)]
     return f'''<header class="hd">
 <a class="hlogo" href="{HOME}" aria-label="{back}">{L.mark("hdl", height=92)}{L.word("2rem")}</a>
-<nav class="nav" aria-label="{main}"><a href="{HOME}">{games}</a><a href="#final">{contact}</a><a class="hcta" href="#final">{cta or dl}</a>{LG.switch(lang, alt)}</nav>
+<nav class="nav" aria-label="{main}"><a href="{HOME}">{games}</a><a href="#final">{contact}</a>{LG.switch(lang, alt)}</nav>
 </header>'''
 
 
@@ -204,8 +225,7 @@ a{{color:{SUNY}}}a:hover{{color:#FFE7A0}}
 .btn2{{display:inline-flex;align-items:center;min-height:60px;padding:0 28px;border-radius:999px;background:rgba(255,255,255,.14);color:#FFFFFF;font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;text-decoration:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75);transition:background .2s ease}}.btn2:hover{{background:rgba(255,255,255,.28);color:#FFFFFF}}
 .btn2d{{background:rgba(42,30,34,.06);color:{INK};box-shadow:inset 0 0 0 2px {INK}}}.btn2d:hover{{background:rgba(42,30,34,.14);color:{INK}}}
 .chip{{display:inline-flex;align-items:center;min-height:34px;padding:0 16px;border-radius:999px;background:rgba(4,26,54,.5);color:{FOAM};font-weight:600;font-size:.95rem;box-shadow:inset 0 0 0 1.5px rgba(233,255,251,.35)}}
-.chipa{{background:{AMBER};color:{INK};box-shadow:none}}
-.chipd{{background:rgba(42,30,34,.08);color:{INK};box-shadow:inset 0 0 0 1.5px rgba(42,30,34,.4)}}.chipd.chipa{{background:{INK};color:#FFF4E0;box-shadow:none}}
+.chipd{{background:rgba(42,30,34,.08);color:{INK};box-shadow:inset 0 0 0 1.5px rgba(42,30,34,.4)}}
 .ph{{position:relative;display:block;aspect-ratio:264 / 560;filter:drop-shadow(0 30px 30px rgba(2,16,34,.5))}}.ph svg{{display:block;width:100%;height:100%}}
 .wide{{display:block;width:100%;aspect-ratio:16 / 9;filter:drop-shadow(0 30px 34px rgba(2,16,34,.5))}}.wide svg{{display:block;width:100%;height:100%}}
 .foto{{position:relative;display:block;aspect-ratio:250 / 420;box-shadow:0 14px 22px rgba(60,40,20,.28),0 2px 4px rgba(60,40,20,.2)}}.foto svg{{display:block;width:100%;height:100%}}

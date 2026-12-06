@@ -7,9 +7,10 @@ import struct
 import subprocess
 import pg
 import lang as LG
+import ld as LD
 
 ROOT = pg.HERE.parent.parent
-BASE = 'https://terogames.dev'
+BASE = LD.BASE
 HOME = {'W3-Mar.dc.html': LG.HOME}   # the board's link home, per language; game addresses come from games.route()
 BLOBS = {'9d471dd2493bf8aef5cc5e16e3563016': '/assets/img/grain.png'}
 OG_IMAGE = '/assets/img/og.png'
@@ -81,8 +82,8 @@ def esc(s):
     return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
 
 
-def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, year=None, lang='es', alt=None):
-    """Returns True when the file on disk changed. alt maps every language to this page in it, for hreflang."""
+def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, year=None, lang='es', alt=None, data=None):
+    """Returns True when the file on disk changed. alt maps every language to this page in it, for hreflang; data is the JSON-LD."""
     lang = LG.pick(lang)
     url = BASE + route
     alt = {k: v for k, v in (alt or {}).items() if k in LG.LANGS and v} or {lang: route}
@@ -115,7 +116,7 @@ def emit(route, title, desc, css, body, carousel=None, script=False, root=ROOT, 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{t}">
 <meta name="twitter:description" content="{d}">
-<meta name="twitter:image" content="{BASE}{OG_IMAGE}">
+<meta name="twitter:image" content="{BASE}{OG_IMAGE}">{LD.script(data)}
 <link rel="stylesheet" href="{FONTS}">{script}
 <style>
 {links(css, lang)}
@@ -152,37 +153,49 @@ def png_without_provenance(src, dst):
     dst.write_bytes(bytes(out))
 
 
-def render_og(dst):
+SPLASH = 'radial-gradient(circle at 50% 44%, #3A2A34 0%, #231A26 55%, #17111A 100%)'
+
+
+def splash(dst, w, h, glow, mark_w, word, gap):
+    """The C0-Logo splash lockup, shot by headless Chrome or Edge with the site's own fonts."""
     import logo as L
     browser = next((c for c in CHROMES if c and os.path.exists(c)), None)
     if not browser:
-        raise RuntimeError('Chrome or Edge is needed to render og.png')
-    splash = 'radial-gradient(circle at 50% 44%, #3A2A34 0%, #231A26 55%, #17111A 100%)'
+        raise RuntimeError(f'Chrome or Edge is needed to render {dst.name}')
     fonts_uri = (ROOT / FONTS.lstrip('/')).as_uri()
     shots = pg.HERE.parent / 'canvas' / 'shots'
     shots.mkdir(exist_ok=True)
-    tmp = shots / '_og.html'
+    tmp = shots / '_splash.html'
     tmp.write_text(f'''<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <link rel="stylesheet" href="{fonts_uri}">
 <style>
-html,body{{margin:0;width:1200px;height:630px;overflow:hidden}}
+html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden}}
 {L.CSS}
 .lgeye,.lgch{{animation:none}}
 </style></head>
 <body>
-<div style="position:relative;width:1200px;height:630px;background:{splash};display:flex;align-items:center;justify-content:center">
-<span style="position:absolute;left:50%;top:43%;width:480px;height:480px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(242,184,75,0.3),transparent)"></span>
-<span style="position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:28px">{L.mark("og", width=310)}{L.word("68px")}</span>
+<div style="position:relative;width:{w}px;height:{h}px;background:{SPLASH};display:flex;align-items:center;justify-content:center">
+<span style="position:absolute;left:50%;top:43%;width:{glow}px;height:{glow}px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(242,184,75,0.3),transparent)"></span>
+<span style="position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:{gap}px">{L.mark("og", width=mark_w)}{L.word(word)}</span>
 </div>
 </body></html>
 ''', encoding='utf-8', newline='\n')
     try:
         subprocess.run([browser, '--headless', '--hide-scrollbars', '--no-sandbox', '--force-device-scale-factor=1',
-                        '--window-size=1200,630', '--virtual-time-budget=2000',
+                        f'--window-size={w},{h}', '--virtual-time-budget=2000',
                         '--screenshot=' + str(dst), tmp.as_uri()], check=True, capture_output=True)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def render_og(dst):
+    splash(dst, 1200, 630, 480, 310, '68px', 28)
+
+
+def render_logo(dst):
+    """Square, for the Organization logo of the JSON-LD (Google asks for 112 px or more)."""
+    splash(dst, LD.LOGO_SIZE, LD.LOGO_SIZE, 440, 270, '60px', 24)
 
 
 def assets():
@@ -196,6 +209,9 @@ def assets():
     og = ROOT / OG_IMAGE.lstrip('/')
     if not og.exists():
         render_og(og)
+    logo = ROOT / LD.LOGO.lstrip('/')
+    if not logo.exists():
+        render_logo(logo)
     print('ok assets/img')
 
 

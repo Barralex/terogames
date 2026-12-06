@@ -31,8 +31,6 @@ TXT = {
     'en': {'kick': 'Privacy', 'title': 'Privacy policy', 'short': 'In a nutshell', 'index': 'Contents', 'back': 'Back to the game',
            'all': 'All games', 'west': 'W'},
 }
-# The other language's link under the title; an English policy is a translation and says which text rules.
-OTHER = {'es': ('en', 'Read in English', ''), 'en': ('es', 'Spanish version', 'Translated from the {link}, which prevails if the two differ.')}
 
 
 def header(back=GAME, lang='es', alt=None):
@@ -54,7 +52,7 @@ def foot(col, cls='', back=GAME, lang='es'):
 
 ICONS = dict(zip(('phone', 'stats', 'ads'), IC))
 CHECK = 'M7 14.500L12.500 20L23 8.500'
-SAMPLE = {'subtitle': SUB, 'updated': DATE, 'english_url': '#', 'summary': list(zip(('phone', 'stats', 'ads', 'adult'), RESUMEN)), 'sections': SECS}
+SAMPLE = {'subtitle': SUB, 'updated': DATE, 'summary': list(zip(('phone', 'stats', 'ads', 'adult'), RESUMEN)), 'sections': SECS}
 
 
 def ic(k, col, size=30):
@@ -156,11 +154,7 @@ def p1(policy=None, back=GAME, lang='es', alt=None):
 </div>''' if policy['summary'] else ''
     date = (f'<span style="display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border-radius: 999px; background: {INK}; color: #FFFBF0; font-weight: 600; font-size: 1rem">{policy["updated"]}</span>'
             if policy['updated'] else '')
-    other, text, note = OTHER[lang]
-    href = (alt or {}).get(other) or ('' if alt else policy.get('english_url', ''))
-    link = f'<a class="lnk" href="{href}" lang="{other}" hreflang="{other}">{text}</a>' if href else ''
-    english = f'<span>{note.format(link=link) if note else link}</span>' if link else ''
-    meta = f'\n<p style="margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">{date}{english}</p>' if date or english else ''
+    meta = f'\n<p style="margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">{date}</p>' if date else ''
     waves = ''.join(f'<path d="M-20 {y}' + 'q30 -16 60 0t60 0' * 13 + f'" style="fill: none; stroke: {INK}; stroke-width: 2; stroke-linecap: round; opacity: {op}"></path>' for y, op in [(30, .7), (56, .45), (82, .25)])
     css = pv_css(INK, '#24323D', '#0E5C86', '#B8472F', 'rgba(18,58,86,.2)', '#B8472F') + f'''
 .p1{{position:relative;isolation:isolate;background:#F1EAD8;overflow:clip;display:flow-root}}
@@ -178,7 +172,6 @@ def p1(policy=None, back=GAME, lang='es', alt=None):
 .side{{flex:1 1 260px;max-width:330px;position:sticky;top:20px;padding:22px 16px 18px}}
 .main{{flex:999 1 560px;min-width:0;padding:clamp(24px,4vw,48px)}}
 @media (max-width:900px){{.side{{position:static;max-width:none}}}}
-.lnk{{color:#0E5C86;font-weight:700;text-underline-offset:3px}}.lnk:hover{{color:#B8472F}}
 .pfoot a{{color:{INK};font-weight:600;text-decoration:none}}.pfoot a:hover{{color:#B8472F}}'''
     body = f'''<div class="{{{{ rootCls }}}}" style="position: relative; background: #F1EAD8; color: #24323D; font-family: 'Outfit', 'Trebuchet MS', sans-serif; font-size: 18px; line-height: 1.5">
 <div class="p1">

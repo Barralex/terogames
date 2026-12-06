@@ -137,7 +137,7 @@ SOON_CSS = ('.soon{display:flex;flex-direction:column;align-items:center;justify
             '.soonk{display:flex;align-items:center;gap:16px;font-size:.84rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#FFD66B}'
             '.soonk::before,.soonk::after{content:"";width:54px;height:1.5px;border-radius:1px;background:linear-gradient(90deg,rgba(255,214,107,0),rgba(255,214,107,.85))}'
             '.soonk::after{margin-left:-.3em;transform:scaleX(-1)}'
-            '.soonl{font-weight:800;font-size:clamp(1.8rem,3.2vw,2.3rem);line-height:1;letter-spacing:-.02em;color:#F3FFFB;filter:drop-shadow(0 0 26px rgba(127,245,228,.32))}'
+            '.soonl{font-weight:800;font-size:clamp(1.8rem,3.2vw,2.3rem);line-height:1;padding:.18em .06em .24em;margin:-.18em 0 -.24em;letter-spacing:-.02em;color:#F3FFFB;filter:drop-shadow(0 0 26px rgba(127,245,228,.32))}'
             '@supports ((-webkit-background-clip:text) or (background-clip:text)){.soonl{color:transparent;'
             'background:linear-gradient(100deg,#F3FFFB 0%,#F3FFFB 42%,#FFE29A 50%,#F3FFFB 58%,#F3FFFB 100%) 100% 0 / 260% 100% no-repeat;'
             '-webkit-background-clip:text;background-clip:text;animation:soonsh 8s ease-in-out 1s infinite}}'

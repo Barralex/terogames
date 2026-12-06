@@ -442,6 +442,8 @@ class GamePage(Case):
         """Reduced motion pauses the shimmer at its first frame, where the highlight is off the text."""
         self.assertIn('@keyframes soonsh{0%,58%{background-position:100% 0}', gsite.SOON_CSS)
         self.assertIn('100% 0 / 260% 100%', gsite.SOON_CSS)
+        # background-clip:text paints only the box: without this padding the g and y lose their tails
+        self.assertIn('padding:.18em .06em .24em;margin:-.18em 0 -.24em', gsite.SOON_CSS)
 
     def test_header_has_no_download_button(self):
         for lang in ('es', 'en'):
